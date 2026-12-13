@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+*.log
+server/uploads/
+server/.test-uploads/
+mobile/.expo/
+mobile/android/
+mobile/ios/
+*.apk
+*.aab
+.DS_Store

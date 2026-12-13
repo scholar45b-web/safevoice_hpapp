@@ -1,0 +1,35 @@
+import * as SQLite from 'expo-sqlite';
+import { MIGRATIONS } from './schema';
+
+let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
+
+async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  let version = row?.user_version ?? 0;
+  while (version < MIGRATIONS.length) {
+    await db.execAsync(MIGRATIONS[version]);
+    version += 1;
+    await db.execAsync(`PRAGMA user_version = ${version}`);
+  }
+}
+
+/** One shared database connection for screens and the sync engine. */
+export function getDb(): Promise<SQLite.SQLiteDatabase> {
+  if (!dbPromise) {
+    dbPromise = (async () => {
+      const db = await SQLite.openDatabaseAsync('safevoice.db');
+      await migrate(db);
+      return db;
+    })();
+  }
+  return dbPromise;
+}
+
+/** Wipe local data (used on sign-out of a different user). Keeps the schema. */
+export async function clearLocalData(): Promise<void> {
+  const db = await getDb();
+  await db.execAsync(`
+    DELETE FROM outbox; DELETE FROM recordings; DELETE FROM consents; DELETE FROM visit_notes;
+    DELETE FROM visits; DELETE FROM family_members; DELETE FROM clients; DELETE FROM staff; DELETE FROM meta;
+  `);
+}

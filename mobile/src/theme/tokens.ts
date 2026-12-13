@@ -1,0 +1,66 @@
+/**
+ * SafeVoice design tokens, from the Task 2 style guide and Task 3 wireframes.
+ * Screens never use raw hex codes or font names: import from here.
+ */
+export const color = {
+  primary: '#216A67',
+  primaryPressed: '#1A5553',
+  primaryTint: '#D6E8E6',
+  primarySoft: '#7FBFBB', // secondary action fill seen on Add Booking (pressed/disabled)
+  bg: '#F8FFFF',
+  surface: '#FFFFFF',
+  text: '#203238',
+  textMuted: '#55666B', // 5.6:1 on bg
+  textOnPrimary: '#FFFFFF',
+  border: '#D6E0DF',
+  divider: '#E6EEED',
+  toolCard: '#D9D9D9',
+  toolCardText: '#203238',
+  bannerBg: '#FAF0DA',
+  bannerText: '#865A15',
+  danger: '#C8384A',
+  warning: '#C9B83C',
+  info: '#8FB8E6',
+  moodBar: '#F08A3C',
+  overlay: 'rgba(32, 50, 56, 0.45)',
+  footer: '#F1F5F5',
+} as const;
+
+export const radius = { sm: 8, md: 12, lg: 20, pill: 999 } as const;
+
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
+
+export const touch = { min: 48 } as const;
+
+export const font = {
+  regular: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semibold: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
+  /** Only inside Home Visit tools: signals "a conversation, not a form". */
+  story: 'FjordOne_400Regular',
+} as const;
+
+export const text = {
+  title: { fontFamily: font.semibold, fontSize: 28, color: color.text },
+  heading: { fontFamily: font.semibold, fontSize: 18, color: color.text },
+  body: { fontFamily: font.regular, fontSize: 16, color: color.text },
+  label: { fontFamily: font.medium, fontSize: 13, color: color.text },
+  helper: { fontFamily: font.regular, fontSize: 12, color: color.textMuted },
+  overline: { fontFamily: font.semibold, fontSize: 11, letterSpacing: 2, color: color.primary },
+  story: { fontFamily: font.story, fontSize: 20, color: color.text, lineHeight: 28 },
+} as const;
+
+/** Client category tags. Colours live here so cards never style tags inline. */
+export const tagStyle: Record<string, { bg: string; fg: string }> = {
+  'Low Income Family': { bg: '#203238', fg: '#FFFFFF' },
+  'Single Parent': { bg: '#E3ECF8', fg: '#1F3E66' },
+  'Special Needs': { bg: '#F9D9E3', fg: '#7A1F3D' },
+  OKU: { bg: '#F9D9E3', fg: '#7A1F3D' },
+  'Mental Disability': { bg: '#C8384A', fg: '#FFFFFF' },
+  'Critical Illness': { bg: '#FBE3C8', fg: '#7A4210' },
+  Elderly: { bg: '#E4E0F5', fg: '#3D2F7A' },
+};
+export const defaultTag = { bg: color.primaryTint, fg: color.primary };
+
+export const CLIENT_TAGS = Object.keys(tagStyle);

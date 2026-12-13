@@ -1,0 +1,77 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, Switch, Text, View } from 'react-native';
+import { useAppLock } from '@/auth/AppLock';
+import { useAuth } from '@/auth/AuthContext';
+import { AppHeader, Button, ConfirmDialog, FloatingNav, Heading, Helper, ListRow, Screen, Title, useToast } from '@/components';
+import { useSyncStatus } from '@/sync/useSyncStatus';
+import { color, font, space, touch } from '@/theme/tokens';
+
+/** Wireframe p31: profile with app lock. Log out lives here, away from everyday buttons (Task 3 fix). */
+export default function Profile() {
+  const { staff, mode, signOut } = useAuth();
+  const lock = useAppLock();
+  const sync = useSyncStatus();
+  const toast = useToast();
+  const [confirm, setConfirm] = useState(false);
+
+  const logoutMessage =
+    mode === 'demo'
+      ? 'Demo data on this phone will be cleared.'
+      : sync.pending
+        ? `${sync.pending} item(s) have not synced yet. They stay on this phone and sync after you sign in again.`
+        : 'You will need your password to sign in again.';
+
+  return (
+    <Screen overlay={<FloatingNav />}>
+      <AppHeader action="Back" />
+      <Title>Profile</Title>
+      <ListRow icon="👤" title={staff?.name ?? ''} subtitle={staff?.email ?? (mode === 'demo' ? 'Demo account' : undefined)} />
+      <ListRow icon="🏷" title="Staff ID" right={staff?.staff_no ?? '—'} />
+      <ListRow icon="📍" title="Area" right={staff?.area ?? '—'} />
+      <ListRow icon="☎️" title="Phone" right={staff?.phone ?? '—'} />
+
+      <Heading>Security</Heading>
+      <View style={styles.switchRow}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.switchTitle}>App lock</Text>
+          <Helper>Ask for fingerprint or phone PIN when SafeVoice opens or after 5 minutes away.</Helper>
+        </View>
+        <Switch
+          value={lock.enabled}
+          disabled={!lock.available}
+          onValueChange={async (v) => {
+            const ok = await lock.setEnabled(v);
+            if (ok) toast(v ? 'App lock on' : 'App lock off');
+          }}
+          trackColor={{ true: color.primary, false: color.border }}
+          accessibilityLabel="App lock"
+        />
+      </View>
+      {!lock.available && <Helper>Set up a fingerprint or screen lock on this phone to use app lock.</Helper>}
+
+      <View style={{ marginTop: space.xxl }}>
+        <Button label="Log out" variant="danger" onPress={() => setConfirm(true)} />
+      </View>
+
+      <ConfirmDialog
+        visible={confirm}
+        title="Log out?"
+        message={logoutMessage}
+        confirmLabel="Log out"
+        destructive
+        onCancel={() => setConfirm(false)}
+        onConfirm={async () => {
+          setConfirm(false);
+          await signOut();
+          router.replace('/login');
+        }}
+      />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: touch.min },
+  switchTitle: { fontFamily: font.medium, fontSize: 15, color: color.text },
+});

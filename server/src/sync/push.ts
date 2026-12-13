@@ -1,0 +1,155 @@
+import type { PoolConnection, RowDataPacket } from 'mysql2/promise';
+import { z } from 'zod';
+import { withTransaction } from '../lib/db.js';
+import { nowSql, toSqlDateTime } from '../lib/time.js';
+import type { AuthUser } from '../lib/auth.js';
+import { SYNC_TABLES, type SyncTable } from './tables.js';
+
+export const pushSchema = z.object({
+  changes: z
+    .array(
+      z.object({
+        table: z.string(),
+        op: z.enum(['upsert', 'delete']),
+        row: z.record(z.string(), z.unknown()).and(z.object({ id: z.string().uuid(), updated_at: z.string() })),
+      }),
+    )
+    .max(500),
+});
+
+export type PushBody = z.infer<typeof pushSchema>;
+
+export interface PushResult {
+  applied: string[];
+  skipped: string[];
+  rejected: { id: string; reason: string }[];
+  assigned: Record<string, string>;
+}
+
+function toSqlValue(table: SyncTable, column: string, value: unknown): unknown {
+  if (value === undefined) return null;
+  if (table.dateTimes.includes(column)) return toSqlDateTime(value as string | null);
+  if (table.dateOnly.includes(column)) return value ? String(value).slice(0, 10) : null;
+  if (table.booleans.includes(column)) return value ? 1 : 0;
+  if (Array.isArray(value) || (value !== null && typeof value === 'object')) return JSON.stringify(value);
+  return value;
+}
+
+async function nextClientNo(conn: PoolConnection): Promise<string> {
+  await conn.query(`INSERT IGNORE INTO sequences (name, value) VALUES ('client_no', 0)`);
+  const [rows] = await conn.query<RowDataPacket[]>(`SELECT value FROM sequences WHERE name = 'client_no' FOR UPDATE`);
+  // Never reuse a number already taken (for example by imported records).
+  const [maxRows] = await conn.query<RowDataPacket[]>(
+    `SELECT MAX(CAST(SUBSTRING(client_no, 4) AS UNSIGNED)) AS maxNo FROM clients WHERE client_no LIKE 'SV-%'`,
+  );
+  const next = Math.max(Number(rows[0]?.value ?? 0), Number(maxRows[0]?.maxNo ?? 0)) + 1;
+  await conn.query(`UPDATE sequences SET value = ? WHERE name = 'client_no'`, [next]);
+  return `SV-${String(next).padStart(4, '0')}`;
+}
+
+/**
+ * Apply one change. Last-write-wins on updated_at (the time the user made the change).
+ * Each change runs in its own transaction so one bad row never blocks the rest.
+ */
+async function applyChange(
+  user: AuthUser,
+  change: PushBody['changes'][number],
+  result: PushResult,
+): Promise<void> {
+  const table = SYNC_TABLES[change.table];
+  const id = change.row.id;
+  if (!table) {
+    result.rejected.push({ id, reason: `unknown table ${change.table}` });
+    return;
+  }
+
+  await withTransaction(async (conn) => {
+    const [existing] = await conn.query<RowDataPacket[]>(
+      `SELECT updated_at, created_by FROM \`${table.name}\` WHERE id = ? FOR UPDATE`,
+      [id],
+    );
+    const incomingUpdated = new Date(change.row.updated_at);
+    if (existing[0] && new Date(existing[0].updated_at) > incomingUpdated) {
+      result.skipped.push(id);
+      return;
+    }
+
+    if (change.op === 'delete') {
+      if (existing[0]) {
+        await conn.query(
+          `UPDATE \`${table.name}\` SET deleted_at = ?, updated_at = ?, updated_by = ?, server_updated_at = ? WHERE id = ?`,
+          [toSqlDateTime(change.row.updated_at), toSqlDateTime(change.row.updated_at), user.id, nowSql(), id],
+        );
+      }
+      result.applied.push(id);
+      return;
+    }
+
+    if (table.name === 'clients' && change.row.ic_no) {
+      const [dupes] = await conn.query<RowDataPacket[]>(
+        `SELECT id, client_no FROM clients WHERE ic_no = ? AND id <> ? AND deleted_at IS NULL`,
+        [change.row.ic_no, id],
+      );
+      if (dupes[0]) {
+        result.rejected.push({ id, reason: `duplicate_ic:${dupes[0].client_no ?? dupes[0].id}` });
+        return;
+      }
+    }
+
+    const columns = table.writable.filter((c) => c in change.row || c === 'updated_by');
+    const values = columns.map((c) => (c === 'updated_by' ? user.id : toSqlValue(table, c, change.row[c])));
+    if (!existing[0]) {
+      if (!columns.includes('created_by')) {
+        columns.push('created_by');
+        values.push(user.id);
+      }
+      if (!columns.includes('created_at')) {
+        columns.push('created_at');
+        values.push(toSqlDateTime(change.row.updated_at));
+      }
+    }
+    columns.push('server_updated_at');
+    values.push(nowSql());
+
+    const placeholders = columns.map(() => '?').join(', ');
+    const updates = columns
+      .filter((c) => c !== 'id' && c !== 'created_by' && c !== 'created_at')
+      .map((c) => `\`${c}\` = VALUES(\`${c}\`)`)
+      .join(', ');
+    await conn.query(
+      `INSERT INTO \`${table.name}\` (${columns.map((c) => `\`${c}\``).join(', ')}) VALUES (${placeholders})
+       ON DUPLICATE KEY UPDATE ${updates}`,
+      values,
+    );
+
+    if (table.name === 'clients') {
+      const [rows] = await conn.query<RowDataPacket[]>(`SELECT client_no FROM clients WHERE id = ?`, [id]);
+      let clientNo = rows[0]?.client_no as string | null;
+      if (!clientNo) {
+        clientNo = await nextClientNo(conn);
+        await conn.query(`UPDATE clients SET client_no = ? WHERE id = ?`, [clientNo, id]);
+      }
+      result.assigned[id] = clientNo;
+    }
+
+    await conn.query(`INSERT INTO audit_log (staff_id, action, table_name, record_id) VALUES (?, ?, ?, ?)`, [
+      user.id,
+      existing[0] ? 'update' : 'create',
+      table.name,
+      id,
+    ]);
+    result.applied.push(id);
+  });
+}
+
+export async function applyPush(user: AuthUser, body: PushBody): Promise<PushResult> {
+  const result: PushResult = { applied: [], skipped: [], rejected: [], assigned: {} };
+  for (const change of body.changes) {
+    try {
+      await applyChange(user, change, result);
+    } catch (err) {
+      result.rejected.push({ id: change.row.id, reason: err instanceof Error ? err.message : 'error' });
+    }
+  }
+  return result;
+}

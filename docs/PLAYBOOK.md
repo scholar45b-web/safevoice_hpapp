@@ -1,5 +1,10 @@
 # SafeVoice build playbook for Claude Code in VS Code
 
+> **Note (2026-12-13):** this was the original 6-person plan. The code in this repo was built as a single-person build and
+> uses **mysql2 with plain SQL migrations** (`server/migrations/`) instead of Prisma, because Prisma's latest release was a
+> release candidate. Where a step below says Prisma, use `npm run migrate` / `npm run seed`, and check rows with MySQL Workbench.
+> See README.md for how to run the current code.
+
 Save this as `docs/PLAYBOOK.md`. It is a list of prompts to paste into Claude Code, in order, with a check after each one. It fits the 3-day plan: shared foundations on the morning of day 1, then one screen group per person.
 
 ---

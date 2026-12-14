@@ -1,50 +1,48 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { AppHeader, Button, ChipSelect, FloatingNav, Heading, Helper, Screen, Subtitle, TextField, Title, useToast } from '@/components';
-import { getVisit, getVisitNote, listFamily, saveRow } from '@/db/repo';
+import { AppHeader, Button, FloatingNav, Helper, Screen, Subtitle, Title, useToast } from '@/components';
+import { getClient, getVisit, getVisitNote, listFamily, listMediaForClient, saveRow } from '@/db/repo';
+import { ClientInfoSection } from '@/features/visit-form/ClientInfoSection';
+import { ConsentSection } from '@/features/visit-form/ConsentSection';
+import { FamilySection } from '@/features/visit-form/FamilySection';
+import { emptyForm, fromNote, toRow, type SetField, type VisitFormValues } from '@/features/visit-form/form';
+import { IncomeSection } from '@/features/visit-form/IncomeSection';
+import { ObservationsSection } from '@/features/visit-form/ObservationsSection';
+import { SopSection } from '@/features/visit-form/SopSection';
 import { longDate } from '@/lib/dates';
 import { useQuery } from '@/lib/useQuery';
-import { color, font, space } from '@/theme/tokens';
+import { space } from '@/theme/tokens';
 
-const CONDITIONS = ['Safe and clean', 'Crowded', 'Needs repair', 'Unsafe'] as const;
-const count = (s: string) => (s.trim() === '' ? null : Math.max(0, parseInt(s, 10) || 0));
-
-/** Wireframe p7: Home Visit Form. Client details prefilled from the visit so the worker only types what is new. */
+/**
+ * Wireframe p7: Home Visit Form, split into the six sections Hope Place asked for in the interview:
+ * Client Info, Family Background, Financial/Household Income, Observations, SOP criteria, Consent.
+ */
 export default function VisitForm() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const toast = useToast();
   const { data: visit } = useQuery(() => getVisit(id), [id]);
-  const { data: family = [] } = useQuery(async () => (visit ? listFamily(visit.client_id) : []), [visit?.client_id]);
+  const clientId = visit?.client_id;
+  const { data: client } = useQuery(async () => (clientId ? getClient(clientId) : null), [clientId]);
+  const { data: family = [] } = useQuery(async () => (clientId ? listFamily(clientId) : []), [clientId]);
+  const { data: media = [] } = useQuery(async () => (clientId ? listMediaForClient(clientId) : []), [clientId]);
   const [noteId, setNoteId] = useState<string | undefined>();
-  const [adults, setAdults] = useState('');
-  const [children, setChildren] = useState('');
-  const [condition, setCondition] = useState<string | null>(null);
-  const [safety, setSafety] = useState('');
+  const [form, setForm] = useState<VisitFormValues>(emptyForm);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     getVisitNote(id).then((n) => {
       if (!n) return;
       setNoteId(n.id);
-      setAdults(n.adults?.toString() ?? '');
-      setChildren(n.children?.toString() ?? '');
-      setCondition(n.living_conditions);
-      setSafety(n.safety_notes ?? '');
+      setForm(fromNote(n));
     });
   }, [id]);
+
+  const set: SetField = (key, value) => setForm((f) => ({ ...f, [key]: value }));
 
   const save = async () => {
     setSaving(true);
     try {
-      const nid = await saveRow('visit_notes', {
-        ...(noteId ? { id: noteId } : {}),
-        visit_id: id,
-        adults: count(adults),
-        children: count(children),
-        living_conditions: condition,
-        safety_notes: safety.trim() || null,
-      });
+      const nid = await saveRow('visit_notes', { ...(noteId ? { id: noteId } : {}), visit_id: id, ...toRow(form) });
       setNoteId(nid);
       toast('Saved on this phone');
       router.replace({ pathname: '/visit/[id]/tools', params: { id } });
@@ -59,46 +57,19 @@ export default function VisitForm() {
     <Screen overlay={<FloatingNav />} footer={<Button label="Save Locally" onPress={save} loading={saving} />}>
       <AppHeader action="Back" />
       <Title>Home Visit Form</Title>
-      <Subtitle>{longDate(visit.visit_date)}{visit.time_slot ? ` · ${visit.time_slot}` : ''}</Subtitle>
+      <Subtitle>
+        {longDate(visit.visit_date)}
+        {visit.time_slot ? ` · ${visit.time_slot}` : ''}
+      </Subtitle>
 
-      <View style={styles.prefill}>
-        <Text style={styles.k}>Client</Text>
-        <Text style={styles.v}>{visit.client_name} · {visit.client_no ?? 'Pending ID'}</Text>
-        <Text style={styles.k}>Address</Text>
-        <Text style={styles.v}>{visit.address ?? 'Not recorded'}</Text>
-        {family.length > 0 && (
-          <>
-            <Text style={styles.k}>Family on record</Text>
-            <Text style={styles.v}>{family.map((m) => `${m.name}${m.relationship ? ` (${m.relationship})` : ''}`).join(', ')}</Text>
-          </>
-        )}
-      </View>
+      <ClientInfoSection visit={visit} client={client} />
+      <FamilySection clientId={visit.client_id} clientIc={client?.ic_no ?? null} family={family} form={form} set={set} />
+      <IncomeSection form={form} set={set} />
+      <ObservationsSection form={form} set={set} clientId={visit.client_id} visitId={id} mediaCount={media.length} />
+      <SopSection form={form} set={set} />
+      <ConsentSection visitId={id} clientId={visit.client_id} />
 
-      <Heading>Household</Heading>
-      <View style={styles.row}>
-        <TextField label="Adults" value={adults} onChangeText={setAdults} keyboardType="number-pad" containerStyle={styles.flex} />
-        <TextField label="Children" value={children} onChangeText={setChildren} keyboardType="number-pad" containerStyle={styles.flex} />
-      </View>
-      <Button
-        label="+ Add family member"
-        variant="soft"
-        onPress={() => router.push({ pathname: '/clients/[id]', params: { id: visit.client_id } })}
-        style={{ marginBottom: space.lg }}
-      />
-
-      <Heading>Living conditions</Heading>
-      <ChipSelect options={CONDITIONS} value={condition as (typeof CONDITIONS)[number] | null} onChange={setCondition} />
-
-      <TextField label="Safety notes" value={safety} onChangeText={setSafety} multiline placeholder="Anything the next worker must know before visiting" />
-      <Helper>Notes stay on this phone until there is signal, then sync.</Helper>
+      <Helper style={{ marginTop: space.lg }}>Everything stays on this phone until there is signal, then syncs.</Helper>
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  prefill: { backgroundColor: color.primaryTint, borderRadius: 8, padding: space.lg, gap: 2 },
-  k: { fontFamily: font.medium, fontSize: 12, color: color.primary, marginTop: space.sm },
-  v: { fontFamily: font.regular, fontSize: 15, color: color.text },
-  row: { flexDirection: 'row', gap: space.md },
-  flex: { flex: 1 },
-});

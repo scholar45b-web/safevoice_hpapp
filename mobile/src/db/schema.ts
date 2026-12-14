@@ -1,6 +1,6 @@
 /**
  * Local SQLite schema. Column names match the MySQL server so rows sync as-is.
- * Extra local-only columns: synced (0/1), and for recordings local_uri + uploaded.
+ * Extra local-only columns: synced (0/1), and for recordings and media local_uri + uploaded.
  */
 const common = `
   created_at TEXT NOT NULL,
@@ -53,24 +53,61 @@ export const MIGRATIONS: string[] = [
   );
   CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY NOT NULL, value TEXT);
   `,
+  // v2: Hope Place interview fixes. Case outcomes + archive, community project, family link, map pin,
+  // visit form sections, mood check, face-blur consent, and photo/video/document capture.
+  `
+  ALTER TABLE clients ADD COLUMN archived_at TEXT;
+  ALTER TABLE clients ADD COLUMN community_project TEXT;
+  ALTER TABLE clients ADD COLUMN linked_client_id TEXT;
+  ALTER TABLE clients ADD COLUMN linked_relationship TEXT;
+  ALTER TABLE clients ADD COLUMN latitude REAL;
+  ALTER TABLE clients ADD COLUMN longitude REAL;
+  CREATE INDEX IF NOT EXISTS ix_clients_area ON clients(area);
+  CREATE INDEX IF NOT EXISTS ix_clients_linked ON clients(linked_client_id);
+  ALTER TABLE visit_notes ADD COLUMN family_background TEXT;
+  ALTER TABLE visit_notes ADD COLUMN household_income REAL;
+  ALTER TABLE visit_notes ADD COLUMN income_sources TEXT;
+  ALTER TABLE visit_notes ADD COLUMN monthly_expenses REAL;
+  ALTER TABLE visit_notes ADD COLUMN observations TEXT;
+  ALTER TABLE visit_notes ADD COLUMN sop_criteria TEXT;
+  ALTER TABLE visit_notes ADD COLUMN mood_check TEXT;
+  ALTER TABLE consents ADD COLUMN blur_faces INTEGER NOT NULL DEFAULT 0;
+  CREATE TABLE IF NOT EXISTS media (
+    id TEXT PRIMARY KEY NOT NULL, client_id TEXT NOT NULL, visit_id TEXT, kind TEXT NOT NULL, caption TEXT,
+    mime_type TEXT, size_bytes INTEGER, blur_faces INTEGER NOT NULL DEFAULT 0, consent_id TEXT, file_path TEXT,
+    local_uri TEXT, uploaded INTEGER NOT NULL DEFAULT 0, ${common}
+  );
+  CREATE INDEX IF NOT EXISTS ix_media_client ON media(client_id);
+  CREATE INDEX IF NOT EXISTS ix_media_visit ON media(visit_id);
+  `,
 ];
 
 /** Columns the phone may send for each synced table (mirrors server/src/sync/tables.ts). */
 const base = ['id', 'created_at', 'updated_at', 'deleted_at', 'created_by', 'updated_by'];
 export const SYNC_COLUMNS = {
-  clients: [...base, 'full_name', 'ic_no', 'phone', 'address', 'area', 'tags', 'case_status', 'next_review_date', 'notes'],
+  clients: [
+    ...base,
+    'full_name', 'ic_no', 'phone', 'address', 'area', 'latitude', 'longitude', 'tags', 'community_project',
+    'linked_client_id', 'linked_relationship', 'case_status', 'archived_at', 'next_review_date', 'notes',
+  ],
   family_members: [...base, 'client_id', 'name', 'ic_no', 'relationship'],
   visits: [...base, 'client_id', 'staff_id', 'visit_date', 'time_slot', 'address', 'type', 'status', 'phone_confirmed'],
-  visit_notes: [...base, 'visit_id', 'adults', 'children', 'living_conditions', 'safety_notes', 'tool', 'mood', 'answers'],
-  consents: [...base, 'visit_id', 'type', 'agreed', 'agreed_at'],
+  visit_notes: [
+    ...base,
+    'visit_id', 'adults', 'children', 'family_background', 'household_income', 'income_sources', 'monthly_expenses',
+    'living_conditions', 'observations', 'safety_notes', 'sop_criteria', 'tool', 'mood', 'mood_check', 'answers',
+  ],
+  consents: [...base, 'visit_id', 'type', 'agreed', 'agreed_at', 'blur_faces'],
   recordings: [...base, 'visit_id', 'duration_s'],
+  media: [...base, 'client_id', 'visit_id', 'kind', 'caption', 'mime_type', 'size_bytes', 'blur_faces', 'consent_id'],
 } as const;
 
 /** Columns that only arrive from the server on pull. */
 export const SERVER_COLUMNS: Partial<Record<SyncTable, string[]>> = {
   clients: ['client_no'],
   recordings: ['file_path', 'transcript'],
+  media: ['file_path'],
 };
 
 export type SyncTable = keyof typeof SYNC_COLUMNS;
-export const TABLE_ORDER: SyncTable[] = ['clients', 'family_members', 'visits', 'visit_notes', 'consents', 'recordings'];
+export const TABLE_ORDER: SyncTable[] = ['clients', 'family_members', 'visits', 'visit_notes', 'consents', 'recordings', 'media'];

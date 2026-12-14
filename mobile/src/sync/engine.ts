@@ -129,6 +129,25 @@ async function uploadRecordings(): Promise<void> {
   if (pending.length) emitDataChanged();
 }
 
+const MEDIA_FALLBACK_TYPE: Record<string, string> = { PHOTO: 'image/jpeg', VIDEO: 'video/mp4', DOCUMENT: 'application/pdf' };
+
+/** Photos, videos and documents upload after their row has synced, same as recordings. */
+async function uploadMedia(): Promise<void> {
+  const db = await getDb();
+  const pending = await db.getAllAsync<{ id: string; local_uri: string; kind: string; mime_type: string | null }>(
+    `SELECT id, local_uri, kind, mime_type FROM media WHERE local_uri IS NOT NULL AND uploaded = 0 AND synced = 1 AND deleted_at IS NULL`,
+  );
+  for (const m of pending) {
+    const name = m.local_uri.split('/').pop() ?? m.id;
+    const form = new FormData();
+    form.append('file', { uri: m.local_uri, name, type: m.mime_type ?? MEDIA_FALLBACK_TYPE[m.kind] } as unknown as Blob);
+    // Videos can be large on a weak rural signal: allow up to 10 minutes.
+    const res = await api<{ file_path: string }>(`/uploads/media/${m.id}`, { method: 'POST', body: form }, 600000);
+    await db.runAsync(`UPDATE media SET uploaded = 1, file_path = ? WHERE id = ?`, res.file_path, m.id);
+  }
+  if (pending.length) emitDataChanged();
+}
+
 async function pull(): Promise<void> {
   const db = await getDb();
   for (let round = 0; round < 20; round += 1) {
@@ -190,6 +209,7 @@ export function syncNow(): Promise<void> {
     try {
       await push();
       await uploadRecordings();
+      await uploadMedia();
       await pull();
       backoffMs = 0;
       setStatus({ lastSyncedAt: new Date().toISOString(), online: true });

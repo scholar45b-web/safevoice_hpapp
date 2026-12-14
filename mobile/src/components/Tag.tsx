@@ -1,8 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { defaultTag, font, radius, tagStyle } from '@/theme/tokens';
+import { communityTag, defaultTag, font, radius, tagStyle } from '@/theme/tokens';
 
 export function Tag({ label }: { label: string }) {
-  const c = tagStyle[label] ?? defaultTag;
+  const c = tagStyle[label] ?? (label.startsWith('Community:') ? communityTag : defaultTag);
   return (
     <View style={[styles.tag, { backgroundColor: c.bg }]}>
       <Text style={[styles.text, { color: c.fg }]}>{label}</Text>

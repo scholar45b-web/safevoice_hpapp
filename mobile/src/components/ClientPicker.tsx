@@ -7,11 +7,20 @@ import { color, font, space, touch } from '@/theme/tokens';
 import { Sheet } from './Sheet';
 import { TextField } from './TextField';
 
-export function ClientPicker({ visible, onClose, onPick }: { visible: boolean; onClose: () => void; onPick: (c: Client) => void }) {
+interface Props {
+  visible: boolean;
+  onClose: () => void;
+  onPick: (c: Client) => void;
+  title?: string;
+  /** Also list archived (past) applicants, e.g. when linking a new applicant to a past family. */
+  includeArchived?: boolean;
+}
+
+export function ClientPicker({ visible, onClose, onPick, title = 'Choose a client', includeArchived }: Props) {
   const [search, setSearch] = useState('');
-  const { data = [] } = useQuery(() => listClients(search), [search]);
+  const { data = [] } = useQuery(() => listClients({ search, archive: includeArchived ? 'all' : 'active' }), [search, includeArchived]);
   return (
-    <Sheet visible={visible} title="Choose a client" onClose={onClose}>
+    <Sheet visible={visible} title={title} onClose={onClose}>
       <TextField label="Search" value={search} onChangeText={setSearch} placeholder="Name, client ID or IC" autoFocus />
       <FlatList
         style={{ maxHeight: 360 }}
@@ -31,6 +40,7 @@ export function ClientPicker({ visible, onClose, onPick }: { visible: boolean; o
               <Text style={styles.name}>{item.full_name}</Text>
               <Text style={styles.meta}>
                 {item.client_no ?? 'Pending ID'} · {item.area ?? ''}
+                {item.archived_at ? ' · Archived' : ''}
               </Text>
             </View>
           </Pressable>

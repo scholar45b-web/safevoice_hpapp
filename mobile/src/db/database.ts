@@ -7,9 +7,19 @@ async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   let version = row?.user_version ?? 0;
   while (version < MIGRATIONS.length) {
-    await db.execAsync(MIGRATIONS[version]);
-    version += 1;
-    await db.execAsync(`PRAGMA user_version = ${version}`);
+    const next = version + 1;
+    if (version === 0) {
+      // v1 sets journal_mode, which SQLite does not allow inside a transaction.
+      await db.execAsync(MIGRATIONS[version]);
+      await db.execAsync(`PRAGMA user_version = ${next}`);
+    } else {
+      // All-or-nothing, so a half-applied ALTER TABLE never leaves the phone stuck.
+      await db.withTransactionAsync(async () => {
+        await db.execAsync(MIGRATIONS[version]);
+        await db.execAsync(`PRAGMA user_version = ${next}`);
+      });
+    }
+    version = next;
   }
 }
 
@@ -29,7 +39,7 @@ export function getDb(): Promise<SQLite.SQLiteDatabase> {
 export async function clearLocalData(): Promise<void> {
   const db = await getDb();
   await db.execAsync(`
-    DELETE FROM outbox; DELETE FROM recordings; DELETE FROM consents; DELETE FROM visit_notes;
+    DELETE FROM outbox; DELETE FROM media; DELETE FROM recordings; DELETE FROM consents; DELETE FROM visit_notes;
     DELETE FROM visits; DELETE FROM family_members; DELETE FROM clients; DELETE FROM staff; DELETE FROM meta;
   `);
 }

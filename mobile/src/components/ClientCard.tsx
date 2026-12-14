@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Client } from '@/db/types';
+import { CASE_STATUS_LABEL } from '@/lib/caseStatus';
 import { parseJson } from '@/lib/json';
 import { color, font, space, text } from '@/theme/tokens';
 import { Avatar } from './Avatar';
@@ -15,6 +16,8 @@ interface Props {
 /** Client summary. The whole card is tappable (Task 3 fix: profile icon did nothing). */
 export function ClientCard({ client, onPress, showOverline = true, large }: Props) {
   const tags = parseJson<string[]>(client.tags, []);
+  if (client.community_project) tags.push(`Community: ${client.community_project}`);
+  const status = `${CASE_STATUS_LABEL[client.case_status] ?? client.case_status}${client.archived_at ? ' · Archived' : ''}`;
   return (
     <Pressable
       onPress={onPress}
@@ -29,7 +32,9 @@ export function ClientCard({ client, onPress, showOverline = true, large }: Prop
           {client.full_name}
         </Text>
         <TagRow tags={tags} />
-        <Text style={styles.meta}>Client ID · {client.client_no ?? 'Pending ID'}</Text>
+        <Text style={styles.meta}>
+          Client ID · {client.client_no ?? 'Pending ID'} · {status}
+        </Text>
         {!!client.address && <Text style={styles.sub}>{client.address}</Text>}
       </View>
       <Avatar name={client.full_name} />

@@ -2,13 +2,14 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/auth/AuthContext';
-import { AppHeader, Button, ConfirmDialog, EmptyState, FloatingNav, Heading, MonthCalendar, Screen, Sheet, Stat, Subtitle, Title, useToast } from '@/components';
-import { dayCounts, listVisitsByDate, saveRow, visitDatesInMonth } from '@/db/repo';
+import { AppHeader, Button, ChipSelect, ConfirmDialog, EmptyState, FloatingNav, Heading, MonthCalendar, Screen, Sheet, Stat, Subtitle, Title, useToast } from '@/components';
+import { dayCounts, listAreas, listVisitsByDate, saveRow, visitDatesInMonth } from '@/db/repo';
 import type { VisitWithClient } from '@/db/types';
 import { longDate, todayKey } from '@/lib/dates';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, space, touch } from '@/theme/tokens';
 
+const ALL_AREAS = 'All areas';
 const STATUS_LABEL: Record<string, string> = { PLANNED: 'Scheduled', CONFIRMED: 'Confirmed', DONE: 'Done', CANCELLED: 'Cancelled' };
 
 /** Wireframes p3 and p4: the caseworker's field day. */
@@ -21,8 +22,12 @@ export default function FieldDay() {
   const [selected, setSelected] = useState<VisitWithClient | null>(null);
   const [confirmCancel, setConfirmCancel] = useState<VisitWithClient | null>(null);
 
+  const [area, setArea] = useState<string>(ALL_AREAS);
+
   const mine = staff?.role === 'ADMIN' ? null : staff?.id;
-  const { data: visits = [] } = useQuery(() => listVisitsByDate(date, mine), [date, mine]);
+  const areaFilter = area === ALL_AREAS ? null : area;
+  const { data: areas = [] } = useQuery(listAreas, []);
+  const { data: visits = [] } = useQuery(() => listVisitsByDate(date, mine, areaFilter), [date, mine, areaFilter]);
   const { data: counts } = useQuery(() => dayCounts(date, mine), [date, mine]);
   const { data: marked = [] } = useQuery(() => visitDatesInMonth(month[0], month[1]), [month[0], month[1]]);
 
@@ -53,7 +58,13 @@ export default function FieldDay() {
       </View>
 
       <Heading>{date === todayKey() ? "Today's Visits" : 'Visits'}</Heading>
-      {visits.length === 0 && <EmptyState title="No visits on this day" hint="Tap Add Booking to plan one." />}
+      {areas.length > 1 && <ChipSelect options={[ALL_AREAS, ...areas]} value={area} onChange={setArea} />}
+      {visits.length === 0 && (
+        <EmptyState
+          title={areaFilter ? `No visits in ${areaFilter} on this day` : 'No visits on this day'}
+          hint={areaFilter ? 'Choose All areas to see the rest of the day.' : 'Tap Add Booking to plan one.'}
+        />
+      )}
       {visits.map((v) => (
         <Pressable key={v.id} onPress={() => setSelected(v)} style={styles.visit} accessibilityRole="button" accessibilityLabel={`${v.time_slot ?? ''} ${v.client_name}`}>
           <View style={styles.visitTop}>

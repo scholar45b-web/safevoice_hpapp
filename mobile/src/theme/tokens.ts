@@ -62,5 +62,7 @@ export const tagStyle: Record<string, { bg: string; fg: string }> = {
   Elderly: { bg: '#E4E0F5', fg: '#3D2F7A' },
 };
 export const defaultTag = { bg: color.primaryTint, fg: color.primary };
+/** Community-project tags ("Community: Kampung Food Bank") share one colour. */
+export const communityTag = { bg: '#FFF1C9', fg: '#6B4E00' };
 
 export const CLIENT_TAGS = Object.keys(tagStyle);

@@ -6,23 +6,37 @@ import {
   Button,
   ClientCard,
   EmptyState,
+  FamilyMemberSheet,
   FloatingNav,
   Heading,
   ListRow,
+  LocationField,
+  MediaGrid,
   Screen,
-  Sheet,
-  TextField,
   useToast,
 } from '@/components';
-import { getClient, listFamily, listRecordingsForClient, listVisitsForClient, saveRow } from '@/db/repo';
-import { formatDuration, shortDate } from '@/lib/dates';
+import {
+  getClient,
+  listFamily,
+  listLinkedClients,
+  listMediaForClient,
+  listRecordingsForClient,
+  listVisitsForClient,
+  saveRow,
+  todaysVisitForClient,
+} from '@/db/repo';
+import type { FamilyMember } from '@/db/types';
+import { CaseStatusPanel } from '@/features/clients/CaseStatusPanel';
+import { formatDuration, shortDate, todayKey } from '@/lib/dates';
+import { formatIc } from '@/lib/ic';
+import { pinOf } from '@/lib/maps';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, space } from '@/theme/tokens';
 
 const TYPE_LABEL = { INITIAL: 'Initial assessment', FOLLOW_UP: 'Follow-up', REASSESSMENT: 'Reassessment' } as const;
 const STATUS_LABEL = { PLANNED: 'Planned', CONFIRMED: 'Confirmed', DONE: 'Done', CANCELLED: 'Cancelled' } as const;
 
-/** Client profile: details, family, visit history and recordings (wireframes p19 detail + p26). */
+/** Client profile: case status, family (and past-applicant links), map pin, client file, visits and recordings. */
 export default function ClientProfile() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const toast = useToast();
@@ -30,23 +44,13 @@ export default function ClientProfile() {
   const { data: family = [] } = useQuery(() => listFamily(id), [id]);
   const { data: visits = [] } = useQuery(() => listVisitsForClient(id), [id]);
   const { data: recs = [] } = useQuery(() => listRecordingsForClient(id), [id]);
-  const [adding, setAdding] = useState(false);
-  const [member, setMember] = useState({ name: '', relationship: '', ic_no: '' });
+  const { data: media = [] } = useQuery(() => listMediaForClient(id), [id]);
+  const { data: linked = [] } = useQuery(() => listLinkedClients(id), [id]);
+  const { data: pastApplicant } = useQuery(async () => (client?.linked_client_id ? getClient(client.linked_client_id) : null), [client?.linked_client_id]);
+  const { data: today } = useQuery(() => todaysVisitForClient(id, todayKey()), [id]);
+  const [editing, setEditing] = useState<FamilyMember | null | 'new'>(null);
 
   if (!client) return <Screen><AppHeader action="Back" /><EmptyState title="Loading…" /></Screen>;
-
-  const addMember = async () => {
-    if (!member.name.trim()) return;
-    await saveRow('family_members', {
-      client_id: id,
-      name: member.name.trim(),
-      relationship: member.relationship.trim() || null,
-      ic_no: member.ic_no.replace(/\D/g, '') || null,
-    });
-    setMember({ name: '', relationship: '', ic_no: '' });
-    setAdding(false);
-    toast('Family member added');
-  };
 
   return (
     <Screen
@@ -57,16 +61,43 @@ export default function ClientProfile() {
       <ClientCard client={client} large />
       <View style={styles.details}>
         {!!client.phone && <Text style={styles.detail}>Phone · {client.phone}</Text>}
-        {!!client.ic_no && <Text style={styles.detail}>IC · {client.ic_no}</Text>}
+        {!!client.ic_no && <Text style={styles.detail}>IC · {formatIc(client.ic_no)}</Text>}
         {!!client.area && <Text style={styles.detail}>Area · {client.area}</Text>}
         {!!client.notes && <Text style={styles.detail}>{client.notes}</Text>}
       </View>
+      <CaseStatusPanel client={client} />
+
+      <Heading>Location</Heading>
+      <LocationField
+        pin={pinOf(client)}
+        address={client.address}
+        onChange={(p) => void saveRow('clients', { id, latitude: p?.latitude ?? null, longitude: p?.longitude ?? null })}
+      />
 
       <Heading>Family ({family.length})</Heading>
-      {family.map((m) => (
-        <ListRow key={m.id} icon="👤" title={m.name} subtitle={[m.relationship, m.ic_no].filter(Boolean).join(' · ') || undefined} />
+      {pastApplicant && (
+        <ListRow
+          icon="🔗"
+          title={`${client.linked_relationship ?? 'Family'} of ${pastApplicant.full_name}`}
+          subtitle={`Past applicant ${pastApplicant.client_no ?? ''}${pastApplicant.archived_at ? ' · archived' : ''}`}
+          onPress={() => router.push(`/clients/${pastApplicant.id}`)}
+        />
+      )}
+      {linked.map((c) => (
+        <ListRow key={c.id} icon="🔗" title={c.full_name} subtitle={`Later applicant · ${c.linked_relationship ?? 'family'} · ${c.client_no ?? 'Pending ID'}`} onPress={() => router.push(`/clients/${c.id}`)} />
       ))}
-      <Button label="+ Add family member" variant="soft" onPress={() => setAdding(true)} style={{ marginTop: space.sm }} />
+      {family.map((m) => (
+        <ListRow key={m.id} icon="👤" title={m.name} subtitle={[m.relationship, m.ic_no ? formatIc(m.ic_no) : 'No IC'].filter(Boolean).join(' · ')} onPress={() => setEditing(m)} />
+      ))}
+      <Button label="+ Add family member" variant="soft" onPress={() => setEditing('new')} style={{ marginTop: space.sm }} />
+
+      <Heading>Client file ({media.length})</Heading>
+      <MediaGrid items={media} />
+      <Button
+        label="📷 Add photo, video or document"
+        variant="soft"
+        onPress={() => router.push({ pathname: '/capture', params: { clientId: id, ...(today ? { visitId: today.id } : {}) } })}
+      />
 
       <Heading>Visits</Heading>
       {visits.length === 0 && <EmptyState title="No visits yet" />}
@@ -94,12 +125,14 @@ export default function ClientProfile() {
         />
       ))}
 
-      <Sheet visible={adding} title="Add family member" onClose={() => setAdding(false)}>
-        <TextField label="Name" value={member.name} onChangeText={(t) => setMember({ ...member, name: t })} autoCapitalize="words" />
-        <TextField label="Relationship" value={member.relationship} onChangeText={(t) => setMember({ ...member, relationship: t })} placeholder="e.g. Daughter" />
-        <TextField label="IC number (optional)" value={member.ic_no} onChangeText={(t) => setMember({ ...member, ic_no: t })} keyboardType="number-pad" />
-        <Button label="Add" onPress={addMember} disabled={!member.name.trim()} />
-      </Sheet>
+      <FamilyMemberSheet
+        visible={editing !== null}
+        clientId={id}
+        clientIc={client.ic_no}
+        member={editing === 'new' ? null : editing}
+        onClose={() => setEditing(null)}
+        onSaved={(name) => toast(`${name} saved`)}
+      />
     </Screen>
   );
 }

@@ -9,6 +9,8 @@ export interface ToolConfig {
   questions: string[];
   /** Show the mood check-in bar (Task 3 request). */
   mood?: boolean;
+  /** Start with a full-screen emoji mood check before the first question (interview request). */
+  moodFirst?: boolean;
 }
 
 /** Home Visit tools from wireframes p5/p6/p11-p15, p12 (Three Houses), p21 (Elderly), p22-p23 (Special needs). */
@@ -16,7 +18,8 @@ export const TOOLS: ToolConfig[] = [
   {
     key: 'STANDARD',
     title: 'Standard Interview',
-    prompt: 'For adults. Household, income and support.',
+    prompt: 'For adults. Starts with a mood check, then household, income and support.',
+    moodFirst: true,
     questions: [
       'How have things been at home since the last visit?',
       'Who lives in the house with you now?',

@@ -4,11 +4,13 @@ import { StyleSheet, Text, View } from 'react-native';
 import {
   AppHeader,
   Button,
+  Checkbox,
   ChipSelect,
   ConfirmDialog,
   FloatingNav,
   Heading,
   Helper,
+  LocationField,
   Screen,
   Subtitle,
   TextField,
@@ -16,6 +18,9 @@ import {
   useToast,
 } from '@/components';
 import { findClientByIc, saveRow } from '@/db/repo';
+import { FamilyLinkField, type FamilyLink } from '@/features/clients/FamilyLinkField';
+import { describeIc, icWarnings, isIcError, parseIc } from '@/lib/ic';
+import { formatPin, type Pin } from '@/lib/maps';
 import { CLIENT_TAGS, color, font, radius, space } from '@/theme/tokens';
 
 const AREAS = ['Kuching', 'Riverside', 'Kota Samarahan', 'Padawan', 'Bau', 'Serian'] as const;
@@ -37,6 +42,11 @@ export default function NewClient() {
   const toast = useToast();
   const [f, setF] = useState<Form>({ full_name: '', ic_no: '', phone: '', address: '', area: '', notes: '' });
   const [tags, setTags] = useState<string[]>([]);
+  const [inProject, setInProject] = useState(false);
+  const [project, setProject] = useState('');
+  const [link, setLink] = useState<FamilyLink | null>(null);
+  const [pin, setPin] = useState<Pin | null>(null);
+  const [linkError, setLinkError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const [verifying, setVerifying] = useState(false);
   const [dupe, setDupe] = useState<{ id: string; label: string } | null>(null);
@@ -51,11 +61,17 @@ export default function NewClient() {
   const validate = async () => {
     const e: typeof errors = {};
     if (!f.full_name.trim()) e.full_name = 'Enter the client’s full name.';
-    if (f.ic_no && f.ic_no.length !== 12) e.ic_no = 'IC number has 12 digits, without dashes.';
+    if (f.ic_no) {
+      const ic = parseIc(f.ic_no);
+      if (isIcError(ic)) e.ic_no = ic.error;
+    }
     if (f.phone && !/^[0-9+\-\s]{8,15}$/.test(f.phone)) e.phone = 'Check the phone number.';
-    if (!f.address.trim()) e.address = 'Enter the home address for visits.';
+    // Rural clients may have no street address: a map pin is enough.
+    if (!f.address.trim() && !pin) e.address = 'Enter the home address, or drop a map pin below.';
     setErrors(e);
-    if (Object.keys(e).length) return;
+    const le = link && !link.relationship ? 'Choose how this applicant is related to the past applicant.' : null;
+    setLinkError(le);
+    if (Object.keys(e).length || le) return;
     if (f.ic_no) {
       const existing = await findClientByIc(f.ic_no);
       if (existing) {
@@ -73,8 +89,13 @@ export default function NewClient() {
         full_name: f.full_name.trim(),
         ic_no: f.ic_no || null,
         phone: f.phone.trim() || null,
-        address: f.address.trim(),
+        address: f.address.trim() || null,
         area: f.area || null,
+        latitude: pin?.latitude ?? null,
+        longitude: pin?.longitude ?? null,
+        community_project: inProject ? project.trim() || 'Community project' : null,
+        linked_client_id: link?.client.id ?? null,
+        linked_relationship: link?.relationship || null,
         notes: f.notes.trim() || null,
         tags: JSON.stringify(tags),
         case_status: 'PENDING',
@@ -105,11 +126,14 @@ export default function NewClient() {
           {(
             [
               ['Full name', f.full_name],
-              ['IC number', f.ic_no ? `${f.ic_no.slice(0, 6)}-${f.ic_no.slice(6, 8)}-${f.ic_no.slice(8)}` : 'Not given'],
+              ['IC number', icLine(f.ic_no)],
               ['Phone', f.phone || 'Not given'],
-              ['Address', f.address],
+              ['Address', f.address || 'No address'],
+              ['Map pin', pin ? formatPin(pin) : 'None'],
               ['Area', f.area || 'Not given'],
               ['Categories', tags.join(', ') || 'None'],
+              ['Community project', inProject ? project.trim() || 'Yes' : 'No'],
+              ['Family link', link ? `${link.relationship} of ${link.client.full_name} (${link.client.client_no ?? 'pending ID'})` : 'None'],
               ['Notes', f.notes || 'None'],
             ] as const
           ).map(([k, v]) => (
@@ -131,12 +155,20 @@ export default function NewClient() {
       <TextField label="Full name" value={f.full_name} onChangeText={set('full_name')} error={errors.full_name} autoCapitalize="words" />
       <TextField label="IC number" value={f.ic_no} onChangeText={set('ic_no')} error={errors.ic_no} keyboardType="number-pad" helper="12 digits, no dashes" />
       <TextField label="Phone" value={f.phone} onChangeText={set('phone')} error={errors.phone} keyboardType="phone-pad" />
-      <TextField label="Home address" value={f.address} onChangeText={set('address')} error={errors.address} multiline />
+      <TextField label="Home address" value={f.address} onChangeText={set('address')} error={errors.address} multiline helper="Leave empty if there is none, and drop a pin instead." />
+      <LocationField pin={pin} address={f.address} onChange={setPin} />
       <Heading>Area</Heading>
       <ChipSelect options={AREAS} value={(f.area || null) as (typeof AREAS)[number] | null} onChange={set('area')} />
       <Heading>Categories</Heading>
       <Helper style={{ marginBottom: space.sm }}>Pick all that apply.</Helper>
       <ChipSelect options={CLIENT_TAGS} value={tags} onChange={toggleTag} />
+      <Heading>Community project</Heading>
+      <Checkbox checked={inProject} onChange={setInProject} label="Part of a Hope Place community project" />
+      {inProject && <TextField label="Project name" value={project} onChangeText={setProject} placeholder="e.g. Kampung Food Bank" />}
+      <Heading>Family history</Heading>
+      <Helper style={{ marginBottom: space.sm }}>Was someone in this family helped before? Link them so the history stays together.</Helper>
+      <FamilyLinkField value={link} onChange={setLink} />
+      {!!linkError && <Text style={styles.error}>{linkError}</Text>}
       <TextField label="Notes (optional)" value={f.notes} onChangeText={set('notes')} multiline />
 
       <ConfirmDialog
@@ -155,7 +187,15 @@ export default function NewClient() {
   );
 }
 
+function icLine(ic: string): string {
+  if (!ic) return 'Not given';
+  const info = parseIc(ic);
+  if (isIcError(info)) return ic;
+  return [`${info.formatted}`, describeIc(info), ...icWarnings(info).map((w) => `⚠ ${w}`)].join('\n');
+}
+
 const styles = StyleSheet.create({
+  error: { color: color.danger, fontFamily: font.medium, fontSize: 12, marginTop: -space.sm, marginBottom: space.md },
   row: { flexDirection: 'row', gap: space.md },
   flex: { flex: 1 },
   card: { backgroundColor: color.surface, borderRadius: radius.sm, borderWidth: 1, borderColor: color.border, padding: space.lg },

@@ -19,7 +19,7 @@ interface Synced {
   synced: number;
 }
 
-export type CaseStatus = 'ACTIVE' | 'REVIEW_DUE' | 'INACTIVE' | 'PENDING';
+export type CaseStatus = 'PENDING' | 'ACTIVE' | 'REVIEW_DUE' | 'INACTIVE' | 'APPROVED' | 'REJECTED' | 'ONE_OFF' | 'CLOSED';
 export interface Client extends Synced {
   client_no: string | null;
   full_name: string;
@@ -27,8 +27,17 @@ export interface Client extends Synced {
   phone: string | null;
   address: string | null;
   area: string | null;
+  latitude: number | null;
+  longitude: number | null;
   tags: string | null; // JSON array
+  /** Name of the community project the client belongs to, if any. */
+  community_project: string | null;
+  /** A past applicant whose family this client belongs to. */
+  linked_client_id: string | null;
+  linked_relationship: string | null;
   case_status: CaseStatus;
+  /** Archived clients are hidden from lists but never deleted. */
+  archived_at: string | null;
   next_review_date: string | null;
   notes: string | null;
 }
@@ -64,10 +73,18 @@ export interface VisitNote extends Synced {
   visit_id: string;
   adults: number | null;
   children: number | null;
+  family_background: string | null;
+  household_income: number | null;
+  income_sources: string | null; // JSON array
+  monthly_expenses: number | null;
   living_conditions: string | null;
+  observations: string | null;
   safety_notes: string | null;
+  sop_criteria: string | null; // JSON object
   tool: Tool | null;
   mood: Mood | null;
+  /** Emoji mood check asked before the Standard Interview. */
+  mood_check: Mood | null;
   answers: string | null; // JSON object
 }
 
@@ -76,6 +93,22 @@ export interface Consent extends Synced {
   type: 'RECORDING' | 'PHOTO' | 'VIDEO';
   agreed: number;
   agreed_at: string | null;
+  blur_faces: number;
+}
+
+export type MediaKind = 'PHOTO' | 'VIDEO' | 'DOCUMENT';
+export interface Media extends Synced {
+  client_id: string;
+  visit_id: string | null;
+  kind: MediaKind;
+  caption: string | null;
+  mime_type: string | null;
+  size_bytes: number | null;
+  blur_faces: number;
+  consent_id: string | null;
+  file_path: string | null;
+  local_uri: string | null;
+  uploaded: number;
 }
 
 export interface Recording extends Synced {

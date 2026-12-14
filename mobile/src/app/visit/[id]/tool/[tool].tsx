@@ -1,19 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { AppHeader, Button, FloatingNav, RecorderPanel, Screen, SpeechBubble, TextField, Title, useToast } from '@/components';
+import { StyleSheet, Text, View } from 'react-native';
+import { AppHeader, Button, FloatingNav, MoodCheck, RecorderPanel, Screen, SpeechBubble, TextField, Title, useToast } from '@/components';
 import { getConsent, getVisitNote, saveRow } from '@/db/repo';
 import type { Mood } from '@/db/types';
 import { parseJson } from '@/lib/json';
 import { toolByKey } from '@/lib/tools';
 import { useQuery } from '@/lib/useQuery';
-import { color, font, radius, space, touch } from '@/theme/tokens';
-
-const MOODS: { key: Mood; face: string; label: string }[] = [
-  { key: 'SAD', face: '☹️', label: 'Sad' },
-  { key: 'NEUTRAL', face: '😐', label: 'Okay' },
-  { key: 'HAPPY', face: '🙂', label: 'Happy' },
-];
+import { color, font, space } from '@/theme/tokens';
 
 /**
  * Wireframes p12 (Three Houses), p21 (Elderly), p22-p23 (Special needs, recording + mood bar).
@@ -28,6 +22,9 @@ export default function ToolSession() {
   const [all, setAll] = useState<Record<string, Record<string, string>>>({});
   const [step, setStep] = useState(0);
   const [mood, setMood] = useState<Mood | null>(null);
+  const [moodCheck, setMoodCheck] = useState<Mood | null>(null);
+  /** Standard Interview opens on the emoji mood check; the questions start after it. */
+  const [checkingMood, setCheckingMood] = useState(!!cfg?.moodFirst);
   const [showRec, setShowRec] = useState(false);
 
   useEffect(() => {
@@ -36,6 +33,7 @@ export default function ToolSession() {
       setNoteId(n.id);
       setAll(parseJson(n.answers, {}));
       setMood(n.mood);
+      setMoodCheck(n.mood_check);
     });
   }, [id]);
 
@@ -51,11 +49,33 @@ export default function ToolSession() {
       visit_id: id,
       tool: cfg.key,
       mood,
+      ...(cfg.moodFirst ? { mood_check: moodCheck } : {}),
       answers: JSON.stringify(all),
     });
     toast('Session saved on this phone');
     router.back();
   };
+
+  if (checkingMood) {
+    return (
+      <Screen
+        overlay={<FloatingNav />}
+        footer={
+          <>
+            <Button label="Start the interview" onPress={() => setCheckingMood(false)} disabled={!moodCheck} />
+            <Button label="Skip, client prefers not to say" variant="secondary" onPress={() => setCheckingMood(false)} />
+          </>
+        }
+      >
+        <AppHeader action="Back" />
+        <Text style={styles.title}>{cfg.title}</Text>
+        <Text style={styles.progress}>Before we start</Text>
+        <SpeechBubble active>How are you feeling today?</SpeechBubble>
+        <Text style={styles.moodLabel}>Ask the client to point at a face.</Text>
+        <MoodCheck value={moodCheck} onChange={setMoodCheck} size="large" />
+      </Screen>
+    );
+  }
 
   return (
     <Screen
@@ -82,21 +102,7 @@ export default function ToolSession() {
       {cfg.mood && (
         <>
           <Text style={styles.moodLabel}>How do they feel right now?</Text>
-          <View style={styles.moodBar}>
-            {MOODS.map((m) => (
-              <Pressable
-                key={m.key}
-                onPress={() => setMood(m.key)}
-                style={[styles.mood, mood === m.key && styles.moodOn]}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: mood === m.key }}
-                accessibilityLabel={m.label}
-              >
-                <Text style={styles.face}>{m.face}</Text>
-                <Text style={styles.moodText}>{m.label}</Text>
-              </Pressable>
-            ))}
-          </View>
+          <MoodCheck value={mood} onChange={setMood} />
         </>
       )}
 
@@ -119,9 +125,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space.md },
   flex: { flex: 1 },
   moodLabel: { fontFamily: font.story, fontSize: 18, color: color.text, marginBottom: space.sm },
-  moodBar: { flexDirection: 'row', gap: space.sm, marginBottom: space.lg, backgroundColor: color.moodBar, borderRadius: radius.md, padding: space.sm },
-  mood: { flex: 1, minHeight: touch.min + 24, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, backgroundColor: 'rgba(255,255,255,0.6)' },
-  moodOn: { backgroundColor: color.surface, borderWidth: 2, borderColor: color.text },
-  face: { fontSize: 30 },
-  moodText: { fontFamily: font.medium, fontSize: 12, color: color.text },
 });

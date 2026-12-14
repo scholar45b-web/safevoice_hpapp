@@ -1,10 +1,11 @@
 import { getDb } from './database';
-import { emitLocalWrite } from './events';
+import { emitDataChanged, emitLocalWrite } from './events';
 import type { SyncTable } from './schema';
 import type {
   Client,
   Consent,
   FamilyMember,
+  Media,
   Recording,
   RecordingWithVisit,
   Staff,
@@ -88,19 +89,66 @@ export async function getStaff(id: string): Promise<Staff | null> {
 }
 
 // ---------- Clients ----------
-export async function listClients(search = ''): Promise<Client[]> {
-  const db = await getDb();
-  const q = `%${search.trim()}%`;
-  return db.getAllAsync<Client>(
-    `SELECT * FROM clients WHERE deleted_at IS NULL
-       AND (? = '%%' OR full_name LIKE ? OR client_no LIKE ? OR ic_no LIKE ? OR area LIKE ?)
-     ORDER BY full_name COLLATE NOCASE LIMIT 200`,
-    q,
-    q,
-    q,
-    q,
-    q,
+export const CLIENT_PAGE = 100;
+export interface ClientFilter {
+  search?: string;
+  /** 'active' hides archived clients (default), 'archived' shows only them. */
+  archive?: 'active' | 'archived' | 'all';
+  tag?: string | null;
+  communityOnly?: boolean;
+  area?: string | null;
+}
+
+function clientWhere(f: ClientFilter): { sql: string; params: (string | number)[] } {
+  const where = ['deleted_at IS NULL'];
+  const params: (string | number)[] = [];
+  const search = f.search?.trim();
+  if (search) {
+    const q = `%${search}%`;
+    where.push('(full_name LIKE ? OR client_no LIKE ? OR ic_no LIKE ? OR area LIKE ? OR community_project LIKE ?)');
+    params.push(q, q, q, q, q);
+  }
+  if ((f.archive ?? 'active') === 'active') where.push('archived_at IS NULL');
+  if (f.archive === 'archived') where.push('archived_at IS NOT NULL');
+  if (f.tag) {
+    // tags is a JSON array of strings, e.g. ["Elderly","Single Parent"].
+    where.push('tags LIKE ?');
+    params.push(`%${JSON.stringify(f.tag)}%`);
+  }
+  if (f.communityOnly) where.push("community_project IS NOT NULL AND community_project <> ''");
+  if (f.area) {
+    where.push('area = ?');
+    params.push(f.area);
+  }
+  return { sql: where.join(' AND '), params };
+}
+
+/** One page of clients. No fixed cap: screens ask for more pages as the user scrolls. */
+export async function listClients(filter: ClientFilter | string = {}, limit = CLIENT_PAGE, offset = 0): Promise<Client[]> {
+  const f = typeof filter === 'string' ? { search: filter } : filter;
+  const { sql, params } = clientWhere(f);
+  return (await getDb()).getAllAsync<Client>(
+    `SELECT * FROM clients WHERE ${sql} ORDER BY full_name COLLATE NOCASE LIMIT ? OFFSET ?`,
+    [...params, limit, offset],
   );
+}
+export async function countClients(filter: ClientFilter = {}): Promise<number> {
+  const { sql, params } = clientWhere(filter);
+  const row = await (await getDb()).getFirstAsync<{ n: number }>(`SELECT COUNT(*) AS n FROM clients WHERE ${sql}`, params);
+  return row?.n ?? 0;
+}
+export async function listLinkedClients(clientId: string): Promise<Client[]> {
+  return (await getDb()).getAllAsync<Client>(
+    `SELECT * FROM clients WHERE linked_client_id = ? AND deleted_at IS NULL ORDER BY full_name COLLATE NOCASE`,
+    clientId,
+  );
+}
+/** Areas seen on this phone, for filter chips. */
+export async function listAreas(): Promise<string[]> {
+  const rows = await (await getDb()).getAllAsync<{ area: string }>(
+    `SELECT DISTINCT area FROM clients WHERE area IS NOT NULL AND area <> '' AND deleted_at IS NULL ORDER BY area`,
+  );
+  return rows.map((r) => r.area);
 }
 export async function getClient(id: string): Promise<Client | null> {
   return (await getDb()).getFirstAsync<Client>(`SELECT * FROM clients WHERE id = ?`, id);
@@ -108,6 +156,16 @@ export async function getClient(id: string): Promise<Client | null> {
 export async function findClientByIc(icNo: string, excludeId?: string): Promise<Client | null> {
   return (await getDb()).getFirstAsync<Client>(
     `SELECT * FROM clients WHERE ic_no = ? AND deleted_at IS NULL AND id <> ?`,
+    icNo,
+    excludeId ?? '',
+  );
+}
+
+/** Any family member (of any client) already registered with this IC number. */
+export async function findFamilyByIc(icNo: string, excludeId?: string): Promise<(FamilyMember & { client_name: string }) | null> {
+  return (await getDb()).getFirstAsync<FamilyMember & { client_name: string }>(
+    `SELECT f.*, c.full_name AS client_name FROM family_members f JOIN clients c ON c.id = f.client_id
+     WHERE f.ic_no = ? AND f.deleted_at IS NULL AND f.id <> ?`,
     icNo,
     excludeId ?? '',
   );
@@ -124,14 +182,25 @@ export async function listFamily(clientId: string): Promise<FamilyMember[]> {
 const visitSelect = `SELECT v.*, c.full_name AS client_name, c.client_no AS client_no, c.area AS client_area
   FROM visits v JOIN clients c ON c.id = v.client_id`;
 
-export async function listVisitsByDate(dateKey: string, staffId?: string | null): Promise<VisitWithClient[]> {
+export async function listVisitsByDate(dateKey: string, staffId?: string | null, area?: string | null): Promise<VisitWithClient[]> {
   return (await getDb()).getAllAsync<VisitWithClient>(
     `${visitSelect} WHERE v.visit_date = ? AND v.deleted_at IS NULL AND v.status <> 'CANCELLED'
        AND (? IS NULL OR v.staff_id = ?)
+       AND (? IS NULL OR c.area = ?)
      ORDER BY v.time_slot`,
     dateKey,
     staffId ?? null,
     staffId ?? null,
+    area ?? null,
+    area ?? null,
+  );
+}
+/** The client's visit today, if any: photos and videos attach to it so consent is recorded per visit. */
+export async function todaysVisitForClient(clientId: string, dateKey: string): Promise<VisitWithClient | null> {
+  return (await getDb()).getFirstAsync<VisitWithClient>(
+    `${visitSelect} WHERE v.client_id = ? AND v.visit_date = ? AND v.deleted_at IS NULL AND v.status <> 'CANCELLED'`,
+    clientId,
+    dateKey,
   );
 }
 export async function listVisitsForClient(clientId: string): Promise<VisitWithClient[]> {
@@ -199,10 +268,37 @@ export async function listAllRecordings(): Promise<RecordingWithVisit[]> {
 export async function getRecording(id: string): Promise<Recording | null> {
   return (await getDb()).getFirstAsync<Recording>(`SELECT * FROM recordings WHERE id = ?`, id);
 }
+// ---------- Media (photos, videos, observation documents) ----------
+export async function listMediaForClient(clientId: string): Promise<Media[]> {
+  return (await getDb()).getAllAsync<Media>(
+    `SELECT * FROM media WHERE client_id = ? AND deleted_at IS NULL ORDER BY created_at DESC`,
+    clientId,
+  );
+}
+export async function setMediaLocal(id: string, localUri: string): Promise<void> {
+  // Local-only columns: no outbox entry needed.
+  await (await getDb()).runAsync(`UPDATE media SET local_uri = ?, uploaded = 0 WHERE id = ?`, localUri, id);
+  emitLocalWrite();
+}
+
 export async function setRecordingLocal(id: string, localUri: string): Promise<void> {
   // Local-only columns: no outbox entry needed.
   await (await getDb()).runAsync(`UPDATE recordings SET local_uri = ?, uploaded = 0 WHERE id = ?`, localUri, id);
   emitLocalWrite();
+}
+
+// ---------- Local settings (this phone only, never synced) ----------
+export async function getSetting(key: string): Promise<string | null> {
+  const row = await (await getDb()).getFirstAsync<{ value: string }>(`SELECT value FROM meta WHERE key = ?`, `setting:${key}`);
+  return row?.value ?? null;
+}
+export async function setSetting(key: string, value: string): Promise<void> {
+  await (await getDb()).runAsync(
+    `INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+    `setting:${key}`,
+    value,
+  );
+  emitDataChanged();
 }
 
 // ---------- Sync status ----------
@@ -213,7 +309,10 @@ export async function pendingCount(): Promise<number> {
   const files = await (await getDb()).getFirstAsync<{ n: number }>(
     `SELECT COUNT(*) AS n FROM recordings WHERE local_uri IS NOT NULL AND uploaded = 0 AND deleted_at IS NULL`,
   );
-  return (row?.n ?? 0) + (files?.n ?? 0);
+  const media = await (await getDb()).getFirstAsync<{ n: number }>(
+    `SELECT COUNT(*) AS n FROM media WHERE local_uri IS NOT NULL AND uploaded = 0 AND deleted_at IS NULL`,
+  );
+  return (row?.n ?? 0) + (files?.n ?? 0) + (media?.n ?? 0);
 }
 export async function failedCount(): Promise<number> {
   const row = await (await getDb()).getFirstAsync<{ n: number }>(

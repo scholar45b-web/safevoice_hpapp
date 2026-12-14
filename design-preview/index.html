@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SafeVoice · interview fixes · design preview</title>
+<style>
+  /* Tokens from mobile/src/theme/tokens.ts. Inter and Fjord One are not bundled (no external links), so the
+     system sans and a serif stand in for them. */
+  :root {
+    --primary: #216A67; --primary-pressed: #1A5553; --primary-tint: #D6E8E6; --bg: #F8FFFF; --surface: #FFFFFF;
+    --text: #203238; --muted: #55666B; --border: #D6E0DF; --divider: #E6EEED; --tool: #D9D9D9;
+    --banner-bg: #FAF0DA; --banner-text: #865A15; --danger: #C8384A; --warning: #C9B83C; --info: #8FB8E6;
+    --mood: #F08A3C; --footer: #F1F5F5; --overlay: rgba(32,50,56,.45);
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --story: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: var(--sans); color: var(--text); background: #E9EFEF; display: flex; align-items: center; justify-content: center; gap: 32px; }
+  button { font: inherit; color: inherit; }
+
+  /* Desktop: phone frame + screen index. Phone: the app fills the screen. */
+  .stage { display: flex; gap: 32px; align-items: flex-start; padding: 24px; }
+  .phone { width: 390px; height: 844px; background: var(--bg); border-radius: 44px; border: 10px solid #1d2a2e; box-shadow: 0 24px 60px rgba(0,0,0,.25); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .index { width: 260px; max-height: 844px; overflow: auto; }
+  .index h1 { font-size: 18px; margin: 0 0 4px; }
+  .index p { font-size: 13px; color: var(--muted); margin: 0 0 16px; line-height: 1.4; }
+  .index button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 9px 10px; border-radius: 8px; font-size: 14px; cursor: pointer; min-height: 40px; }
+  .index button:hover { background: var(--primary-tint); }
+  .index button.on { background: var(--primary); color: #fff; }
+  .index .tag { font-size: 11px; color: var(--primary); font-weight: 600; letter-spacing: 1px; margin: 14px 0 4px 10px; }
+  @media (max-width: 760px) {
+    body { display: block; background: var(--bg); }
+    .stage { padding: 0; display: block; height: 100%; }
+    .phone { width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
+    .index { display: none; }
+  }
+
+  .status { height: 34px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font-size: 13px; font-weight: 600; }
+  @media (max-width: 760px) { .status { display: none; } }
+  .banner { flex: none; background: var(--banner-bg); color: var(--banner-text); font-size: 12px; font-weight: 600; text-align: center; padding: 6px; letter-spacing: .5px; }
+  .screen { display: none; flex: 1; flex-direction: column; min-height: 0; }
+  .screen.on { display: flex; }
+  .body { flex: 1; overflow-y: auto; padding: 16px 16px 96px; }
+  .foot { flex: none; padding: 12px 16px 16px; background: var(--footer); border-top: 1px solid var(--divider); display: grid; gap: 8px; }
+  .foot.row { grid-template-columns: 1fr 1fr; }
+
+  .hdr { display: flex; justify-content: space-between; align-items: center; min-height: 48px; margin-bottom: 12px; }
+  .brand { color: var(--primary); font-weight: 600; font-size: 16px; }
+  .link { color: var(--primary); font-weight: 600; font-size: 14px; background: none; border: 0; min-height: 48px; min-width: 48px; cursor: pointer; text-align: right; }
+  h2.title { font-size: 28px; font-weight: 600; margin: 0 0 4px; }
+  .sub { font-size: 14px; color: var(--muted); margin: 0 0 16px; }
+  h3.heading { font-size: 18px; font-weight: 600; margin: 24px 0 12px; }
+  .helper { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .overline { font-size: 11px; font-weight: 600; letter-spacing: 2px; color: var(--primary); }
+
+  .btn { height: 52px; border-radius: 8px; border: 1.5px solid var(--primary); background: var(--primary); color: #fff; font-weight: 600; font-size: 16px; width: 100%; cursor: pointer; padding: 0 16px; }
+  .btn:active { background: var(--primary-pressed); }
+  .btn.secondary { background: var(--surface); color: var(--primary); }
+  .btn.soft { background: var(--primary-tint); color: var(--primary); border-color: var(--primary-tint); }
+  .btn.danger { background: var(--danger); border-color: var(--danger); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stack { display: grid; gap: 8px; }
+
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+  .input { min-height: 52px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 14px 16px; font-size: 16px; width: 100%; font-family: inherit; color: var(--text); }
+  textarea.input { min-height: 88px; resize: vertical; }
+  .input.ro { background: #F3F7F7; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip { min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; font-weight: 500; cursor: pointer; }
+  .chip.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  .check { display: flex; gap: 12px; align-items: center; min-height: 48px; cursor: pointer; font-size: 14px; background: none; border: 0; width: 100%; text-align: left; padding: 0; }
+  .box { width: 24px; height: 24px; flex: none; border: 2px solid var(--primary); border-radius: 4px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 15px; }
+  .check.on .box { background: var(--primary); }
+  .check.on .box::after { content: "✓"; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  .tint { background: var(--primary-tint); border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+  .kv dt { font-size: 12px; font-weight: 500; color: var(--primary); margin-top: 8px; }
+  .kv dt:first-child { margin-top: 0; }
+  .kv dd { margin: 2px 0 0; font-size: 15px; }
+  .warn { font-size: 13px; font-weight: 500; color: var(--banner-text); background: var(--banner-bg); padding: 8px; border-radius: 8px; margin-bottom: 8px; }
+
+  .sec { display: flex; align-items: center; gap: 12px; margin: 28px 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--primary-tint); }
+  .sec .n { width: 28px; height: 28px; border-radius: 999px; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 13px; flex: none; }
+  .sec .n.done { background: var(--primary-pressed); }
+  .sec b { display: block; font-size: 18px; font-weight: 600; }
+  .sec span { font-size: 12px; color: var(--muted); }
+
+  .row { display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--divider); background: none; border-left: 0; border-right: 0; border-top: 0; width: 100%; text-align: left; padding: 8px 0; cursor: pointer; }
+  .row .ic { width: 20px; text-align: center; }
+  .row .m { flex: 1; }
+  .row .t { font-size: 15px; font-weight: 500; }
+  .row .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .row .r { font-size: 13px; color: var(--muted); }
+  .row .chev { color: var(--muted); font-size: 22px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 500; padding: 3px 8px; border-radius: 8px; margin: 4px 4px 0 0; }
+  .t-low { background: #203238; color: #fff; } .t-special { background: #F9D9E3; color: #7A1F3D; } .t-mental { background: #C8384A; color: #fff; }
+  .t-single { background: #E3ECF8; color: #1F3E66; } .t-elderly { background: #E4E0F5; color: #3D2F7A; } .t-comm { background: #FFF1C9; color: #6B4E00; }
+  .client { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--divider); cursor: pointer; background: none; border-left: 0; border-right: 0; border-top: 0; width: 100%; text-align: left; }
+  .client .m { flex: 1; }
+  .client .name { font-size: 22px; font-weight: 600; margin-top: 4px; }
+  .client .meta { font-size: 13px; font-weight: 500; margin-top: 2px; }
+  .avatar { width: 48px; height: 48px; border-radius: 999px; background: var(--primary-tint); color: var(--primary); display: grid; place-items: center; font-weight: 600; }
+
+  .tiles .big { height: 140px; border-radius: 20px; background: var(--primary); color: #fff; font-size: 28px; font-weight: 700; letter-spacing: 1px; display: grid; place-items: center; border: 0; width: 100%; cursor: pointer; }
+  .tiles .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 0 16px; margin-top: 24px; }
+  .tiles .grid button { aspect-ratio: 1; border-radius: 20px; background: var(--primary); color: #fff; font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; border: 0; cursor: pointer; white-space: pre-line; }
+  .new { position: absolute; transform: translate(4px,-10px); background: var(--warning); color: var(--text); font-size: 9px; padding: 2px 5px; border-radius: 999px; font-weight: 700; letter-spacing: .5px; }
+
+  .stats { display: flex; padding: 16px 0; border-bottom: 1px solid var(--divider); }
+  .stats div { flex: 1; text-align: center; }
+  .stats b { display: block; font-size: 28px; font-weight: 600; }
+  .stats span { font-size: 12px; color: var(--muted); }
+  .visit { padding: 12px 0; border-bottom: 1px solid var(--divider); cursor: pointer; background: none; border-left: 0; border-right: 0; border-top: 0; width: 100%; text-align: left; }
+  .visit .top { display: flex; justify-content: space-between; font-size: 12px; }
+  .visit .top span:last-child { color: var(--muted); }
+  .visit .c { font-size: 17px; font-weight: 600; margin-top: 4px; }
+  .visit .p { font-size: 13px; color: var(--muted); }
+
+  .story { font-family: var(--story); }
+  .bubble { border-radius: 12px; padding: 16px; margin-bottom: 16px; max-width: 88%; font-family: var(--story); font-size: 22px; line-height: 30px; }
+  .bubble.on { background: var(--primary); color: #fff; }
+  .bubble.next { background: var(--tool); margin-left: 24px; }
+  .moodbar { display: flex; gap: 8px; background: var(--mood); border-radius: 12px; padding: 8px; margin-bottom: 16px; }
+  .moodbar button { flex: 1; min-height: 132px; border-radius: 8px; border: 2px solid transparent; background: rgba(255,255,255,.6); cursor: pointer; display: grid; place-items: center; align-content: center; gap: 4px; }
+  .moodbar button.on { background: #fff; border-color: var(--text); }
+  .moodbar .f { font-size: 52px; line-height: 1; }
+  .moodbar .l { font-size: 13px; font-weight: 500; }
+  .toolcard { background: var(--tool); border-radius: 12px; padding: 16px; margin-bottom: 12px; border: 1px solid #C4C4C4; box-shadow: 0 2px 4px rgba(0,0,0,.15); cursor: pointer; width: 100%; text-align: left; }
+  .toolcard b { font-family: var(--story); font-size: 22px; font-weight: 400; display: block; }
+  .toolcard span { font-family: var(--story); font-size: 15px; color: #4A5558; }
+
+  .media { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+  .media .th { aspect-ratio: 1; border-radius: 8px; background: var(--tool); display: grid; place-items: center; font-size: 28px; position: relative; overflow: hidden; }
+  .media .ph { background: linear-gradient(135deg,#8fb3a9,#d8c79b 60%,#6b8f8b); }
+  .media .blur { filter: blur(6px); transform: scale(1.1); }
+  .media .badge { position: absolute; top: 4px; left: 4px; background: var(--overlay); color: #fff; font-size: 10px; padding: 0 4px; border-radius: 4px; z-index: 1; }
+  .media .cap { font-size: 12px; font-weight: 500; margin-top: 4px; }
+  .media .st { font-size: 11px; color: var(--muted); }
+
+  .pin { font-weight: 600; font-size: 16px; }
+
+  .sheet { position: absolute; inset: 0; background: var(--overlay); display: none; flex-direction: column; justify-content: flex-end; z-index: 5; }
+  .sheet.on { display: flex; }
+  .sheet .panel { background: var(--bg); border-radius: 20px 20px 0 0; padding: 12px 24px 24px; max-height: 88%; overflow-y: auto; }
+  .sheet .handle { width: 40px; height: 4px; border-radius: 2px; background: var(--border); margin: 0 auto 12px; }
+  .sheet h4 { font-size: 18px; margin: 0 0 16px; }
+
+  .dialog { position: absolute; inset: 0; background: var(--overlay); display: none; align-items: center; justify-content: center; z-index: 6; padding: 24px; }
+  .dialog.on { display: flex; }
+  .dialog .d { background: #fff; border-radius: 12px; padding: 24px; width: 100%; }
+  .dialog h4 { margin: 0 0 8px; font-size: 18px; }
+  .dialog p { margin: 0 0 16px; font-size: 14px; color: var(--muted); line-height: 1.45; }
+
+  .fab { position: absolute; right: 16px; bottom: 96px; width: 56px; height: 56px; border-radius: 999px; background: var(--primary); color: #fff; border: 0; font-size: 22px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,.2); z-index: 3; }
+  .fabmenu { position: absolute; right: 16px; bottom: 160px; display: none; flex-direction: column; gap: 8px; align-items: flex-end; z-index: 3; }
+  .fabmenu.on { display: flex; }
+  .fabmenu button { border: 0; border-radius: 999px; min-height: 44px; padding: 0 18px; font-weight: 600; cursor: pointer; }
+  .toast { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); background: var(--text); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 9; white-space: nowrap; }
+  .toast.on { opacity: 1; }
+  .err { color: var(--danger); font-size: 12px; font-weight: 500; margin-top: -10px; margin-bottom: 12px; }
+  .note { font-size: 11px; color: var(--muted); text-align: center; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <nav class="index" aria-label="Screens">
+    <h1>SafeVoice · interview fixes</h1>
+    <p>Tap through the phone, or jump to a screen. Sample data only (names from the Task 3 wireframes).</p>
+    <div id="index"></div>
+  </nav>
+
+  <div class="phone" id="phone">
+    <div class="status"><span>9:41</span><span>▂▄▆ ✈︎ 82%</span></div>
+    <div class="banner" role="status" aria-live="polite">OFFLINE · Saved on device · <span id="pending">3</span> waiting to sync</div>
+
+    <!-- 1 Dashboard -->
+    <section class="screen" data-screen="dashboard" data-title="Dashboard" data-group="Start">
+      <div class="body tiles">
+        <div class="hdr"><span class="brand">SafeVoice</span></div>
+        <button class="big" data-go="schedule">SCHEDULE</button>
+        <div class="grid">
+          <button data-go="tools">House visit</button>
+          <button data-go="form">Forms</button>
+        </div>
+        <div class="grid">
+          <button data-go="clients">Client<br>database</button>
+          <button data-go="translate">Translate<br>notes</button>
+        </div>
+      </div>
+      <div class="foot"><button class="row" data-go="profile" style="border:0;min-height:48px"><span class="m" style="font-size:13px">Nia Adu · Field officer</span><span style="color:var(--primary);font-weight:600;font-size:13px">My workspace ›</span></button></div>
+    </section>
+
+    <!-- 2 Schedule with area filter -->
+    <section class="screen" data-screen="schedule" data-title="Schedule · area filter" data-group="Item 7">
+      <div class="body">
+        <div class="hdr"><span class="brand">SafeVoice</span><button class="link" data-back>Fieldwork</button></div>
+        <h2 class="title">Your field day</h2>
+        <p class="sub">Monday, 14 December ▾</p>
+        <div class="stats"><div><b id="vcount">4</b><span>Today's visits</span></div><div><b>3</b><span>Pending sync</span></div><div><b>1</b><span>Follow-up</span></div></div>
+        <h3 class="heading">Today's Visits</h3>
+        <div class="chips" data-single id="areas">
+          <button class="chip on" data-area="">All areas</button><button class="chip" data-area="Riverside">Riverside</button><button class="chip" data-area="Kota Samarahan">Kota Samarahan</button><button class="chip" data-area="Bau">Bau</button>
+        </div>
+        <div id="visits">
+          <button class="visit" data-area="Riverside" data-go="form"><div class="top"><span>09:00 - 12:00</span><span>Confirmed</span></div><div class="c">Amara Mensah</div><div class="p">Riverside · Household 014 · SV-0014</div></button>
+          <button class="visit" data-area="Riverside" data-go="form"><div class="top"><span>14:00 - 17:00</span><span>Scheduled</span></div><div class="c">Eric Chua</div><div class="p">Riverside · Household 015 · SV-0015</div></button>
+          <button class="visit" data-area="Kota Samarahan" data-go="form"><div class="top"><span>10:00 - 11:00</span><span>Confirmed</span></div><div class="c">Najla</div><div class="p">Kota Samarahan · SV-0042</div></button>
+          <button class="visit" data-area="Bau" data-go="form"><div class="top"><span>15:00 - 16:00</span><span>Confirmed</span></div><div class="c">Miwa</div><div class="p">📍 Pin only, no street address · SV-0043</div></button>
+        </div>
+        <p class="helper" id="noarea" hidden>No visits in this area today. Choose All areas to see the rest of the day.</p>
+      </div>
+      <div class="foot"><button class="btn">Add Booking</button></div>
+    </section>
+
+    <!-- 3 Visit form with six sections -->
+    <section class="screen" data-screen="form" data-title="Visit form · 6 sections" data-group="Item 3">
+      <div class="body" id="formbody">
+        <div class="hdr"><span class="brand">SafeVoice</span><button class="link" data-back>Back</button></div>
+        <h2 class="title">Home Visit Form</h2>
+        <p class="sub">Monday, 14 December · 09:00 - 12:00</p>
+
+        <div class="sec" id="s1"><div class="n done">✓</div><div><b>Client Info</b><span>From the client's record. Edit it on their profile.</span></div></div>
+        <dl class="tint kv"><dt>Client</dt><dd>Amara Mensah · SV-0014</dd><dt>IC number</dt><dd>850101-13-5012</dd><dt>Phone</dt><dd>+60 11-2000 0014</dd><dt>Address</dt><dd>Riverside · Household 014</dd><dt>Case status</dt><dd>Approved</dd><dt>Community project</dt><dd>Kampung Food Bank</dd></dl>
+        <div class="card">
+          <div class="helper">Map pin</div><div class="pin" data-pin>1.55351, 110.35932</div>
+          <div class="stack" style="margin-top:8px"><button class="btn soft" data-droppin>Move pin to where I am</button><button class="btn secondary" data-toast="Opens Google Maps at the pin">Open in Google Maps</button></div>
+        </div>
+
+        <div class="sec" id="s2"><div class="n done">✓</div><div><b>Family Background</b><span>Who lives in the house, and their story.</span></div></div>
+        <button class="row" data-go="familyEdit"><span class="ic">👤</span><span class="m"><div class="t">Kofi Mensah</div><div class="s">Son · 120606-13-5077</div></span><span class="chev">›</span></button>
+        <button class="row" data-go="familyEdit"><span class="ic">👤</span><span class="m"><div class="t">Efua Mensah</div><div class="s">Daughter · 150707-13-5088</div></span><span class="chev">›</span></button>
+        <button class="btn soft" style="margin:12px 0" data-go="familyEdit">+ Add family member</button>
+        <div class="field"><label>Family background</label><textarea class="input">Husband passed away last year; eldest son works in Miri.</textarea></div>
+
+        <div class="sec" id="s3"><div class="n done">✓</div><div><b>Financial / Household Income</b><span>Monthly amounts in RM.</span></div></div>
+        <div class="two"><div class="field"><label>Adults</label><input class="input" value="1" inputmode="numeric" data-calc></div><div class="field"><label>Children</label><input class="input" value="2" inputmode="numeric" data-calc></div></div>
+        <div class="two"><div class="field"><label>Household income (RM)</label><input class="input" value="1450" inputmode="decimal" data-calc></div><div class="field"><label>Monthly expenses (RM)</label><input class="input" value="1200" inputmode="decimal"></div></div>
+        <p class="helper" style="margin:-8px 0 12px" id="percap">About RM 483 per person per month.</p>
+        <p class="helper" style="margin-bottom:8px">Where the money comes from (pick all that apply)</p>
+        <div class="chips"><button class="chip">Salary</button><button class="chip on">Odd jobs</button><button class="chip">Farming / fishing</button><button class="chip">Small business</button><button class="chip">Pension</button><button class="chip on">JKM aid</button><button class="chip">Family support</button><button class="chip">None</button></div>
+
+        <div class="sec" id="s4"><div class="n">4</div><div><b>Observations</b><span>Home, health and safety.</span></div></div>
+        <p class="helper" style="margin-bottom:8px">Living conditions</p>
+        <div class="chips" data-single><button class="chip">Safe and clean</button><button class="chip">Crowded</button><button class="chip on">Needs repair</button><button class="chip">Unsafe</button></div>
+        <div class="field"><label>What you observed</label><textarea class="input">Roof leaks over the kitchen. Children look well fed.</textarea></div>
+        <div class="field"><label>Safety notes</label><textarea class="input" placeholder="Anything the next worker must know before visiting"></textarea></div>
+        <button class="btn soft" data-go="capture">📷 Photos, videos and documents (3)</button>
+
+        <div class="sec" id="s5"><div class="n" id="sopn">5</div><div><b>SOP Criteria</b><span id="sopcount">2 of 7 met</span></div></div>
+        <div id="sop">
+          <button class="check on"><span class="box"></span>IC of client and household members seen</button>
+          <button class="check on"><span class="box"></span>Home address verified in person</button>
+          <button class="check"><span class="box"></span>Household income below the assistance threshold</button>
+          <button class="check"><span class="box"></span>Income proof seen (payslip, letter or statement)</button>
+          <button class="check"><span class="box"></span>Not already receiving the same aid elsewhere</button>
+          <button class="check"><span class="box"></span>Child, elderly, OKU or critically ill member in the home</button>
+          <button class="check"><span class="box"></span>Urgent need found (food, rent, medical)</button>
+        </div>
+        <p class="helper" style="margin-top:8px">Placeholder wording: Hope Place's own SOP list goes here.</p>
+
+        <div class="sec" id="s6"><div class="n done">✓</div><div><b>Consent</b><span>Asked out loud, recorded here.</span></div></div>
+        <button class="row"><span class="ic">🎙</span><span class="m"><div class="t">Voice recording</div><div class="s">Client agreed</div></span></button>
+        <button class="row" data-go="capture"><span class="ic">📷</span><span class="m"><div class="t">Photos and video</div><div class="s">Agreed: photos · blur faces</div></span><span class="chev">›</span></button>
+        <p class="helper" style="margin-top:24px">Everything stays on this phone until there is signal, then syncs.</p>
+      </div>
+      <div class="foot"><button class="btn" data-toast="Saved on this phone" data-go-after="tools">Save Locally</button></div>
+    </section>
+
+    <!-- 4 Family member: add + read-back -->
+    <section class="screen" data-screen="familyEdit" data-title="Family member · checks" data-group="Item 6">
+      <div class="body">
+        <div class="hdr"><span class="brand">SafeVoice</span><button class="link" data-back>Back</button></div>
+        <h2 class="title">Add family member</h2>
+        <p class="sub">Same checks as the main client: IC and relationship.</p>
+        <div class="field"><label>Full name</label><input class="input" id="fmName" value="Ama Mensah"></div>
+        <label style="font-size:13px;font-weight:500;display:block;margin-bottom:6px">Relationship to the client</label>
+        <div class="chips" data-single id="fmRel">
+          <button class="chip">Husband</button><button class="chip">Wife</button><button class="chip on">Son</button><button class="chip">Daughter</button><button class="chip">Father</button><button class="chip">Mother</button><button class="chip">Brother</button><button class="chip">Sister</button><button class="chip">Grandson</button><button class="chip">Granddaughter</button><button class="chip">Grandfather</button><button class="chip">Grandmother</button><button class="chip">Guardian</button><button class="chip">Relative</button><button class="chip">Other</button>
+        </div>
+        <div class="field"><label>IC number (if they have one)</label><input class="input" id="fmIc" value="180909135094" inputmode="numeric" maxlength="14"><div class="helper" style="margin-top:4px">12 digits, no dashes. Try 850231135012 for an impossible date.</div></div>
+        <div class="err" id="fmErr" hidden></div>
+      </div>
+      <div class="foot"><button class="btn" id="fmCheck">Check details</button></div>
+    </section>
+    <section class="screen" data-screen="familyRead" data-title="Family member · read-back" data-group="Item 6">
+      <div class="body">
+        <div class="hdr"><span class="brand">SafeVoice</span><button class="link" data-back>Edit</button></div>
+        <h2 class="title">Read this back</h2>
+        <p class="sub">Check each line with the client before saving.</p>
+        <div class="card"><div style="font-size:20px;font-weight:600" id="rbName"></div><div id="rbRel"></div><div id="rbIc"></div><div id="rbBorn"></div></div>
+        <div id="rbWarn"></div>
+      </div>
+      <div class="foot row"><button class="btn secondary" data-back>Edit</button><button class="btn" data-toast="Family member saved" data-go-after="form">Confirm and save</button></div>
+    </section>
+
+    <!-- 5 Capture: consent + blur + client file -->
+    <section class="screen" data-screen="capture" data-title="Photo / video / document capture" data-group="Item 1">
+      <div class="body">
+        <div class="hdr"><span class="brand">SafeVoice</span><button class="link" data-back>Back</button></div>
+        <h2 class="title">Add to client file</h2>
+        <p class="sub">Amara Mensah · SV-0014</p>
+        <h3 class="heading">Photo and video consent</h3>
+        <div id="consentAsk" class="tint">
+          <p class="story" style="font-size:17px;line-height:24px;margin:0 0 8px">“May I take photos or a short video of your home for your file? Only Hope Place staff will see them. If you like, I can blur faces.”</p>
+          <button class="check" data-c="photo"><span class="box"></span>The client agrees to photos.</button>
+          <button class="check" data-c="video"><span class="box"></span>The client agrees to a video.</button>
+          <button class="check" data-c="blur"><span class="box"></span>Blur faces (client asked, or a child is in the picture).</button>
+          <button class="btn" id="saveConsent" disabled style="margin-top:8px">Save consent</button>
+        </div>
+        <div id="consentOk" class="tint" hidden><b style="color:var(--primary);font-size:14px" id="consentText"></b></div>
+        <h3 class="heading">Capture</h3>
+        <div class="field"><label>Caption (optional)</label><input class="input" id="caption" placeholder="e.g. Kitchen roof leaking"></div>
+        <div class="stack">
+          <button class="btn" id="takePhoto" disabled>📷 Take photo</button>
+          <button class="btn" id="takeVideo" disabled>🎬 Record video</button>
+          <button class="btn secondary" data-add="doc">📄 Photograph a paper form</button>
+          <button class="btn secondary" data-add="file">📎 Attach a file (PDF, Word, picture)</button>
+        </div>
+        <p class="helper" style="margin-top:8px">Saved on this phone first. Files upload when there is signal.</p>
+        <h3 class="heading">Client file (<span id="mcount">3</span>)</h3>
+        <div class="media" id="media">
+          <div><div class="th"><span class="badge">Faces blurred</span><div class="ph blur" style="position:absolute;inset:0"></div></div><div class="cap">Family at home</div><div class="st">Waiting to upload</div></div>
+          <div><div class="th"><div class="ph" style="position:absolute;inset:0"></div></div><div class="cap">Kitchen roof</div><div class="st">Synced</div></div>
+          <div><div class="th">📄</div><div class="cap">JKM letter</div><div class="st">Synced</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Visit tools -->
+    <section class="screen" data-screen="tools" data-title="Home visit tools" data-group="Item 5">
+      <div class="body">
+        <div class="hdr"><span class="brand">SafeVoice</span><button class="link" data-back>Back</button></div>
+        <h2 class="title">Home Visit Tools</h2>
+        <p class="sub">Amara Mensah · SV-0014</p>
+        <button class="toolcard" data-go="mood"><b>Standard Interview</b><span>For adults. Starts with a mood check, then household, income and support.</span></button>
+        <button class="toolcard"><b>Three Houses</b><span>For children. Draw or talk through three houses.</span></button>
+        <button class="toolcard"><b>Elderly Check-in</b><span>For older clients. Health, mobility and company.</span></button>
+        <button class="toolcard"><b>Special Needs</b><span>Short questions. Use the mood faces if words are hard.</span></button>
+        <h3 class="heading">Also for this visit</h3>
+        <button class="row" data-go="form"><span class="ic">📝</span><span class="m"><div class="t">Home visit form</div><div class="s">Saved</div></span><span class="chev">›</span></button>
+        <button class="row" data-go="capture"><span class="ic">📷</span><span class="m"><div class="t">Photos, videos and documents</div><div class="s">Into the client's file</div></span><span class="chev">›</span></button>
+        <button class="row" data-go="translate"><span class="ic">🌐</span><span class="m"><div class="t">Translate mixed-language notes</div><div class="s">Malay, Chinese, Iban → English</div></span><span class="chev">›</span></button>
+      </div>
+      <div class="foot"><button class="btn">Finish Visit</button></div>
+    </section>
+
+    <!-- 7 Mood check first -->
+    <section class="screen" data-screen="mood" data-title="Standard Interview · mood check" data-group="Item 5">
+      <div class="body">
+        <div class="hdr"><span class="brand">SafeVoice</span><button class="link" data-back>Back</button></div>
+        <div class="story" style="font-size:30px">Standard Interview</div>
+        <div class="helper" style="font-weight:500;margin-bottom:16px">Before we start</div>
+        <div class="bubble on">How are you feeling today?</div>
+        <p class="story" style="font-size:18px;margin:0 0 8px">Ask the client to point at a face.</p>
+        <div class="moodbar" id="moodbar" role="radiogroup" aria-label="Mood">
+          <button role="radio" aria-checked="false"><span class="f">😊</span><span class="l">Happy</span></button>
+          <button role="radio" aria-checked="false"><span class="f">😐</span><span class="l">Okay</span></button>
+          <button role="radio" aria-checked="false"><span class="f">😢</span><span class="l">Sad</span></button>
+        </div>
+      </div>
+      <div class="foot"><button class="btn" id="startInterview" disabled data-go="question">Start the interview</button><button class="btn secondary" data-go="question">Skip, client prefers not to say</button></div>
+    </section>
+    <section class="screen" data-screen="question" data-title="Standard Interview · question" data-group="Item 5">
+      <div class="body">
+        <div class="hdr"><span class="brand">SafeVoice</span><button class="link" data-back>Back</button></div>
+        <div class="story" style="font-size:30px">Standard Interview</div>
+        <div class="helper" style="font-weight:500;margin-bottom:16px">Question 1 of 5 · mood: <span id="moodShown">not given</span></div>
+        <div class="bubble on">How have things been at home since the last visit?</div>
+        <div class="bubble next">Who lives in the house with you now?</div>
+        <div class="field"><label>What they said</label><textarea class="input" placeholder="Short notes in their words">Anak aku sakit, nadai duit ke klinik.</textarea></div>
+        <button class="btn soft" data-go="translate">🌐 Translate this answer</button>
+      </div>
+      <div class="foot row"><button class="btn secondary" disabled>Previous</button><button class="btn">Next</button></div>
+    </section>
+
+    <!-- 8 Client database -->
+    <section class="screen" data-screen="clients" data-title="Client database · paging, archive" data-group="Items 2 + 7">
+      <div class="body">
+        <div class="hdr"><span class="brand">SafeVoice</span><button class="link" data-back>Back</button></div>
+        <h2 class="title">Client Database</h2>
+        <p class="sub" id="ctotal">353 clients on this phone. Works offline.</p>
+        <div class="field"><label>Search</label><input class="input" placeholder="Name, IC, client ID or project"></div>
+        <div class="chips" data-single id="cview"><button class="chip on" data-view="current">Current</button><button class="chip" data-view="archived">Archived</button></div>
+        <div class="chips" data-single><button class="chip on">All</button><button class="chip">Community project</button><button class="chip">Low Income Family</button><button class="chip">Single Parent</button><button class="chip">Special Needs</button><button class="chip">Elderly</button></div>
+        <div id="clist-current">
+          <button class="client" data-go="profile-client"><div class="m"><div class="overline">OFFLINE DATABASE</div><div class="name">Amara Mensah</div><span class="tag t-low">Low Income Family</span><span class="tag t-comm">Community: Kampung Food Bank</span><div class="meta">Client ID · SV-0014 · Approved</div></div><div class="avatar">AM</div></button>
+          <button class="client"><div class="m"><div class="overline">OFFLINE DATABASE</div><div class="name">Eric Chua</div><span class="tag t-special">Special Needs</span><div class="meta">Client ID · SV-0015 · One-off</div></div><div class="avatar">EC</div></button>
+          <button class="client"><div class="m"><div class="overline">SAVED ON DEVICE</div><div class="name">Siti Mensah</div><span class="tag t-single">Single Parent</span><div class="meta">Client ID · Pending ID · Pending</div></div><div class="avatar">SM</div></button>
+        </div>
+        <div id="clist-archived" hidden>
+          <button class="client"><div class="m"><div class="overline">OFFLINE DATABASE</div><div class="name">Nur Mazlina</div><span class="tag t-mental">Mental Disability</span><div class="meta">Client ID · SV-0016 · Closed · Archived</div></div><div class="avatar">NM</div></button>
+        </div>
+        <p class="helper" style="text-align:center;margin:12px 0" id="showing">Showing 100 of 353</p>
+        <button class="btn secondary" id="more">Show 100 more</button>
+        <p class="note">No more 200-client cap: pages load as you ask.</p>
+      </div>
+      <div class="foot"><button class="btn" data-go="newClient">Register New Client</button></div>
+    </section>
+
+    <!-- 9 Client profile -->
+    <section class="screen" data-screen="profile-client" data-title="Client profile · status, pin, file" data-group="Items 1, 2, 4">
+      <div class="body">
+        <div class="hdr"><span class="brand">SafeVoice</span><button class="link" data-back>Back</button></div>
+        <div class="client" style="cursor:default"><div class="m"><div class="overline">OFFLINE DATABASE</div><div class="name" style="font-size:26px">Amara Mensah</div><span class="tag t-low">Low Income Family</span><span class="tag t-comm">Community: Kampung Food Bank</span><div class="meta">Client ID · SV-0014 · <span id="pstatus">Approved</span><span id="parch"></span></div></div><div class="avatar">AM</div></div>
+        <p style="font-size:14px;margin:8px 0">Phone · +60 11-2000 0014<br>IC · 850101-13-5012<br>Area · Riverside</p>
+        <div class="card">
+          <div class="helper">Case status</div>
+          <div class="chips" data-single id="statuses"><button class="chip">Pending</button><button class="chip on">Approved</button><button class="chip">Rejected</button><button class="chip">One-off</button><button class="chip">Closed</button><button class="chip">Active</button><button class="chip">Review due</button></div>
+          <button class="btn secondary" id="archiveBtn">Archive client</button>
+          <p class="helper" style="margin-top:8px">Archiving hides the client from lists. Nothing is ever deleted.</p>
+        </div>
+        <h3 class="heading">Location</h3>
+        <div class="card">
+          <div class="helper">Map pin</div><div class="pin" data-pin>No pin yet</div>
+          <div class="stack" style="margin-top:8px"><button class="btn soft" data-droppin>📍 Drop pin where I am</button><button class="btn secondary" data-toast="Opens Google Maps (address search until a pin is set)">Open in Google Maps</button></div>
+          <p class="helper" style="margin-top:8px">GPS works with no signal. No map key needed.</p>
+        </div>
+        <h3 class="heading">Family (2)</h3>
+        <button class="row"><span class="ic">🔗</span><span class="m"><div class="t">Siti Mensah</div><div class="s">Later applicant · Daughter · Pending ID</div></span><span class="chev">›</span></button>
+        <button class="row" data-go="familyEdit"><span class="ic">👤</span><span class="m"><div class="t">Kofi Mensah</div><div class="s">Son · 120606-13-5077</div></span><span class="chev">›</span></button>
+        <button class="row" data-go="familyEdit"><span class="ic">👤</span><span class="m"><div class="t">Efua Mensah</div><div class="s">Daughter · 150707-13-5088</div></span><span class="chev">›</span></button>
+        <h3 class="heading">Client file (3)</h3>
+        <div class="media">
+          <div><div class="th"><span class="badge">Faces blurred</span><div class="ph blur" style="position:absolute;inset:0"></div></div><div class="cap">Family at home</div><div class="st">Waiting to upload</div></div>
+          <div><div class="th"><div class="ph" style="position:absolute;inset:0"></div></div><div class="cap">Kitchen roof</div><div class="st">Synced</div></div>
+          <div><div class="th">📄</div><div class="cap">JKM letter</div><div class="st">Synced</div></div>
+        </div>
+        <button class="btn soft" data-go="capture">📷 Add photo, video or document</button>
+      </div>
+      <div class="foot"><button class="btn">Schedule Visit</button></div>
+    </section>
+
+    <!-- 10 New client -->
+    <section class="screen" data-screen="newClient" data-title="New client · project, family link, pin" data-group="Items 2 + 4">
+      <div class="body">
+        <div class="hdr"><span class="brand">SafeVoice</span><button class="link" data-back>Back</button></div>
+        <h2 class="title">New Client</h2>
+        <p class="sub">Saved on this phone first. Works without signal.</p>
+        <div class="field"><label>Full name</label><input class="input" value="Siti Mensah"></div>
+        <div class="field"><label>IC number</label><input class="input" value="050312135016" inputmode="numeric"><div class="helper" style="margin-top:4px">12 digits, no dashes</div></div>
+        <div class="field"><label>Home address</label><textarea class="input" placeholder="Leave empty if there is none"></textarea><div class="helper" style="margin-top:4px">Leave empty if there is none, and drop a pin instead.</div></div>
+        <div class="card"><div class="helper">Map pin</div><div class="pin" data-pin>No pin yet</div><div class="stack" style="margin-top:8px"><button class="btn soft" data-droppin>📍 Drop pin where I am</button></div></div>
+        <h3 class="heading">Community project</h3>
+        <button class="check" id="projCheck"><span class="box"></span>Part of a Hope Place community project</button>
+        <div class="field" id="projName" hidden><label>Project name</label><input class="input" value="Kampung Food Bank"></div>
+        <h3 class="heading">Family history</h3>
+        <p class="helper" style="margin-bottom:8px">Was someone in this family helped before? Link them so the history stays together.</p>
+        <div class="card" id="linkCard">
+          <button class="btn soft" id="linkBtn">🔗 Link to a past applicant's family</button>
+          <div id="linked" hidden>
+            <div class="helper">Family of past applicant</div><div style="font-weight:600;font-size:16px">Amara Mensah · SV-0014 (archived)</div>
+            <div class="helper" style="margin:8px 0 6px">This applicant is their…</div>
+            <div class="chips" data-single><button class="chip">Son</button><button class="chip on">Daughter</button><button class="chip">Sister</button><button class="chip">Relative</button><button class="chip">Other</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><button class="btn" data-toast="Saved on this phone. ID is given at next sync." data-go-after="clients">Verify Details</button></div>
+    </section>
+
+    <!-- 11 Translate -->
+    <section class="screen" data-screen="translate" data-title="Translate notes (on-device or server)" data-group="Xander's SLM idea">
+      <div class="body">
+        <div class="hdr"><span class="brand">SafeVoice</span><button class="link" data-back>Back</button></div>
+        <h2 class="title">Translate notes</h2>
+        <p class="sub">Malay, English, Chinese and Iban mixed together → plain English.</p>
+        <div class="field"><label>Text in the client's words</label><textarea class="input" id="src">Anak aku sakit, nadai duit ke klinik. 我们没有钱买米。</textarea></div>
+        <div class="tint" id="out" hidden>
+          <div class="helper" style="color:var(--primary);font-weight:500">English</div>
+          <div style="font-size:17px;line-height:24px;margin:4px 0 8px">My child is sick, [nadai] money for the clinic. We have no money to buy rice.</div>
+          <div class="helper">Languages found: Malay, Iban, Chinese</div>
+          <div class="helper">Not sure about: nadai</div>
+          <div class="helper">On this phone · Qwen2.5 0.5B · sample output, not a real model run</div>
+        </div>
+        <p class="helper" style="margin-top:12px">Machine translation can be wrong, especially for Iban. Read it back to the client before relying on it.</p>
+      </div>
+      <div class="foot"><button class="btn" id="runTranslate">Translate to English</button><button class="btn secondary" id="addObs" hidden data-toast="Added to the visit observations" data-go-after="form">Add to visit observations</button></div>
+    </section>
+
+    <!-- 12 Profile translator settings -->
+    <section class="screen" data-screen="profile" data-title="Profile · translator setting" data-group="Xander's SLM idea">
+      <div class="body">
+        <div class="hdr"><span class="brand">SafeVoice</span><button class="link" data-back>Back</button></div>
+        <h2 class="title">Profile</h2>
+        <button class="row"><span class="ic">👤</span><span class="m"><div class="t">Nia Adu</div><div class="s">nia@hopeplace.test</div></span></button>
+        <button class="row"><span class="ic">🏷</span><span class="m"><div class="t">Staff ID</div></span><span class="r">SW-0427</span></button>
+        <h3 class="heading">Translator</h3>
+        <p class="helper" style="margin-bottom:8px">Turns mixed Malay, English, Chinese and Iban notes into plain English. Off unless you choose an engine.</p>
+        <div class="chips" data-single id="engine"><button class="chip">Off</button><button class="chip on">On this phone</button><button class="chip">Hope Place server</button><button class="chip">Phone first, server if needed</button></div>
+        <div class="warn" id="serverWarn" hidden>Server mode sends the text to the Hope Place server and the AI service it is set up with. IC and phone numbers are masked first.</div>
+        <div class="card">
+          <div class="helper">On-device model</div>
+          <div class="chips" data-single><button class="chip on">Qwen2.5 0.5B (fast, basic)</button><button class="chip">Qwen2.5 1.5B (better, needs 4 GB RAM)</button></div>
+          <div id="dlText" style="font-size:14px;margin-bottom:8px">Not downloaded (about 400 MB).</div>
+          <button class="btn soft" id="dlBtn">Download over Wi-Fi (about 400 MB)</button>
+          <p class="helper" style="margin-top:8px">Needs the preview APK. In Expo Go this box says "Not in this build".</p>
+        </div>
+        <div style="margin-top:32px"><button class="btn danger">Log out</button></div>
+      </div>
+    </section>
+
+    <button class="fab" id="fab" aria-label="Navigation menu" aria-expanded="false">⋯</button>
+    <div class="fabmenu" id="fabmenu"><button style="background:var(--info)" data-back>Back</button><button style="background:var(--warning)" data-home>Home</button><button style="background:var(--danger);color:#fff" data-toast="Log out? (dialog)">Exit</button></div>
+
+    <div class="dialog" id="dialog" role="dialog" aria-modal="true"><div class="d"><h4 id="dTitle"></h4><p id="dMsg"></p><div class="two"><button class="btn secondary" id="dNo">Cancel</button><button class="btn" id="dYes">OK</button></div></div></div>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const screens = $$('.screen');
+  const stack = [];
+  let current = null;
+
+  function show(name, push = true) {
+    const next = screens.find((s) => s.dataset.screen === name);
+    if (!next) return;
+    if (push && current) stack.push(current);
+    screens.forEach((s) => s.classList.toggle('on', s === next));
+    current = name;
+    $('.body', next)?.scrollTo(0, 0);
+    $('#fab').hidden = name === 'dashboard';
+    // Keep the floating menu above the footer, however many buttons it holds.
+    const foot = $('.foot', next);
+    const bottom = (foot ? foot.offsetHeight : 0) + 16;
+    $('#fab').style.bottom = bottom + 'px';
+    $('#fabmenu').style.bottom = bottom + 64 + 'px';
+    closeFab();
+    $$('#index button').forEach((b) => b.classList.toggle('on', b.dataset.to === name));
+    if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+  }
+  const back = () => show(stack.pop() || 'dashboard', false);
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('on'), 1400);
+  }
+  function confirmBox(title, msg, yes, onYes) {
+    $('#dTitle').textContent = title;
+    $('#dMsg').textContent = msg;
+    $('#dYes').textContent = yes;
+    $('#dialog').classList.add('on');
+    $('#dYes').onclick = () => { $('#dialog').classList.remove('on'); onYes(); };
+    $('#dNo').onclick = () => $('#dialog').classList.remove('on');
+  }
+  const closeFab = () => { $('#fabmenu').classList.remove('on'); $('#fab').textContent = '⋯'; $('#fab').style.background = ''; $('#fab').setAttribute('aria-expanded', 'false'); };
+
+  // Screen index (desktop)
+  let lastGroup = '';
+  screens.forEach((s) => {
+    if (s.dataset.group !== lastGroup) {
+      lastGroup = s.dataset.group;
+      const g = document.createElement('div');
+      g.className = 'tag';
+      g.textContent = lastGroup.toUpperCase();
+      $('#index').append(g);
+    }
+    const b = document.createElement('button');
+    b.textContent = s.dataset.title;
+    b.dataset.to = s.dataset.screen;
+    b.onclick = () => { stack.length = 0; show(s.dataset.screen, false); };
+    $('#index').append(b);
+  });
+
+  // Generic wiring
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('button');
+    if (!el || el.disabled) return;
+    if (el.matches('.chip') && !el.closest('#statuses')) {
+      const group = el.parentElement;
+      if (group.hasAttribute('data-single')) $$('.chip', group).forEach((c) => c.classList.toggle('on', c === el));
+      else el.classList.toggle('on');
+    }
+    if (el.matches('.check') && !el.id && !el.dataset.c) el.classList.toggle('on');
+    if (el.dataset.toast) toast(el.dataset.toast);
+    if (el.dataset.go) show(el.dataset.go);
+    if (el.dataset.goAfter) setTimeout(() => show(el.dataset.goAfter), 500);
+    if (el.hasAttribute('data-back')) back();
+    if (el.hasAttribute('data-home')) { stack.length = 0; show('dashboard', false); }
+  });
+  $('#fab').onclick = () => {
+    const open = !$('#fabmenu').classList.contains('on');
+    $('#fabmenu').classList.toggle('on', open);
+    $('#fab').textContent = open ? '✕' : '⋯';
+    $('#fab').style.background = open ? 'var(--danger)' : '';
+    $('#fab').setAttribute('aria-expanded', String(open));
+  };
+
+  // Schedule: area filter
+  $('#areas').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    const area = chip.dataset.area;
+    let n = 0;
+    $$('#visits .visit').forEach((v) => { const on = !area || v.dataset.area === area; v.hidden = !on; n += on; });
+    $('#vcount').textContent = n;
+    $('#noarea').hidden = n > 0;
+  });
+
+  // Visit form: per-person income, SOP counter
+  $$('[data-calc]').forEach((i) => (i.oninput = () => {
+    const [a, c, inc] = $$('[data-calc]').map((x) => parseFloat(x.value) || 0);
+    $('#percap').textContent = a + c > 0 && inc ? `About RM ${Math.round(inc / (a + c))} per person per month.` : '';
+  }));
+  $('#sop').addEventListener('click', () => setTimeout(() => {
+    const n = $$('#sop .check.on').length;
+    $('#sopcount').textContent = `${n} of 7 met`;
+    $('#sopn').textContent = n ? '✓' : '5';
+    $('#sopn').classList.toggle('done', n > 0);
+  }));
+
+  // Map pins
+  $$('[data-droppin]').forEach((b) => (b.onclick = () => {
+    b.textContent = 'Getting GPS fix…';
+    setTimeout(() => {
+      const pin = b.closest('.card').querySelector('[data-pin]');
+      pin.textContent = `${(1.5535 + Math.random() / 100).toFixed(5)}, ${(110.3593 + Math.random() / 100).toFixed(5)}`;
+      b.textContent = 'Move pin to where I am';
+      toast('Pin saved (works offline)');
+    }, 700);
+  }));
+
+  // Family member validation + read-back
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  $('#fmCheck').onclick = () => {
+    const ic = $('#fmIc').value.replace(/\D/g, '');
+    const err = $('#fmErr');
+    const rel = $('#fmRel .chip.on')?.textContent;
+    err.hidden = true;
+    if (!rel) { err.textContent = 'Choose how this person is related to the client.'; err.hidden = false; return; }
+    if (ic.length !== 12) { err.textContent = 'IC number has 12 digits, without dashes.'; err.hidden = false; return; }
+    const yy = +ic.slice(0, 2), mm = +ic.slice(2, 4), dd = +ic.slice(4, 6);
+    const year = (yy > 26 ? 1900 : 2000) + yy;
+    const d = new Date(year, mm - 1, dd);
+    if (mm < 1 || mm > 12 || d.getMonth() !== mm - 1 || d.getDate() !== dd) { err.textContent = `The first 6 digits must be a birth date (YYMMDD). ${ic.slice(0, 6)} is not a real date.`; err.hidden = false; return; }
+    const sex = +ic[11] % 2 ? 'Male' : 'Female';
+    const age = 2026 - year - (new Date(2026, 11, 14) < new Date(2026, mm - 1, dd) ? 1 : 0);
+    $('#rbName').textContent = $('#fmName').value;
+    $('#rbRel').textContent = `${rel} of the client`;
+    $('#rbIc').textContent = `IC ${ic.slice(0, 6)}-${ic.slice(6, 8)}-${ic.slice(8)}`;
+    $('#rbBorn').textContent = `Born ${dd} ${MONTHS[mm - 1]} ${year} (age ${age}) · ${sex}${ic.slice(6, 8) === '13' ? ' · Sarawak' : ''}`;
+    const w = [];
+    if (['Husband','Son','Father','Brother','Grandson','Grandfather'].includes(rel) && sex === 'Female') w.push(`The IC is a woman's but the relationship is "${rel}".`);
+    if (['Wife','Daughter','Mother','Sister','Granddaughter','Grandmother'].includes(rel) && sex === 'Male') w.push(`The IC is a man's but the relationship is "${rel}".`);
+    if (['Son','Daughter','Grandson','Granddaughter'].includes(rel) && year <= 1985) w.push(`A ${rel.toLowerCase()} is usually younger than the client. Check both ICs.`);
+    if (['Father','Mother','Grandfather','Grandmother'].includes(rel) && year >= 1985) w.push(`A ${rel.toLowerCase()} is usually older than the client. Check both ICs.`);
+    $('#rbWarn').innerHTML = '';
+    w.forEach((t) => { const p = document.createElement('div'); p.className = 'warn'; p.textContent = '⚠ ' + t; $('#rbWarn').append(p); });
+    show('familyRead');
+  };
+
+  // Capture: consent gates photo/video, blur flag on new items
+  const consent = { photo: false, video: false, blur: false };
+  $$('[data-c]').forEach((b) => (b.onclick = () => {
+    consent[b.dataset.c] = !consent[b.dataset.c];
+    b.classList.toggle('on', consent[b.dataset.c]);
+    $('#saveConsent').disabled = !consent.photo && !consent.video;
+  }));
+  $('#saveConsent').onclick = () => {
+    $('#consentAsk').hidden = true;
+    $('#consentOk').hidden = false;
+    $('#consentText').textContent = `✓ Agreed: ${[consent.photo && 'photos', consent.video && 'videos'].filter(Boolean).join(' and ')}${consent.blur ? ' · faces will be blurred' : ''}`;
+    $('#takePhoto').disabled = !consent.photo;
+    $('#takeVideo').disabled = !consent.video;
+    toast('Consent saved');
+  };
+  function addMedia(kind) {
+    const cap = $('#caption').value.trim() || { photo: 'Photo', video: 'Video', doc: 'Paper form', file: 'Document' }[kind];
+    const blur = consent.blur && (kind === 'photo' || kind === 'video');
+    const cell = document.createElement('div');
+    const icon = kind === 'video' ? '🎬' : kind === 'photo' ? '' : '📄';
+    cell.innerHTML = `<div class="th">${blur ? '<span class="badge">Faces blurred</span>' : ''}${kind === 'photo' ? `<div class="ph${blur ? ' blur' : ''}" style="position:absolute;inset:0"></div>` : icon}</div><div class="cap"></div><div class="st">Waiting to upload</div>`;
+    cell.querySelector('.cap').textContent = cap;
+    $('#media').prepend(cell);
+    $('#mcount').textContent = $$('#media > div').length;
+    $('#caption').value = '';
+    $('#pending').textContent = +$('#pending').textContent + 1;
+    toast(`${cap} saved on this phone`);
+  }
+  $('#takePhoto').onclick = () => addMedia('photo');
+  $('#takeVideo').onclick = () => addMedia('video');
+  $$('[data-add]').forEach((b) => (b.onclick = () => addMedia(b.dataset.add)));
+
+  // Mood check before the Standard Interview
+  $$('#moodbar button').forEach((b) => (b.onclick = () => {
+    $$('#moodbar button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+    $('#startInterview').disabled = false;
+    $('#moodShown').textContent = b.querySelector('.l').textContent;
+  }));
+
+  // Client list: current / archived, paging
+  let shown = 100;
+  $('#cview').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    const arch = chip.dataset.view === 'archived';
+    $('#clist-current').hidden = arch;
+    $('#clist-archived').hidden = !arch;
+    $('#ctotal').textContent = arch ? '41 archived clients on this phone. Works offline.' : '353 clients on this phone. Works offline.';
+    $('#showing').hidden = $('#more').hidden = arch;
+  });
+  $('#more').onclick = () => {
+    shown = Math.min(353, shown + 100);
+    $('#showing').textContent = `Showing ${shown} of 353`;
+    $('#more').textContent = shown >= 353 ? 'All clients shown' : `Show ${Math.min(100, 353 - shown)} more`;
+    $('#more').disabled = shown >= 353;
+  };
+
+  // Client profile: status change + archive (never delete)
+  $('#statuses').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    const s = chip.textContent;
+    if (chip.classList.contains('on')) return;
+    confirmBox(`Mark case ${s}?`, `Amara Mensah's case status changes to ${s}.`, 'Change status', () => {
+      $$('#statuses .chip').forEach((c) => c.classList.toggle('on', c === chip));
+      $('#pstatus').textContent = s;
+      toast(`Case marked ${s}`);
+      if (['Rejected', 'Closed', 'One-off'].includes(s) && !$('#parch').textContent) {
+        setTimeout(() => confirmBox('Archive this client?', 'They move to the Archived list. Nothing is deleted, and you can restore them any time.', 'Archive', archive), 300);
+      }
+    });
+  });
+  function archive() {
+    const on = !$('#parch').textContent;
+    $('#parch').textContent = on ? ' · Archived' : '';
+    $('#archiveBtn').textContent = on ? 'Restore client' : 'Archive client';
+    toast(on ? 'Client archived. Find them under Archived.' : 'Client restored');
+  }
+  $('#archiveBtn').onclick = () => ($('#parch').textContent ? archive() : confirmBox('Archive this client?', 'They move to the Archived list. Nothing is deleted, and you can restore them any time.', 'Archive', archive));
+
+  // New client: community project + family link
+  $('#projCheck').onclick = () => { $('#projCheck').classList.toggle('on'); $('#projName').hidden = !$('#projCheck').classList.contains('on'); };
+  $('#linkBtn').onclick = () => { $('#linkBtn').hidden = true; $('#linked').hidden = false; toast('Picked from past applicants (archived included)'); };
+
+  // Translate + translator settings
+  $('#runTranslate').onclick = () => {
+    $('#runTranslate').textContent = 'Translating on this phone…';
+    setTimeout(() => { $('#out').hidden = false; $('#addObs').hidden = false; $('#runTranslate').textContent = 'Translate to English'; }, 900);
+  };
+  $('#engine').addEventListener('click', () => setTimeout(() => {
+    const on = $('#engine .chip.on')?.textContent || '';
+    $('#serverWarn').hidden = !/server/i.test(on);
+  }));
+  $('#dlBtn').onclick = () => {
+    let p = 0;
+    const t = setInterval(() => {
+      p += 20;
+      $('#dlText').textContent = `Downloading… ${p}%`;
+      if (p >= 100) { clearInterval(t); $('#dlText').textContent = 'Qwen2.5 0.5B (fast, basic) is on this phone and works offline.'; $('#dlBtn').textContent = 'Delete model'; $('#dlBtn').className = 'btn secondary'; }
+    }, 250);
+  };
+
+  show(location.hash.slice(1) || 'dashboard', false);
+})();
+</script>
+</body>
+</html>

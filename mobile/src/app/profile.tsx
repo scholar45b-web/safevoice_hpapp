@@ -4,6 +4,7 @@ import { StyleSheet, Switch, Text, View } from 'react-native';
 import { useAppLock } from '@/auth/AppLock';
 import { useAuth } from '@/auth/AuthContext';
 import { AppHeader, Button, ConfirmDialog, FloatingNav, Heading, Helper, ListRow, Screen, Title, useToast } from '@/components';
+import { TranslatorSettings } from '@/features/decode/TranslatorSettings';
 import { useSyncStatus } from '@/sync/useSyncStatus';
 import { color, font, space, touch } from '@/theme/tokens';
 
@@ -49,6 +50,8 @@ export default function Profile() {
         />
       </View>
       {!lock.available && <Helper>Set up a fingerprint or screen lock on this phone to use app lock.</Helper>}
+
+      <TranslatorSettings />
 
       <View style={{ marginTop: space.xxl }}>
         <Button label="Log out" variant="danger" onPress={() => setConfirm(true)} />

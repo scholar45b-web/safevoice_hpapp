@@ -75,6 +75,7 @@ export default function Workspace() {
       <Heading>Shortcuts</Heading>
       <ListRow icon="📅" title="Today’s schedule" onPress={() => router.push('/schedule')} />
       <ListRow icon="👥" title="Client database" onPress={() => router.push('/clients')} />
+      <ListRow icon="🌐" title="Translate mixed-language notes" onPress={() => router.push('/decode')} />
       <ListRow icon="⚙️" title="Profile and settings" onPress={() => router.push('/profile')} />
     </Screen>
   );

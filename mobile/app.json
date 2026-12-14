@@ -20,7 +20,10 @@
       },
       "permissions": [
         "android.permission.RECORD_AUDIO",
-        "android.permission.USE_BIOMETRIC"
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
       ],
       "predictiveBackGestureEnabled": false
     },
@@ -51,6 +54,27 @@
           "backgroundColor": "#F8FFFF",
           "image": "./assets/splash-icon.png",
           "imageWidth": 160
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "SafeVoice takes photos and videos for the client's file only after the client agrees.",
+          "microphonePermission": "SafeVoice records sound with a video only after the client agrees.",
+          "photosPermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "SafeVoice saves a map pin for clients whose home has no street address."
+        }
+      ],
+      "expo-document-picker",
+      [
+        "llama.rn",
+        {
+          "enableOpenCLAndHexagon": false
         }
       ],
       "expo-font"

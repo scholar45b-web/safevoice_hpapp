@@ -38,6 +38,13 @@ export default function VisitTools() {
       <Heading>Also for this visit</Heading>
       <ListRow icon="📝" title="Home visit form" subtitle={note ? 'Saved' : 'Not filled in yet'} onPress={() => router.push({ pathname: '/visit/[id]', params: { id } })} />
       <ListRow icon="🎙" title="Record conversation" subtitle={consent?.agreed ? 'Consent given' : 'Asks for consent first'} onPress={record} />
+      <ListRow
+        icon="📷"
+        title="Photos, videos and documents"
+        subtitle="Into the client's file"
+        onPress={() => visit && router.push({ pathname: '/capture', params: { clientId: visit.client_id, visitId: id } })}
+      />
+      <ListRow icon="🌐" title="Translate mixed-language notes" subtitle="Malay, Chinese, Iban → English" onPress={() => router.push({ pathname: '/decode', params: { visitId: id } })} />
 
       <ConfirmDialog
         visible={finishing}

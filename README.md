@@ -83,6 +83,27 @@ npm run import:clients -- path\to\clients.csv
 Rows are inserted in batches of 500, duplicate IC numbers are skipped, and bad rows go to `import-errors.csv`.
 **Only import real client data into a secured server, never a laptop demo.**
 
+## Translator for mixed-language notes (optional)
+
+Profile › Translator turns notes that mix Malay, English, Chinese and Iban into plain English. It is **off** by default.
+
+- **On this phone** uses [llama.rn](https://github.com/mybigday/llama.rn) with a small Qwen2.5 model (0.5B, about
+  400 MB, or 1.5B, about 1.1 GB) downloaded once over Wi-Fi from Hugging Face. After that it works with no signal.
+  It needs the preview APK or a dev build (`eas build --profile development`): **Expo Go cannot run it** and says so.
+- **Hope Place server** calls `POST /ai/decode`, which forwards to any OpenAI-compatible API set in `server/.env`:
+  ```
+  # free, nothing leaves your machine (install Ollama, then: ollama pull qwen2.5:1.5b)
+  LLM_BASE_URL=http://localhost:11434/v1
+  LLM_MODEL=qwen2.5:1.5b
+  # or DeepSeek's hosted API (needs an account and a paid key; text leaves Malaysia)
+  LLM_BASE_URL=https://api.deepseek.com
+  LLM_MODEL=deepseek-chat
+  LLM_API_KEY=...
+  ```
+  IC and phone numbers are masked before the text is sent. Never commit a real key.
+
+Small models know little Iban: unclear words come back in [brackets]. Always read translations back to the client.
+
 ## Build the APK
 
 ```powershell

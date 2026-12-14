@@ -22,10 +22,14 @@ const commonDateTimes = ['created_at', 'updated_at', 'deleted_at'];
 export const SYNC_TABLES: Record<string, SyncTable> = {
   clients: {
     name: 'clients',
-    writable: [...common, 'full_name', 'ic_no', 'phone', 'address', 'area', 'tags', 'case_status', 'next_review_date', 'notes'],
+    writable: [
+      ...common,
+      'full_name', 'ic_no', 'phone', 'address', 'area', 'latitude', 'longitude', 'tags', 'community_project',
+      'linked_client_id', 'linked_relationship', 'case_status', 'archived_at', 'next_review_date', 'notes',
+    ],
     serverOnly: ['client_no'],
     dateOnly: ['next_review_date'],
-    dateTimes: commonDateTimes,
+    dateTimes: [...commonDateTimes, 'archived_at'],
     booleans: [],
   },
   family_members: {
@@ -46,7 +50,11 @@ export const SYNC_TABLES: Record<string, SyncTable> = {
   },
   visit_notes: {
     name: 'visit_notes',
-    writable: [...common, 'visit_id', 'adults', 'children', 'living_conditions', 'safety_notes', 'tool', 'mood', 'answers'],
+    writable: [
+      ...common,
+      'visit_id', 'adults', 'children', 'family_background', 'household_income', 'income_sources', 'monthly_expenses',
+      'living_conditions', 'observations', 'safety_notes', 'sop_criteria', 'tool', 'mood', 'mood_check', 'answers',
+    ],
     serverOnly: [],
     dateOnly: [],
     dateTimes: commonDateTimes,
@@ -54,11 +62,11 @@ export const SYNC_TABLES: Record<string, SyncTable> = {
   },
   consents: {
     name: 'consents',
-    writable: [...common, 'visit_id', 'type', 'agreed', 'agreed_at'],
+    writable: [...common, 'visit_id', 'type', 'agreed', 'agreed_at', 'blur_faces'],
     serverOnly: [],
     dateOnly: [],
     dateTimes: [...commonDateTimes, 'agreed_at'],
-    booleans: ['agreed'],
+    booleans: ['agreed', 'blur_faces'],
   },
   recordings: {
     name: 'recordings',
@@ -68,7 +76,15 @@ export const SYNC_TABLES: Record<string, SyncTable> = {
     dateTimes: commonDateTimes,
     booleans: [],
   },
+  media: {
+    name: 'media',
+    writable: [...common, 'client_id', 'visit_id', 'kind', 'caption', 'mime_type', 'size_bytes', 'blur_faces', 'consent_id'],
+    serverOnly: ['file_path'],
+    dateOnly: [],
+    dateTimes: commonDateTimes,
+    booleans: ['blur_faces'],
+  },
 };
 
 /** Push order matters: parents before children so foreign references exist. */
-export const TABLE_ORDER = ['clients', 'family_members', 'visits', 'visit_notes', 'consents', 'recordings'] as const;
+export const TABLE_ORDER = ['clients', 'family_members', 'visits', 'visit_notes', 'consents', 'recordings', 'media'] as const;

@@ -3,6 +3,7 @@ import cors from 'cors';
 import { config } from './config.js';
 import { requireAuth } from './middleware/auth.js';
 import { errorHandler } from './middleware/errors.js';
+import { aiRouter } from './routes/ai.js';
 import { authRouter } from './routes/auth.js';
 import { clientsRouter } from './routes/clients.js';
 import { syncRouter } from './routes/sync.js';
@@ -20,6 +21,7 @@ export function createApp() {
   app.use('/clients', requireAuth, clientsRouter);
   app.use('/sync', requireAuth, syncRouter);
   app.use('/uploads', requireAuth, uploadsRouter);
+  app.use('/ai', requireAuth, aiRouter);
 
   app.use(errorHandler);
   return app;

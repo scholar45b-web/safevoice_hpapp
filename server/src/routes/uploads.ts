@@ -12,6 +12,12 @@ export const uploadsRouter = Router();
 
 const upload = multer({ dest: os.tmpdir(), limits: { fileSize: 200 * 1024 * 1024 } });
 const AUDIO_EXT = new Set(['.m4a', '.aac', '.mp4', '.3gp', '.wav', '.webm', '.caf']);
+/** Photos, videos and observation documents (scans, PDFs) for the client's file. */
+const MEDIA_EXT: Record<string, Set<string>> = {
+  PHOTO: new Set(['.jpg', '.jpeg', '.png', '.heic', '.webp']),
+  VIDEO: new Set(['.mp4', '.mov', '.3gp', '.webm', '.mkv']),
+  DOCUMENT: new Set(['.pdf', '.jpg', '.jpeg', '.png', '.heic', '.webp', '.doc', '.docx', '.txt']),
+};
 
 /** Upload the audio file for a recording row that has already been pushed. */
 uploadsRouter.post('/recording/:id', upload.single('file'), async (req, res) => {
@@ -30,5 +36,26 @@ uploadsRouter.post('/recording/:id', upload.single('file'), async (req, res) => 
 uploadsRouter.get('/recording/:id', async (req, res) => {
   const [rows] = await db().query<RowDataPacket[]>(`SELECT file_path FROM recordings WHERE id = ?`, [req.params.id]);
   if (!rows[0]?.file_path) throw new HttpError(404, 'No audio uploaded yet');
-  res.sendFile(storage.absolutePath(rows[0].file_path));
+  res.sendFile(storage.absolutePath(rows[0].file_path), { dotfiles: 'allow' });
+});
+
+/** Upload the file for a media row (photo, video or document) that has already been pushed. */
+uploadsRouter.post('/media/:id', upload.single('file'), async (req, res) => {
+  const id = String(req.params.id);
+  if (!req.file) throw new HttpError(400, 'Attach the file as form field "file"');
+  const [rows] = await db().query<RowDataPacket[]>(`SELECT id, client_id, kind FROM media WHERE id = ?`, [id]);
+  if (!rows[0]) throw new HttpError(404, 'Push the media row before uploading its file');
+  const ext = path.extname(req.file.originalname).toLowerCase();
+  if (!MEDIA_EXT[rows[0].kind as string]?.has(ext)) throw new HttpError(400, `Unsupported ${String(rows[0].kind).toLowerCase()} type ${ext || '(none)'}`);
+  const key = await storage.save(req.file.path, `media/${rows[0].client_id}/${id}${ext}`);
+  await db().query(`UPDATE media SET file_path = ?, size_bytes = ?, server_updated_at = ? WHERE id = ?`, [key, req.file.size, nowSql(), id]);
+  res.json({ id, file_path: key });
+});
+
+/** Stream a stored media file back. blur_faces travels with the row so viewers show it blurred. */
+uploadsRouter.get('/media/:id', async (req, res) => {
+  const [rows] = await db().query<RowDataPacket[]>(`SELECT file_path, blur_faces FROM media WHERE id = ? AND deleted_at IS NULL`, [req.params.id]);
+  if (!rows[0]?.file_path) throw new HttpError(404, 'No file uploaded yet');
+  res.setHeader('X-Blur-Faces', rows[0].blur_faces ? '1' : '0');
+  res.sendFile(storage.absolutePath(rows[0].file_path), { dotfiles: 'allow' });
 });

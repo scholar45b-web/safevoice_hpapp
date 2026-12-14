@@ -21,6 +21,7 @@ function scope(table: string, user: AuthUser): { where: string; params: unknown[
     case 'clients':
       return { where: `t.id IN ${myClients}`, params: clientParams };
     case 'family_members':
+    case 'media':
       return { where: `t.client_id IN ${myClients}`, params: clientParams };
     case 'visits':
       return { where: `t.id IN ${myVisits}`, params: visitParams };

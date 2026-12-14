@@ -98,15 +98,15 @@ async function applyChange(
 
     const columns = table.writable.filter((c) => c in change.row || c === 'updated_by');
     const values = columns.map((c) => (c === 'updated_by' ? user.id : toSqlValue(table, c, change.row[c])));
-    if (!existing[0]) {
-      if (!columns.includes('created_by')) {
-        columns.push('created_by');
-        values.push(user.id);
-      }
-      if (!columns.includes('created_at')) {
-        columns.push('created_at');
-        values.push(toSqlDateTime(change.row.updated_at));
-      }
+    if (!existing[0] && !columns.includes('created_by')) {
+      columns.push('created_by');
+      values.push(user.id);
+    }
+    // Always send created_at: MySQL strict mode checks NOT NULL on the INSERT half even when the row exists.
+    // It is left out of the UPDATE clause below, so an existing created_at never changes.
+    if (!columns.includes('created_at')) {
+      columns.push('created_at');
+      values.push(toSqlDateTime(change.row.updated_at));
     }
     columns.push('server_updated_at');
     values.push(nowSql());

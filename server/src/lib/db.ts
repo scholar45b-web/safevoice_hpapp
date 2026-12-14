@@ -10,6 +10,8 @@ export function db(): Pool {
       uri: config.databaseUrl,
       connectionLimit: 10,
       dateStrings: false,
+      // DECIMAL columns (latitude, longitude, income) arrive as numbers, not strings.
+      decimalNumbers: true,
       timezone: 'Z',
       multipleStatements: false,
     });

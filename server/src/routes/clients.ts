@@ -11,6 +11,9 @@ export const clientsRouter = Router();
 const listSchema = z.object({
   search: z.string().trim().optional(),
   area: z.string().trim().optional(),
+  status: z.enum(['PENDING', 'ACTIVE', 'REVIEW_DUE', 'INACTIVE', 'APPROVED', 'REJECTED', 'ONE_OFF', 'CLOSED']).optional(),
+  /** Archived clients are kept forever but hidden unless asked for. */
+  archived: z.enum(['exclude', 'include', 'only']).default('exclude'),
   limit: z.coerce.number().int().min(1).max(100).default(50),
   cursor: z.string().optional(),
 });
@@ -28,6 +31,12 @@ clientsRouter.get('/', async (req, res) => {
     where.push('area = ?');
     params.push(q.area);
   }
+  if (q.status) {
+    where.push('case_status = ?');
+    params.push(q.status);
+  }
+  if (q.archived === 'exclude') where.push('archived_at IS NULL');
+  if (q.archived === 'only') where.push('archived_at IS NOT NULL');
   if (q.cursor) {
     where.push('id > ?');
     params.push(q.cursor);

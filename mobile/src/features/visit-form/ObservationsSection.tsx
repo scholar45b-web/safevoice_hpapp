@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Button, ChipSelect, Helper, SectionHeader, TextField } from '@/components';
 import { space } from '@/theme/tokens';
-import type { SetField, VisitFormValues } from './form';
+import { sectionProgress, type SetField, type VisitFormValues } from './form';
 
 const CONDITIONS = ['Safe and clean', 'Crowded', 'Needs repair', 'Unsafe'] as const;
 
@@ -17,7 +17,7 @@ interface Props {
 export function ObservationsSection({ form, set, clientId, visitId, mediaCount }: Props) {
   return (
     <>
-      <SectionHeader index={4} title="Observations" hint="Home, health and safety." done={!!form.living_conditions || !!form.observations} />
+      <SectionHeader index={4} title="Observations" hint="Home, health and safety." status={sectionProgress(form).observations} />
       <Helper style={{ marginBottom: space.sm }}>Living conditions</Helper>
       <ChipSelect options={CONDITIONS} value={form.living_conditions as (typeof CONDITIONS)[number] | null} onChange={(c) => set('living_conditions', c)} />
       <TextField label="What you observed" value={form.observations} onChangeText={(t) => set('observations', t)} multiline placeholder="Condition of the house, health, how the family gets on" />

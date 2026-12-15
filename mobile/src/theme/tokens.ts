@@ -19,12 +19,21 @@ export const color = {
   bannerBg: '#FAF0DA',
   bannerText: '#865A15',
   danger: '#C8384A',
+  success: '#2E7D57',
   warning: '#C9B83C',
   info: '#8FB8E6',
   moodBar: '#F08A3C',
   overlay: 'rgba(32, 50, 56, 0.45)',
   footer: '#F1F5F5',
 } as const;
+
+/** Section progress on long forms: not started, in progress, done. */
+export const progress = {
+  todo: { fg: '#C8384A', bg: '#FBE4E7', label: 'Not started' },
+  part: { fg: '#8A6D0B', bg: '#FAF0DA', label: 'In progress' },
+  done: { fg: '#2E7D57', bg: '#DFF1E6', label: 'Done' },
+} as const;
+export type Progress = keyof typeof progress;
 
 export const radius = { sm: 8, md: 12, lg: 20, pill: 999 } as const;
 

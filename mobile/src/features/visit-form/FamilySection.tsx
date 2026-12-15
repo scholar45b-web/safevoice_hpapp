@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, FamilyMemberSheet, ListRow, SectionHeader, TextField, useToast } from '@/components';
 import type { FamilyMember } from '@/db/types';
 import { formatIc } from '@/lib/ic';
-import type { SetField, VisitFormValues } from './form';
+import { sectionProgress, type SetField, type VisitFormValues } from './form';
 
 interface Props {
   clientId: string;
@@ -18,7 +18,7 @@ export function FamilySection({ clientId, clientIc, family, form, set }: Props) 
   const [editing, setEditing] = useState<FamilyMember | null | 'new'>(null);
   return (
     <>
-      <SectionHeader index={2} title="Family Background" hint="Who lives in the house, and their story." done={family.length > 0 || !!form.family_background} />
+      <SectionHeader index={2} title="Family Background" hint="Who lives in the house, and their story." status={sectionProgress(form, family.length).family} />
       {family.map((m) => (
         <ListRow
           key={m.id}

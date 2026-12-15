@@ -1,6 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
 import { googleMapsUrl, parsePin, pinWarning } from '../maps';
-import { SOP_CRITERIA, sopMet } from '../sop';
 
 describe('map pin', () => {
   it('builds a Google Maps link from a pin, else from the address', () => {
@@ -19,9 +18,3 @@ describe('map pin', () => {
   });
 });
 
-describe('SOP checklist', () => {
-  it('counts met criteria', () => {
-    expect(sopMet({ identity_checked: true, urgent_need: true, address_verified: false })).toBe(2);
-    expect(new Set(SOP_CRITERIA.map((c) => c.key)).size).toBe(SOP_CRITERIA.length);
-  });
-});

@@ -1,12 +1,23 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, progress, radius, space, type Progress } from '@/theme/tokens';
+
+interface Props {
+  index: number;
+  title: string;
+  hint?: string;
+  done?: boolean;
+  /** Colours the number red, yellow or green, matching the section jump list. Overrides `done`. */
+  status?: Progress;
+}
 
 /** Numbered subheader that splits a long form into named sections (visit form). */
-export function SectionHeader({ index, title, hint, done }: { index: number; title: string; hint?: string; done?: boolean }) {
+export function SectionHeader({ index, title, hint, done, status }: Props) {
+  const finished = status ? status === 'done' : !!done;
+  const label = status ? progress[status].label : finished ? 'filled in' : '';
   return (
-    <View style={styles.wrap} accessibilityRole="header" accessibilityLabel={`Section ${index}: ${title}${done ? ', filled in' : ''}`}>
-      <View style={[styles.badge, done && styles.badgeDone]}>
-        <Text style={styles.badgeText}>{done ? '✓' : index}</Text>
+    <View style={styles.wrap} accessibilityRole="header" accessibilityLabel={`Section ${index}: ${title}${label ? `, ${label}` : ''}`}>
+      <View style={[styles.badge, !status && finished && styles.badgeDone, status && { backgroundColor: progress[status].fg }]}>
+        <Text style={styles.badgeText}>{finished ? '✓' : index}</Text>
       </View>
       <View style={styles.main}>
         <Text style={styles.title}>{title}</Text>

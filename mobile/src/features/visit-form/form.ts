@@ -1,6 +1,7 @@
 import type { VisitNote } from '@/db/types';
 import { parseJson } from '@/lib/json';
-import type { SopAnswers } from '@/lib/sop';
+import { normalizeSop, SOP_CRITERIA, sopAnswered, type SopAnswers } from '@/lib/sop';
+import type { Progress } from '@/theme/tokens';
 
 /** Visit form values as typed (strings), converted to numbers only when saved. */
 export interface VisitFormValues {
@@ -36,7 +37,7 @@ export function fromNote(n: VisitNote): VisitFormValues {
     living_conditions: n.living_conditions,
     observations: n.observations ?? '',
     safety_notes: n.safety_notes ?? '',
-    sop: parseJson<SopAnswers>(n.sop_criteria, {}),
+    sop: normalizeSop(parseJson<unknown>(n.sop_criteria, {})),
   };
 }
 
@@ -67,4 +68,17 @@ export function perCapita(f: VisitFormValues): number | null {
   const income = money(f.household_income);
   const people = (count(f.adults) ?? 0) + (count(f.children) ?? 0);
   return income == null || people === 0 ? null : Math.round(income / people);
+}
+
+export const progressOf = (filled: number, total: number): Progress => (filled === 0 ? 'todo' : filled >= total ? 'done' : 'part');
+const has = (v: string | string[] | null) => (Array.isArray(v) ? v.length > 0 : !!v?.trim());
+
+/** Red, yellow or green for each part of the visit form, so a jump around the form cannot hide a gap. */
+export function sectionProgress(f: VisitFormValues, familyCount = 0) {
+  return {
+    family: progressOf([f.adults, f.children, familyCount > 0 ? 'x' : f.family_background].filter(has).length, 3),
+    income: progressOf([f.household_income, f.income_sources, f.monthly_expenses].filter(has).length, 3),
+    observations: progressOf([f.living_conditions, f.observations].filter(has).length, 2),
+    sop: progressOf(sopAnswered(f.sop), SOP_CRITERIA.length),
+  };
 }

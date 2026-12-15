@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { ChipSelect, Helper, SectionHeader, TextField } from '@/components';
 import { INCOME_SOURCES } from '@/lib/sop';
 import { space } from '@/theme/tokens';
-import { money, perCapita, type SetField, type VisitFormValues } from './form';
+import { perCapita, sectionProgress, type SetField, type VisitFormValues } from './form';
 
 /** Section 3. Financial / household income. */
 export function IncomeSection({ form, set }: { form: VisitFormValues; set: SetField }) {
@@ -11,7 +11,7 @@ export function IncomeSection({ form, set }: { form: VisitFormValues; set: SetFi
   const pc = perCapita(form);
   return (
     <>
-      <SectionHeader index={3} title="Financial / Household Income" hint="Monthly amounts in RM." done={money(form.household_income) != null} />
+      <SectionHeader index={3} title="Financial / Household Income" hint="Monthly amounts in RM." status={sectionProgress(form).income} />
       <View style={styles.row}>
         <TextField label="Adults" value={form.adults} onChangeText={(t) => set('adults', t)} keyboardType="number-pad" containerStyle={styles.flex} />
         <TextField label="Children" value={form.children} onChangeText={(t) => set('children', t)} keyboardType="number-pad" containerStyle={styles.flex} />

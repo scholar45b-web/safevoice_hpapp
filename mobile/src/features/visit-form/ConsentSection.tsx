@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { ListRow, SectionHeader } from '@/components';
 import { getConsent } from '@/db/repo';
 import { useQuery } from '@/lib/useQuery';
+import { progressOf } from './form';
 
 /** Section 6. Consent status for this visit, with a shortcut to ask for any that is missing. */
 export function ConsentSection({ visitId, clientId }: { visitId: string; clientId: string }) {
@@ -11,7 +12,7 @@ export function ConsentSection({ visitId, clientId }: { visitId: string; clientI
   const blur = !!(photo?.blur_faces || video?.blur_faces);
   return (
     <>
-      <SectionHeader index={6} title="Consent" hint="Asked out loud, recorded here." done={!!rec?.agreed || !!photo?.agreed || !!video?.agreed} />
+      <SectionHeader index={6} title="Consent" hint="Asked out loud, recorded here." status={progressOf([rec, photo ?? video].filter(Boolean).length, 2)} />
       <ListRow
         icon="🎙"
         title="Voice recording"

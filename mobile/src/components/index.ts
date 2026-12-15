@@ -29,3 +29,4 @@ export { FamilyMemberSheet } from './FamilyMemberSheet';
 export { MediaGrid } from './MediaGrid';
 export { QuestionCard } from './QuestionCard';
 export { SectionJump, type JumpSection } from './SectionJump';
+export { BlurredPhoto } from './BlurredPhoto';

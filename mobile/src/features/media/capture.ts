@@ -66,7 +66,7 @@ export interface SaveMediaInput {
  * Keep the file in app documents (Android may clear the cache before it uploads) and save its row in one go,
  * so it shows in the client's file at once as "waiting to upload". Upload happens in the sync engine.
  */
-export async function saveMedia(input: SaveMediaInput): Promise<string> {
+export async function saveMedia(input: SaveMediaInput): Promise<{ id: string; uri: string }> {
   const dir = new Directory(Paths.document, 'media');
   if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
   const id = await saveRow('media', {
@@ -82,5 +82,5 @@ export async function saveMedia(input: SaveMediaInput): Promise<string> {
   const dest = new File(dir, `${id}${extensionFor(input.file, input.kind)}`);
   await new File(input.file.uri).copy(dest);
   await setMediaLocal(id, dest.uri);
-  return id;
+  return { id, uri: dest.uri };
 }

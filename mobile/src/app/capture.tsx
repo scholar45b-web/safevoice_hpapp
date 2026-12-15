@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { AppHeader, Button, Checkbox, FloatingNav, Heading, Helper, MediaGrid, Screen, Subtitle, TextField, Title, useToast } from '@/components';
 import { getClient, getConsent, listMediaForClient, saveRow } from '@/db/repo';
-import type { MediaKind } from '@/db/types';
+import type { BlurRegion, Media, MediaKind } from '@/db/types';
+import { BlurMarker } from '@/features/media/BlurMarker';
+import { parseRegions } from '@/lib/blurRegions';
 import { CaptureError, pickDocument, saveMedia, openCamera, type CapturedFile } from '@/features/media/capture';
 import { nowIso } from '@/lib/ids';
 import { useQuery } from '@/lib/useQuery';
@@ -27,6 +29,8 @@ export default function Capture() {
   const [caption, setCaption] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** The photo whose faces are being marked (hand blur comes first, right after the photo is taken). */
+  const [marking, setMarking] = useState<{ id: string; uri: string; regions: BlurRegion[] } | null>(null);
 
   const consented = !!photoConsent?.agreed || !!videoConsent?.agreed;
   const blurFaces = !!(photoConsent?.blur_faces || videoConsent?.blur_faces);
@@ -46,7 +50,7 @@ export default function Capture() {
       const file = await get();
       if (!file) return;
       const consent = kind === 'PHOTO' ? photoConsent : kind === 'VIDEO' ? videoConsent : null;
-      await saveMedia({
+      const saved = await saveMedia({
         clientId,
         visitId: visitId ?? null,
         kind,
@@ -56,7 +60,8 @@ export default function Capture() {
         consentId: consent?.id ?? null,
       });
       setCaption('');
-      toast(`${label} saved on this phone`);
+      if (kind === 'PHOTO' && blurFaces) setMarking({ ...saved, regions: [] });
+      else toast(`${label} saved on this phone`);
     } catch (e) {
       setError(e instanceof CaptureError ? e.message : 'Could not save the file. Try again.');
     } finally {
@@ -64,8 +69,23 @@ export default function Capture() {
     }
   };
 
+  const saveBoxes = async (regions: BlurRegion[]) => {
+    if (!marking) return;
+    await saveRow('media', { id: marking.id, blur_regions: JSON.stringify(regions) });
+    setMarking(null);
+    toast(`Photo saved with ${regions.length} ${regions.length === 1 ? 'face' : 'faces'} blurred`);
+  };
+
+  const blurLater = () => {
+    setMarking(null);
+    toast('Photo saved. Faces will be blurred on the server after upload.');
+  };
+
+  const markAgain = (m: Media) => m.local_uri && setMarking({ id: m.id, uri: m.local_uri, regions: parseRegions(m.blur_regions) });
+
   return (
     <Screen overlay={<FloatingNav />}>
+      <BlurMarker key={marking?.id ?? 'closed'} uri={marking?.uri ?? null} initial={marking?.regions} onSave={saveBoxes} onLater={blurLater} />
       <AppHeader action="Back" />
       <Title>Add to client file</Title>
       <Subtitle>{client ? `${client.full_name} · ${client.client_no ?? 'Pending ID'}` : ''}</Subtitle>
@@ -117,7 +137,7 @@ export default function Capture() {
       <Helper style={{ marginTop: space.sm }}>Saved on this phone first. Files upload when there is signal.</Helper>
 
       <Heading>Client file ({media.length})</Heading>
-      <MediaGrid items={media} />
+      <MediaGrid items={media} onMarkFaces={markAgain} />
     </Screen>
   );
 }

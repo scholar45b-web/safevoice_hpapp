@@ -4,6 +4,7 @@ import { withTransaction } from '../lib/db.js';
 import { nowSql, toSqlDateTime } from '../lib/time.js';
 import type { AuthUser } from '../lib/auth.js';
 import { SYNC_TABLES, type SyncTable } from './tables.js';
+import { blurStoredPhoto } from '../lib/mediaBlur.js';
 
 export const pushSchema = z.object({
   changes: z
@@ -55,6 +56,7 @@ async function applyChange(
   user: AuthUser,
   change: PushBody['changes'][number],
   result: PushResult,
+  reblur: string[],
 ): Promise<void> {
   const table = SYNC_TABLES[change.table];
   const id = change.row.id;
@@ -65,7 +67,7 @@ async function applyChange(
 
   await withTransaction(async (conn) => {
     const [existing] = await conn.query<RowDataPacket[]>(
-      `SELECT updated_at, created_by FROM \`${table.name}\` WHERE id = ? FOR UPDATE`,
+      `SELECT updated_at, created_by${table.name === 'media' ? ', file_path, blur_regions' : ''} FROM \`${table.name}\` WHERE id = ? FOR UPDATE`,
       [id],
     );
     const incomingUpdated = new Date(change.row.updated_at);
@@ -122,6 +124,16 @@ async function applyChange(
       values,
     );
 
+    // Boxes marked after the photo was already uploaded: blur those too once this change is saved.
+    if (
+      table.name === 'media' &&
+      existing[0]?.file_path &&
+      change.row.blur_regions != null &&
+      toSqlValue(table, 'blur_regions', change.row.blur_regions) !== existing[0].blur_regions
+    ) {
+      reblur.push(id);
+    }
+
     if (table.name === 'clients') {
       const [rows] = await conn.query<RowDataPacket[]>(`SELECT client_no FROM clients WHERE id = ?`, [id]);
       let clientNo = rows[0]?.client_no as string | null;
@@ -144,11 +156,19 @@ async function applyChange(
 
 export async function applyPush(user: AuthUser, body: PushBody): Promise<PushResult> {
   const result: PushResult = { applied: [], skipped: [], rejected: [], assigned: {} };
+  const reblur: string[] = [];
   for (const change of body.changes) {
     try {
-      await applyChange(user, change, result);
+      await applyChange(user, change, result, reblur);
     } catch (err) {
       result.rejected.push({ id: change.row.id, reason: err instanceof Error ? err.message : 'error' });
+    }
+  }
+  for (const id of reblur) {
+    try {
+      await blurStoredPhoto(id);
+    } catch (err) {
+      console.error(`Could not blur photo ${id}`, err);
     }
   }
   return result;

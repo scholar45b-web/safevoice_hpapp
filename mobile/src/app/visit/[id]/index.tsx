@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View, type ScrollViewInstance } from 'react-native';
 import { AppHeader, Button, FloatingNav, Helper, Screen, SectionJump, Subtitle, Title, useToast, type JumpSection } from '@/components';
 import { getClient, getConsent, getVisit, getVisitNote, listFamily, listMediaForClient, saveRow } from '@/db/repo';
 import { ClientInfoSection } from '@/features/visit-form/ClientInfoSection';
@@ -30,7 +30,7 @@ export default function VisitForm() {
   const [noteId, setNoteId] = useState<string | undefined>();
   const [form, setForm] = useState<VisitFormValues>(emptyForm);
   const [saving, setSaving] = useState(false);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const offsets = useRef<Record<string, number>>({});
   const { data: consents = [] } = useQuery(
     async () => Promise.all((['RECORDING', 'PHOTO', 'VIDEO'] as const).map((t) => getConsent(id, t))),

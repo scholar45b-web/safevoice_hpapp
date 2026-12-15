@@ -26,6 +26,11 @@ export interface Client extends Synced {
   ic_no: string | null;
   phone: string | null;
   address: string | null;
+  address_building: string | null;
+  address_unit: string | null;
+  /** Directions, e.g. "blue gate after the surau". */
+  address_note: string | null;
+  address_label: string | null;
   area: string | null;
   latitude: number | null;
   longitude: number | null;
@@ -90,10 +95,12 @@ export interface VisitNote extends Synced {
 
 export interface Consent extends Synced {
   visit_id: string;
-  type: 'RECORDING' | 'PHOTO' | 'VIDEO';
+  type: 'RECORDING' | 'PHOTO' | 'VIDEO' | 'FORM';
   agreed: number;
   agreed_at: string | null;
   blur_faces: number;
+  /** FORM rows: which wording of the full consent form the client read. */
+  form_version: string | null;
 }
 
 export type MediaKind = 'PHOTO' | 'VIDEO' | 'DOCUMENT';
@@ -105,8 +112,12 @@ export interface Media extends Synced {
   mime_type: string | null;
   size_bytes: number | null;
   blur_faces: number;
+  /** Face areas marked by hand: JSON BlurRegion[] (0..1 of width and height). */
+  blur_regions: string | null;
   consent_id: string | null;
   file_path: string | null;
+  /** Set by the server once the blur is burned into the stored file. */
+  blurred_at: string | null;
   local_uri: string | null;
   uploaded: number;
 }
@@ -116,6 +127,10 @@ export interface Recording extends Synced {
   duration_s: number;
   file_path: string | null;
   transcript: string | null;
+  /** Server speech-to-text with times: JSON [{start, end, text}]. */
+  transcript_segments: string | null;
+  /** Overview lines: JSON [{text, block}]. */
+  summary: string | null;
   local_uri: string | null;
   uploaded: number;
 }
@@ -124,4 +139,12 @@ export interface RecordingWithVisit extends Recording {
   visit_type: VisitType;
   client_id: string;
   client_name: string;
+}
+
+/** A face area marked by hand on a photo, as fractions of the photo's width and height. */
+export interface BlurRegion {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }

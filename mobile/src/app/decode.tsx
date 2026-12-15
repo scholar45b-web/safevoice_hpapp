@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { AppHeader, Button, FloatingNav, Helper, Screen, Subtitle, TextField, Title, useToast } from '@/components';
 import { getVisitNote, saveRow } from '@/db/repo';
 import { blocksFromSegments, blocksFromText, markedText, type TimedSegment } from '@/features/decode/blocks';
@@ -25,7 +25,7 @@ export default function Decode() {
   const [error, setError] = useState<string | null>(null);
   const [focus, setFocus] = useState<number | null>(null);
   const [showEnglish, setShowEnglish] = useState(false);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const top = useRef(0);
   const offsets = useRef<Record<number, number>>({});
 

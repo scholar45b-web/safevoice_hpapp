@@ -80,6 +80,19 @@ export const MIGRATIONS: string[] = [
   CREATE INDEX IF NOT EXISTS ix_media_client ON media(client_id);
   CREATE INDEX IF NOT EXISTS ix_media_visit ON media(visit_id);
   `,
+  // v3: field choices after the preview. Address details, hand-marked face blur, full consent form,
+  // timed transcript and overview lines (same columns as server/migrations/003_field_choices.sql).
+  `
+  ALTER TABLE clients ADD COLUMN address_building TEXT;
+  ALTER TABLE clients ADD COLUMN address_unit TEXT;
+  ALTER TABLE clients ADD COLUMN address_note TEXT;
+  ALTER TABLE clients ADD COLUMN address_label TEXT;
+  ALTER TABLE media ADD COLUMN blur_regions TEXT;
+  ALTER TABLE media ADD COLUMN blurred_at TEXT;
+  ALTER TABLE consents ADD COLUMN form_version TEXT;
+  ALTER TABLE recordings ADD COLUMN transcript_segments TEXT;
+  ALTER TABLE recordings ADD COLUMN summary TEXT;
+  `,
 ];
 
 /** Columns the phone may send for each synced table (mirrors server/src/sync/tables.ts). */
@@ -87,7 +100,7 @@ const base = ['id', 'created_at', 'updated_at', 'deleted_at', 'created_by', 'upd
 export const SYNC_COLUMNS = {
   clients: [
     ...base,
-    'full_name', 'ic_no', 'phone', 'address', 'area', 'latitude', 'longitude', 'tags', 'community_project',
+    'full_name', 'ic_no', 'phone', 'address', 'address_building', 'address_unit', 'address_note', 'address_label', 'area', 'latitude', 'longitude', 'tags', 'community_project',
     'linked_client_id', 'linked_relationship', 'case_status', 'archived_at', 'next_review_date', 'notes',
   ],
   family_members: [...base, 'client_id', 'name', 'ic_no', 'relationship'],
@@ -97,16 +110,16 @@ export const SYNC_COLUMNS = {
     'visit_id', 'adults', 'children', 'family_background', 'household_income', 'income_sources', 'monthly_expenses',
     'living_conditions', 'observations', 'safety_notes', 'sop_criteria', 'tool', 'mood', 'mood_check', 'answers',
   ],
-  consents: [...base, 'visit_id', 'type', 'agreed', 'agreed_at', 'blur_faces'],
+  consents: [...base, 'visit_id', 'type', 'agreed', 'agreed_at', 'blur_faces', 'form_version'],
   recordings: [...base, 'visit_id', 'duration_s'],
-  media: [...base, 'client_id', 'visit_id', 'kind', 'caption', 'mime_type', 'size_bytes', 'blur_faces', 'consent_id'],
+  media: [...base, 'client_id', 'visit_id', 'kind', 'caption', 'mime_type', 'size_bytes', 'blur_faces', 'blur_regions', 'consent_id'],
 } as const;
 
 /** Columns that only arrive from the server on pull. */
 export const SERVER_COLUMNS: Partial<Record<SyncTable, string[]>> = {
   clients: ['client_no'],
-  recordings: ['file_path', 'transcript'],
-  media: ['file_path'],
+  recordings: ['file_path', 'transcript', 'transcript_segments', 'summary'],
+  media: ['file_path', 'blurred_at'],
 };
 
 export type SyncTable = keyof typeof SYNC_COLUMNS;

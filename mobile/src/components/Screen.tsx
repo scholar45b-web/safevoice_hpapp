@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from 'react';
+import type { ScrollViewInstance } from 'react-native';
 import { ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { color, space } from '@/theme/tokens';
@@ -15,7 +16,7 @@ interface Props {
   /** Floating elements (FloatingNav) rendered above everything. */
   overlay?: ReactNode;
   /** Lets a screen scroll to a part of itself (the visit form's section jump). */
-  scrollRef?: Ref<ScrollView>;
+  scrollRef?: Ref<ScrollViewInstance>;
 }
 
 export function Screen({ children, footer, scroll = true, banner = true, background = color.bg, contentStyle, overlay, scrollRef }: Props) {

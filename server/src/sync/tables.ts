@@ -24,7 +24,7 @@ export const SYNC_TABLES: Record<string, SyncTable> = {
     name: 'clients',
     writable: [
       ...common,
-      'full_name', 'ic_no', 'phone', 'address', 'area', 'latitude', 'longitude', 'tags', 'community_project',
+      'full_name', 'ic_no', 'phone', 'address', 'address_building', 'address_unit', 'address_note', 'address_label', 'area', 'latitude', 'longitude', 'tags', 'community_project',
       'linked_client_id', 'linked_relationship', 'case_status', 'archived_at', 'next_review_date', 'notes',
     ],
     serverOnly: ['client_no'],
@@ -62,7 +62,7 @@ export const SYNC_TABLES: Record<string, SyncTable> = {
   },
   consents: {
     name: 'consents',
-    writable: [...common, 'visit_id', 'type', 'agreed', 'agreed_at', 'blur_faces'],
+    writable: [...common, 'visit_id', 'type', 'agreed', 'agreed_at', 'blur_faces', 'form_version'],
     serverOnly: [],
     dateOnly: [],
     dateTimes: [...commonDateTimes, 'agreed_at'],
@@ -71,17 +71,17 @@ export const SYNC_TABLES: Record<string, SyncTable> = {
   recordings: {
     name: 'recordings',
     writable: [...common, 'visit_id', 'duration_s'],
-    serverOnly: ['file_path', 'transcript'],
+    serverOnly: ['file_path', 'transcript', 'transcript_segments', 'summary'],
     dateOnly: [],
     dateTimes: commonDateTimes,
     booleans: [],
   },
   media: {
     name: 'media',
-    writable: [...common, 'client_id', 'visit_id', 'kind', 'caption', 'mime_type', 'size_bytes', 'blur_faces', 'consent_id'],
-    serverOnly: ['file_path'],
+    writable: [...common, 'client_id', 'visit_id', 'kind', 'caption', 'mime_type', 'size_bytes', 'blur_faces', 'blur_regions', 'consent_id'],
+    serverOnly: ['file_path', 'blurred_at'],
     dateOnly: [],
-    dateTimes: commonDateTimes,
+    dateTimes: [...commonDateTimes, 'blurred_at'],
     booleans: ['blur_faces'],
   },
 };

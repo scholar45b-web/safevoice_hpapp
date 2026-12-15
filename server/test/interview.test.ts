@@ -3,6 +3,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { RowDataPacket } from 'mysql2/promise';
 import request from 'supertest';
+import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseModelJson, redact } from '../src/ai/decode.js';
 import { createApp } from '../src/app.js';
@@ -26,6 +27,10 @@ beforeAll(async () => {
 });
 
 afterAll(closeDb);
+
+/** A small real JPEG (a grey gradient, no faces). */
+const photo = () =>
+  sharp({ create: { width: 120, height: 80, channels: 3, background: { r: 120, g: 140, b: 160 } } }).jpeg().toBuffer();
 
 const push = (changes: unknown[]) => request(app).post('/sync/push').set(auth()).send({ changes });
 
@@ -103,14 +108,41 @@ describe('media capture', () => {
       { table: 'media', op: 'upsert', row: { id, client_id: AMARA, visit_id: VISIT, kind: 'PHOTO', caption: 'Kitchen roof', blur_faces: true, created_at: now, updated_at: now } },
     ]);
     expect(res.body.applied).toContain(id);
-    const up = await request(app).post(`/uploads/media/${id}`).set(auth()).attach('file', Buffer.from('fake-jpeg'), 'roof.jpg');
+    const up = await request(app).post(`/uploads/media/${id}`).set(auth()).attach('file', await photo(), 'roof.jpg');
     expect(up.status).toBe(200);
     expect(up.body.file_path).toBe(`media/${AMARA}/${id}.jpg`);
+    // No faces marked and none found in a plain picture: the whole photo is blurred.
+    expect(up.body.blurred).toBe('whole_photo');
     const get = await request(app).get(`/uploads/media/${id}`).set(auth());
     expect(get.status).toBe(200);
     expect(get.headers['x-blur-faces']).toBe('1');
+    expect(get.headers['x-blurred']).toBe('1');
     const pull = await request(app).get('/sync/pull').set(auth());
     expect(pull.body.changes.media.find((m: { id: string }) => m.id === id)).toMatchObject({ kind: 'PHOTO', blur_faces: 1, file_path: `media/${AMARA}/${id}.jpg` });
+  });
+
+  it('blurs boxes marked by hand, and boxes marked after upload when the row syncs', async () => {
+    const id = randomUUID();
+    const t1 = new Date(Date.now() - 1000).toISOString();
+    const box = '[{"x":0.1,"y":0.1,"w":0.3,"h":0.4}]';
+    await push([{ table: 'media', op: 'upsert', row: { id, client_id: AMARA, visit_id: VISIT, kind: 'PHOTO', blur_faces: true, blur_regions: box, created_at: t1, updated_at: t1 } }]);
+    const up = await request(app).post(`/uploads/media/${id}`).set(auth()).attach('file', await photo(), 'face.jpg');
+    expect(up.body.blurred).toBe('hand');
+    const [before] = await db().query<RowDataPacket[]>(`SELECT blurred_at FROM media WHERE id = ?`, [id]);
+    await new Promise((r) => setTimeout(r, 20));
+    const t2 = new Date().toISOString();
+    await push([{ table: 'media', op: 'upsert', row: { id, client_id: AMARA, visit_id: VISIT, kind: 'PHOTO', blur_faces: true, blur_regions: '[{"x":0.6,"y":0.1,"w":0.3,"h":0.4}]', created_at: t1, updated_at: t2 } }]);
+    const [after] = await db().query<RowDataPacket[]>(`SELECT blurred_at FROM media WHERE id = ?`, [id]);
+    expect(new Date(after[0].blurred_at).getTime()).toBeGreaterThan(new Date(before[0].blurred_at).getTime());
+  });
+
+  it('does not keep a photo it cannot read to blur', async () => {
+    const id = randomUUID();
+    const now = new Date().toISOString();
+    await push([{ table: 'media', op: 'upsert', row: { id, client_id: AMARA, kind: 'PHOTO', blur_faces: true, created_at: now, updated_at: now } }]);
+    const up = await request(app).post(`/uploads/media/${id}`).set(auth()).attach('file', Buffer.from('not-a-picture'), 'x.jpg');
+    expect(up.status).toBe(422);
+    expect((await request(app).get(`/uploads/media/${id}`).set(auth())).status).toBe(404);
   });
 
   it('refuses a file type that does not match the media kind', async () => {

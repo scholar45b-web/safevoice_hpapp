@@ -1,11 +1,13 @@
 -- Field choices agreed after the SafeVoice preview (December 2026). Every change is additive.
 
 -- Address search: details a searched address often lacks, written in by the caseworker.
+-- address_note holds directions (e.g. "blue gate after the surau"); address_label is Home, Longhouse,
+-- Relative's house or Other. (Comments stay on their own lines: the migration runner splits on a ; at line end.)
 ALTER TABLE clients
   ADD COLUMN address_building VARCHAR(120) NULL AFTER address,
   ADD COLUMN address_unit VARCHAR(60) NULL AFTER address_building,
-  ADD COLUMN address_note VARCHAR(300) NULL AFTER address_unit,   -- directions, e.g. "blue gate after the surau"
-  ADD COLUMN address_label VARCHAR(30) NULL AFTER address_note;   -- Home, Longhouse, Relative's house, Other
+  ADD COLUMN address_note VARCHAR(300) NULL AFTER address_unit,
+  ADD COLUMN address_label VARCHAR(30) NULL AFTER address_note;
 
 -- Face blur: areas a caseworker marked by hand (JSON list of boxes, 0..1 of the photo's width and height),
 -- and when the server burned the blur into the stored file. blur_faces = 1 with no regions means "blur later":

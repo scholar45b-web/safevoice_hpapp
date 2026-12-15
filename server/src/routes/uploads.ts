@@ -51,7 +51,17 @@ uploadsRouter.post('/media/:id', upload.single('file'), async (req, res) => {
   const key = await storage.save(req.file.path, `media/${rows[0].client_id}/${id}${ext}`);
   await db().query(`UPDATE media SET file_path = ?, size_bytes = ?, blurred_at = NULL, server_updated_at = ? WHERE id = ?`, [key, req.file.size, nowSql(), id]);
   // A photo the client wants faces blurred in is blurred before anyone can open it from the server.
-  const blur = rows[0].kind === 'PHOTO' && rows[0].blur_faces ? await blurStoredPhoto(id) : null;
+  let blur = null;
+  if (rows[0].kind === 'PHOTO' && rows[0].blur_faces) {
+    try {
+      blur = await blurStoredPhoto(id);
+    } catch {
+      // Never keep a photo we could not blur: take it off the server and tell the phone.
+      await storage.remove(key);
+      await db().query(`UPDATE media SET file_path = NULL, server_updated_at = ? WHERE id = ?`, [nowSql(), id]);
+      throw new HttpError(422, 'Could not read this photo to blur the faces. Take it again.');
+    }
+  }
   res.json({ id, file_path: key, ...(blur ? { blurred: blur } : {}) });
 });
 

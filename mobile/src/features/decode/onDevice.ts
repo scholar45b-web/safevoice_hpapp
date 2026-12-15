@@ -2,6 +2,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { TurboModuleRegistry, type TurboModule } from 'react-native';
 import type { LlamaContext } from 'llama.rn';
 import { modelById, type ModelInfo } from './models';
+import { phoneMemory } from './phone';
 import { parseModelJson, SYSTEM_PROMPT, type Decoded } from './prompt';
 
 /**
@@ -58,7 +59,7 @@ const STOP = ['<|im_end|>', '<|endoftext|>', '</s>', '<end_of_turn>'];
 
 export async function decodeOnDevice(text: string, modelId: string | null): Promise<Decoded & { model: string }> {
   if (!onDeviceSupported()) throw new Error('This build has no on-device engine. Install the preview APK (not Expo Go).');
-  const m = modelById(modelId);
+  const m = modelById(modelId, phoneMemory());
   if (!modelDownloaded(m)) throw new Error(`Download ${m.label} first (Profile › Translator).`);
   const context = await load(m);
   const res = await context.completion({

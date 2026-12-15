@@ -22,11 +22,22 @@ export const MODELS: ModelInfo[] = [
   },
   {
     id: 'qwen2.5-1.5b',
-    label: 'Qwen2.5 1.5B (better, needs 4 GB RAM)',
+    label: 'Qwen2.5 1.5B (better, for 6 GB RAM or more)',
     size: 'about 1.1 GB',
     url: 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf',
     file: 'qwen2.5-1.5b-instruct-q4_k_m.gguf',
   },
 ];
 
-export const modelById = (id: string | null | undefined): ModelInfo => MODELS.find((m) => m.id === id) ?? MODELS[0];
+/** Phones with this much RAM or more get the 1.5B model by default. */
+export const BIG_MODEL_RAM = 6 * 1024 ** 3;
+
+/** The model to suggest for a phone with `totalMemory` bytes of RAM (null when the phone doesn't say). */
+export function defaultModelId(totalMemory: number | null | undefined): string {
+  // Android reports a little under the RAM on the box (6 GB shows as about 5.5 GB), so allow 10% slack.
+  return totalMemory != null && totalMemory >= BIG_MODEL_RAM * 0.9 ? 'qwen2.5-1.5b' : 'qwen2.5-0.5b';
+}
+
+/** The chosen model, or the default for this phone's RAM when none is chosen yet. */
+export const modelById = (id: string | null | undefined, totalMemory?: number | null): ModelInfo =>
+  MODELS.find((m) => m.id === id) ?? MODELS.find((m) => m.id === defaultModelId(totalMemory)) ?? MODELS[0];

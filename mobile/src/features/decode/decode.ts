@@ -2,6 +2,7 @@ import { api, apiConfigured } from '@/api/client';
 import { getSetting, setSetting } from '@/db/repo';
 import { decodeOnDevice, modelDownloaded, onDeviceSupported } from './onDevice';
 import { modelById } from './models';
+import { phoneMemory } from './phone';
 import { sentences, type Decoded } from './prompt';
 
 /**
@@ -42,7 +43,7 @@ export async function decode(text: string): Promise<DecodeOutcome> {
   if (engine === 'off') throw new Error('The translator is off. Turn it on in Profile › Translator.');
   const modelId = await getModelId();
   const started = Date.now();
-  const deviceReady = onDeviceSupported() && modelDownloaded(modelById(modelId));
+  const deviceReady = onDeviceSupported() && modelDownloaded(modelById(modelId, phoneMemory()));
   if (engine === 'device' || (engine === 'auto' && deviceReady)) {
     const r = await decodeOnDevice(text, modelId);
     return { ...r, engine: 'device', ms: Date.now() - started };

@@ -4,7 +4,8 @@ import { Button, ChipSelect, Heading, Helper } from '@/components';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, radius, space } from '@/theme/tokens';
 import { ENGINE_LABEL, getEngine, getModelId, setEngine, setModelId, type Engine } from './decode';
-import { MODELS, modelById } from './models';
+import { MODELS, defaultModelId, modelById } from './models';
+import { phoneMemory, phoneMemoryLabel } from './phone';
 import { deleteModel, downloadModel, modelDownloaded, onDeviceSupported, releaseModel } from './onDevice';
 
 const ENGINES: Engine[] = ['off', 'device', 'server', 'auto'];
@@ -18,7 +19,9 @@ export function TranslatorSettings() {
   const [, bump] = useState(0);
   const abort = useRef<AbortController | null>(null);
   const supported = onDeviceSupported();
-  const model = modelById(modelId);
+  const model = modelById(modelId, phoneMemory());
+  const ram = phoneMemoryLabel();
+  const suggested = modelById(defaultModelId(phoneMemory()));
   const ready = supported && modelDownloaded(model);
 
   const download = async () => {
@@ -61,6 +64,9 @@ export function TranslatorSettings() {
                 void setModelId(id);
               }}
             />
+            <Helper>
+              {ram ? `This phone has about ${ram} of RAM, so ${suggested.label.split(' (')[0]} is suggested.` : `${suggested.label.split(' (')[0]} is suggested.`}
+            </Helper>
             <Text style={styles.v}>{ready ? `${model.label} is on this phone and works offline.` : `Not downloaded (${model.size}).`}</Text>
             {progress != null ? (
               <>

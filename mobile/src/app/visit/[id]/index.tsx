@@ -33,7 +33,7 @@ export default function VisitForm() {
   const scrollRef = useRef<ScrollViewInstance>(null);
   const offsets = useRef<Record<string, number>>({});
   const { data: consents = [] } = useQuery(
-    async () => Promise.all((['RECORDING', 'PHOTO', 'VIDEO'] as const).map((t) => getConsent(id, t))),
+    async () => Promise.all((['RECORDING', 'PHOTO', 'VIDEO', 'FORM'] as const).map((t) => getConsent(id, t))),
     [id],
   );
 
@@ -62,14 +62,14 @@ export default function VisitForm() {
   if (!visit) return <Screen><AppHeader action="Back" /></Screen>;
 
   const p = sectionProgress(form, family.length);
-  const [rec, photo, video] = consents;
+  const [rec, photo, video, formConsent] = consents;
   const sections: JumpSection[] = [
     { key: 'info', title: 'Client Info', status: client ? 'done' : 'todo' },
     { key: 'family', title: 'Family Background', status: p.family },
     { key: 'income', title: 'Household Income', status: p.income },
     { key: 'observations', title: 'Observations', status: p.observations },
     { key: 'sop', title: 'SOP Criteria', status: p.sop },
-    { key: 'consent', title: 'Consent', status: progressOf([rec, photo ?? video].filter(Boolean).length, 2) },
+    { key: 'consent', title: 'Consent', status: progressOf([formConsent, rec, photo ?? video].filter(Boolean).length, 3) },
   ];
   const part = (key: string, children: ReactNode) => (
     <View onLayout={(e) => (offsets.current[key] = e.nativeEvent.layout.y)}>{children}</View>

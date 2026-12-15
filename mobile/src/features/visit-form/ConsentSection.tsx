@@ -9,10 +9,17 @@ export function ConsentSection({ visitId, clientId }: { visitId: string; clientI
   const { data: rec } = useQuery(() => getConsent(visitId, 'RECORDING'), [visitId]);
   const { data: photo } = useQuery(() => getConsent(visitId, 'PHOTO'), [visitId]);
   const { data: video } = useQuery(() => getConsent(visitId, 'VIDEO'), [visitId]);
+  const { data: form } = useQuery(() => getConsent(visitId, 'FORM'), [visitId]);
   const blur = !!(photo?.blur_faces || video?.blur_faces);
   return (
     <>
-      <SectionHeader index={6} title="Consent" hint="Asked out loud, recorded here." status={progressOf([rec, photo ?? video].filter(Boolean).length, 2)} />
+      <SectionHeader index={6} title="Consent" hint="Asked out loud, recorded here." status={progressOf([form, rec, photo ?? video].filter(Boolean).length, 3)} />
+      <ListRow
+        icon="📖"
+        title="Full consent form"
+        subtitle={form?.agreed ? 'Read and confirmed by the client' : 'Not read yet'}
+        onPress={() => router.push({ pathname: '/visit/[id]/consent-form', params: { id: visitId } })}
+      />
       <ListRow
         icon="🎙"
         title="Voice recording"

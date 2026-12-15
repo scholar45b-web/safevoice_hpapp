@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { AppHeader, Button, Checkbox, FloatingNav, Heading, Helper, MediaGrid, Screen, Subtitle, TextField, Title, useToast } from '@/components';
@@ -20,6 +20,7 @@ export default function Capture() {
   const { data: media = [] } = useQuery(() => listMediaForClient(clientId), [clientId]);
   const { data: photoConsent } = useQuery(async () => (visitId ? getConsent(visitId, 'PHOTO') : null), [visitId]);
   const { data: videoConsent } = useQuery(async () => (visitId ? getConsent(visitId, 'VIDEO') : null), [visitId]);
+  const { data: formConsent } = useQuery(async () => (visitId ? getConsent(visitId, 'FORM') : null), [visitId]);
   const [photos, setPhotos] = useState(false);
   const [videos, setVideos] = useState(false);
   const [blur, setBlur] = useState(false);
@@ -85,10 +86,22 @@ export default function Capture() {
             “May I take photos or a short video of your home for your file? Only Hope Place staff will see them. If you
             like, I can blur faces.”
           </Text>
+          <View style={styles.form}>
+            <Text style={styles.formTitle}>Full consent form</Text>
+            <Text style={styles.formState}>
+              {formConsent?.agreed ? '✓ Read and confirmed by the client' : `Not read yet. The client reads and confirms all of it first.`}
+            </Text>
+            <Button
+              label={formConsent?.agreed ? 'Read the form again' : '📖 Read full consent form'}
+              variant="secondary"
+              onPress={() => router.push({ pathname: '/visit/[id]/consent-form', params: { id: visitId } })}
+            />
+          </View>
           <Checkbox checked={photos} onChange={setPhotos} label="The client agrees to photos." />
           <Checkbox checked={videos} onChange={setVideos} label="The client agrees to a video." />
           <Checkbox checked={blur} onChange={setBlur} label="Blur faces (client asked, or a child is in the picture)." />
-          <Button label="Save consent" onPress={saveConsent} disabled={!photos && !videos} />
+          <Button label="Save consent" onPress={saveConsent} disabled={!formConsent?.agreed || (!photos && !videos)} />
+          {!formConsent?.agreed && <Helper>Save opens after the client confirms the full form.</Helper>}
         </View>
       )}
 
@@ -114,6 +127,9 @@ const styles = StyleSheet.create({
   script: { fontFamily: font.story, fontSize: 17, lineHeight: 24, color: color.text, marginBottom: space.sm },
   ok: { backgroundColor: color.primaryTint, borderRadius: radius.sm, padding: space.md },
   okText: { fontFamily: font.medium, fontSize: 14, color: color.primary },
+  form: { backgroundColor: color.surface, borderRadius: radius.sm, padding: space.md, gap: space.xs, marginBottom: space.sm },
+  formTitle: { fontFamily: font.semibold, fontSize: 15, color: color.text },
+  formState: { fontFamily: font.regular, fontSize: 13, color: color.textMuted, marginBottom: space.xs },
   actions: { gap: space.sm },
   error: { fontFamily: font.medium, fontSize: 13, color: color.danger, marginTop: space.sm },
 });

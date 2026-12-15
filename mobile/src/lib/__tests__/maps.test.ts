@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { googleMapsUrl, parsePin, pinWarning } from '../maps';
+import { fullAddress, googleMapsUrl, parsePin, pinWarning } from '../maps';
 
 describe('map pin', () => {
   it('builds a Google Maps link from a pin, else from the address', () => {
@@ -18,3 +18,12 @@ describe('map pin', () => {
   });
 });
 
+
+describe('full address', () => {
+  it('puts unit and building before the searched address, with the label after', () => {
+    expect(fullAddress({ address: 'Jalan Satok, Kuching', address_building: 'Pangsapuri Satok', address_unit: 'B-2-7', address_label: 'Home' })).toBe(
+      'B-2-7, Pangsapuri Satok, Jalan Satok, Kuching (Home)',
+    );
+    expect(fullAddress({ address: '  ' })).toBeNull();
+  });
+});

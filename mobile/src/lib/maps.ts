@@ -32,3 +32,10 @@ export function pinWarning(p: Pin): string | null {
   const inSarawak = p.latitude > 0.8 && p.latitude < 5.1 && p.longitude > 109.5 && p.longitude < 115.7;
   return inSarawak ? null : 'This pin is outside Sarawak. Check that latitude and longitude are not swapped.';
 }
+
+/** Address as one block: the searched address, then building and unit, then the label. */
+export function fullAddress(c: { address: string | null; address_building?: string | null; address_unit?: string | null; address_label?: string | null }): string | null {
+  const lines = [c.address_unit, c.address_building, c.address].map((x) => x?.trim()).filter((x): x is string => !!x);
+  if (!lines.length) return null;
+  return c.address_label ? `${lines.join(', ')} (${c.address_label})` : lines.join(', ');
+}

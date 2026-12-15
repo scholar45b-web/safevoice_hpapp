@@ -29,7 +29,7 @@ import type { FamilyMember } from '@/db/types';
 import { CaseStatusPanel } from '@/features/clients/CaseStatusPanel';
 import { formatDuration, shortDate, todayKey } from '@/lib/dates';
 import { formatIc } from '@/lib/ic';
-import { pinOf } from '@/lib/maps';
+import { fullAddress, pinOf } from '@/lib/maps';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, space } from '@/theme/tokens';
 
@@ -62,6 +62,8 @@ export default function ClientProfile() {
       <View style={styles.details}>
         {!!client.phone && <Text style={styles.detail}>Phone · {client.phone}</Text>}
         {!!client.ic_no && <Text style={styles.detail}>IC · {formatIc(client.ic_no)}</Text>}
+        {!!fullAddress(client) && <Text style={styles.detail}>Address · {fullAddress(client)}</Text>}
+        {!!client.address_note && <Text style={styles.detail}>How to find the home · {client.address_note}</Text>}
         {!!client.area && <Text style={styles.detail}>Area · {client.area}</Text>}
         {!!client.notes && <Text style={styles.detail}>{client.notes}</Text>}
       </View>

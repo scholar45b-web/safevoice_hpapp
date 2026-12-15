@@ -18,6 +18,8 @@ import {
   useToast,
 } from '@/components';
 import { findClientByIc, saveRow } from '@/db/repo';
+import { AddressDetails, emptyAddressDetails, type AddressDetailValues } from '@/features/clients/AddressDetails';
+import { AddressSearch } from '@/features/clients/AddressSearch';
 import { FamilyLinkField, type FamilyLink } from '@/features/clients/FamilyLinkField';
 import { describeIc, icWarnings, isIcError, parseIc } from '@/lib/ic';
 import { formatPin, type Pin } from '@/lib/maps';
@@ -46,6 +48,7 @@ export default function NewClient() {
   const [project, setProject] = useState('');
   const [link, setLink] = useState<FamilyLink | null>(null);
   const [pin, setPin] = useState<Pin | null>(null);
+  const [details, setDetails] = useState<AddressDetailValues>(emptyAddressDetails);
   const [linkError, setLinkError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const [verifying, setVerifying] = useState(false);
@@ -90,6 +93,10 @@ export default function NewClient() {
         ic_no: f.ic_no || null,
         phone: f.phone.trim() || null,
         address: f.address.trim() || null,
+        address_building: details.building.trim() || null,
+        address_unit: details.unit.trim() || null,
+        address_note: details.note.trim() || null,
+        address_label: details.label || null,
         area: f.area || null,
         latitude: pin?.latitude ?? null,
         longitude: pin?.longitude ?? null,
@@ -128,14 +135,15 @@ export default function NewClient() {
               ['Full name', f.full_name],
               ['IC number', icLine(f.ic_no)],
               ['Phone', f.phone || 'Not given'],
-              ['Address', f.address || 'No address'],
+              ['Address', [f.address, details.building, details.unit].filter((x) => x.trim()).join('\n') || 'No address'],
+              ...(details.note.trim() ? [['How to find the home', details.note.trim()]] : []),
               ['Map pin', pin ? formatPin(pin) : 'None'],
               ['Area', f.area || 'Not given'],
               ['Categories', tags.join(', ') || 'None'],
               ['Community project', inProject ? project.trim() || 'Yes' : 'No'],
               ['Family link', link ? `${link.relationship} of ${link.client.full_name} (${link.client.client_no ?? 'pending ID'})` : 'None'],
               ['Notes', f.notes || 'None'],
-            ] as const
+            ] as [string, string][]
           ).map(([k, v]) => (
             <View key={k} style={styles.kv}>
               <Text style={styles.k}>{k}</Text>
@@ -155,7 +163,17 @@ export default function NewClient() {
       <TextField label="Full name" value={f.full_name} onChangeText={set('full_name')} error={errors.full_name} autoCapitalize="words" />
       <TextField label="IC number" value={f.ic_no} onChangeText={set('ic_no')} error={errors.ic_no} keyboardType="number-pad" helper="12 digits, no dashes" />
       <TextField label="Phone" value={f.phone} onChangeText={set('phone')} error={errors.phone} keyboardType="phone-pad" />
-      <TextField label="Home address" value={f.address} onChangeText={set('address')} error={errors.address} multiline helper="Leave empty if there is none, and drop a pin instead." />
+      <AddressSearch
+        address={f.address}
+        onAddress={set('address')}
+        error={errors.address}
+        onPick={(p, town) => {
+          setPin(p);
+          const area = AREAS.find((a) => town?.toLowerCase().includes(a.toLowerCase()));
+          if (area && !f.area) setF((prev) => ({ ...prev, area }));
+        }}
+      />
+      <AddressDetails value={details} onChange={setDetails} />
       <LocationField pin={pin} address={f.address} onChange={setPin} />
       <Heading>Area</Heading>
       <ChipSelect options={AREAS} value={(f.area || null) as (typeof AREAS)[number] | null} onChange={set('area')} />

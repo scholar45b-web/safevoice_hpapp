@@ -4,7 +4,7 @@ import { saveRow } from '@/db/repo';
 import type { Client, VisitWithClient } from '@/db/types';
 import { CASE_STATUS_LABEL } from '@/lib/caseStatus';
 import { formatIc } from '@/lib/ic';
-import { pinOf } from '@/lib/maps';
+import { fullAddress, pinOf } from '@/lib/maps';
 import { color, font, radius, space } from '@/theme/tokens';
 
 /** Section 1. Prefilled and read-only, except the map pin, which is easiest to drop while standing at the house. */
@@ -13,7 +13,8 @@ export function ClientInfoSection({ visit, client }: { visit: VisitWithClient; c
     ['Client', `${visit.client_name} · ${visit.client_no ?? 'Pending ID'}`],
     ['IC number', client?.ic_no ? formatIc(client.ic_no) : 'Not given'],
     ['Phone', client?.phone ?? 'Not given'],
-    ['Address', visit.address ?? client?.address ?? 'No address (drop a pin below)'],
+    ['Address', visit.address ?? (client ? fullAddress(client) : null) ?? 'No address (drop a pin below)'],
+    ...(client?.address_note ? ([['How to find the home', client.address_note]] as [string, string][]) : []),
     ['Case status', client ? CASE_STATUS_LABEL[client.case_status] : ''],
   ];
   if (client?.community_project) rows.push(['Community project', client.community_project]);

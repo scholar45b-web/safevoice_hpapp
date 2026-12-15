@@ -2,7 +2,7 @@ import { api, apiConfigured } from '@/api/client';
 import { getSetting, setSetting } from '@/db/repo';
 import { decodeOnDevice, modelDownloaded, onDeviceSupported } from './onDevice';
 import { modelById } from './models';
-import type { Decoded } from './prompt';
+import { sentences, type Decoded } from './prompt';
 
 /**
  * Translator setting (this phone only). Off by default: client words only leave the phone if the worker picks
@@ -32,7 +32,9 @@ export interface DecodeOutcome extends Decoded {
 
 async function viaServer(text: string): Promise<Decoded & { model: string }> {
   if (!apiConfigured()) throw new Error('No server address is set, so the server translator cannot be used.');
-  return api<Decoded & { model: string }>('/ai/decode', { method: 'POST', body: JSON.stringify({ text }) }, 60000);
+  const r = await api<Partial<Decoded> & { english: string; model: string }>('/ai/decode', { method: 'POST', body: JSON.stringify({ text }) }, 90000);
+  // An older server answers without statements: fall back to one line per sentence.
+  return { languages: [], unclear: [], ...r, statements: r.statements?.length ? r.statements : sentences(r.english) };
 }
 
 export async function decode(text: string): Promise<DecodeOutcome> {

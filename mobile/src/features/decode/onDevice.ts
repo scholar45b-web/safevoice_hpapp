@@ -49,7 +49,7 @@ async function load(m: ModelInfo): Promise<LlamaContext> {
   await releaseModel();
   // Loaded lazily so the module is only touched on builds that include it.
   const { initLlama } = await import('llama.rn');
-  const context = await initLlama({ model: modelFile(m).uri, n_ctx: 2048, n_gpu_layers: 0, use_mlock: false });
+  const context = await initLlama({ model: modelFile(m).uri, n_ctx: 4096, n_gpu_layers: 0, use_mlock: false });
   ctx = { modelId: m.id, context };
   return context;
 }
@@ -66,7 +66,7 @@ export async function decodeOnDevice(text: string, modelId: string | null): Prom
       { role: 'system', content: SYSTEM_PROMPT },
       { role: 'user', content: text },
     ],
-    n_predict: 600,
+    n_predict: 1000,
     temperature: 0.2,
     stop: STOP,
     response_format: { type: 'json_object' },

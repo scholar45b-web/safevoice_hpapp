@@ -40,17 +40,53 @@ export function redact(text: string): string {
     .replace(/\b0\d{1,2}[\s-]?\d{3,4}[\s-]?\d{4}\b/g, '[PHONE]');
 }
 
+/** Same instructions as the phone's on-device engine (mobile/src/features/decode/prompt.ts). */
 export const SYSTEM_PROMPT = `You help social workers in Sarawak, Malaysia read interview notes.
 The text mixes Malay, English, Chinese (Mandarin, Hokkien or Hakka) and Iban, often in one sentence.
+It may be split into parts marked [Block 1], [Block 2] and so on, each about one minute of the interview.
 Translate it into plain, simple English. Keep names, places and numbers exactly as written.
+Then sum it up as short statements, one fact each, such as "Client's name is ..." or "Two children live at home",
+and give for each the number of the block it came from (0 if there are no blocks).
 Do not add facts, advice or diagnoses. If a word is unclear (often Iban), keep the original word in [brackets].
-Answer only with JSON: {"english": string, "languages": string[], "unclear": string[]}`;
+Answer only with JSON: {"english": string, "statements": [{"text": string, "block": number}], "languages": string[], "unclear": string[]}`;
+
+/** One overview line. A bare string, or a block that is not a whole number, counts as block 0 (unknown). */
+const statementSchema = z.union([
+  z.string().trim().min(1).transform((text) => ({ text, block: 0 })),
+  z.object({
+    text: z.string().trim().min(1),
+    block: z.coerce.number().catch(0).transform((b) => (Number.isInteger(b) && b > 0 ? b : 0)),
+  }),
+]);
 
 export const decodeResultSchema = z.object({
   english: z.string(),
+  // Drop malformed lines one by one rather than failing the whole answer.
+  statements: z
+    .array(z.unknown())
+    .default([])
+    .transform((list) => list.flatMap((s) => {
+      const r = statementSchema.safeParse(s);
+      return r.success ? [r.data] : [];
+    })),
   languages: z.array(z.string()).default([]),
   unclear: z.array(z.string()).default([]),
 });
+
+/** When the model gives no statements, one line per sentence of its English. "RM 1.50" stays in one piece. */
+export function sentences(english: string): { text: string; block: number }[] {
+  const out: { text: string; block: number }[] = [];
+  let words: string[] = [];
+  for (const w of english.split(/\s+/).filter(Boolean)) {
+    words.push(w);
+    if (/[.!?]["')\]]?$/.test(w)) {
+      out.push({ text: words.join(' '), block: 0 });
+      words = [];
+    }
+  }
+  if (words.length) out.push({ text: words.join(' '), block: 0 });
+  return out;
+}
 export type DecodeResult = z.infer<typeof decodeResultSchema> & { model: string; redacted: boolean };
 
 /** Small models sometimes wrap JSON in prose or code fences; take the first {...} block, else use the raw text. */
@@ -59,12 +95,16 @@ export function parseModelJson(raw: string): z.infer<typeof decodeResultSchema> 
   if (match) {
     try {
       const parsed = decodeResultSchema.safeParse(JSON.parse(match[0]));
-      if (parsed.success) return parsed.data;
+      if (parsed.success) {
+        const d = parsed.data;
+        return { ...d, english: d.english.trim(), statements: d.statements.length ? d.statements : sentences(d.english.trim()) };
+      }
     } catch {
       // fall through to plain text
     }
   }
-  return { english: raw.trim(), languages: [], unclear: [] };
+  const english = raw.trim();
+  return { english, statements: sentences(english), languages: [], unclear: [] };
 }
 
 export class LlmError extends Error {

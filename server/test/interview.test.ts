@@ -179,6 +179,21 @@ describe('decode helpers', () => {
     expect(redact('IC 850101135012, call 012-345 6789 or +60 11-2000 0014')).toBe('IC [IC], call [PHONE] or [PHONE]');
   });
   it('falls back to plain text when the model ignores the JSON format', () => {
-    expect(parseModelJson('The child is sick.')).toEqual({ english: 'The child is sick.', languages: [], unclear: [] });
+    expect(parseModelJson('The child is sick.')).toEqual({
+      english: 'The child is sick.',
+      statements: [{ text: 'The child is sick.', block: 0 }],
+      languages: [],
+      unclear: [],
+    });
+  });
+  it('keeps overview statements with the minute block they came from', () => {
+    const r = parseModelJson(
+      '{"english":"x","statements":[{"text":"Client name is Siti.","block":1},{"text":"Rent is RM 1.50 late.","block":"2"},{"text":"","block":3},"Two children."]}',
+    );
+    expect(r.statements).toEqual([
+      { text: 'Client name is Siti.', block: 1 },
+      { text: 'Rent is RM 1.50 late.', block: 2 },
+      { text: 'Two children.', block: 0 },
+    ]);
   });
 });

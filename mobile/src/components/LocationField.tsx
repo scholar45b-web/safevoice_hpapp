@@ -1,7 +1,7 @@
-import * as Location from 'expo-location';
 import { useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { formatPin, googleMapsUrl, parsePin, pinWarning, type Pin } from '@/lib/maps';
+import { useGpsPin } from '@/lib/useGpsPin';
 import { color, font, fs, radius, space } from '@/theme/tokens';
 import { Button } from './Button';
 import { TextField } from './TextField';
@@ -14,41 +14,18 @@ interface Props {
 }
 
 /**
- * Optional map pin. "Drop pin here" uses the phone's GPS, which works with no signal, so a worker standing at a
+ * Optional map pin. "Drop pin here" uses the phone's GPS (see useGpsPin), so a worker standing at a
  * longhouse with no street address can save exactly where it is. No map SDK or API key is needed.
  */
 export function LocationField({ pin, address, onChange }: Props) {
-  const [busy, setBusy] = useState(false);
   const [typed, setTyped] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const gps = useGpsPin((p) => onChange?.(p));
+  const [typedError, setTypedError] = useState<string | null>(null);
+  const error = typedError ?? gps.error;
+  const busy = gps.busy;
+  const dropPin = gps.read;
+  const setError = setTypedError;
   const url = googleMapsUrl(pin, address);
-
-  const dropPin = async () => {
-    setError(null);
-    setBusy(true);
-    try {
-      const perm = await Location.requestForegroundPermissionsAsync();
-      if (!perm.granted) {
-        setError('Location permission is off. Turn it on in Android Settings › Apps › SafeVoice.');
-        return;
-      }
-      // GPS can take a while in the open with no signal; fall back to the last fix after 20 s.
-      const fix = await Promise.race([
-        Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),
-        new Promise<null>((r) => setTimeout(() => r(null), 20000)),
-      ]);
-      const pos = fix ?? (await Location.getLastKnownPositionAsync());
-      if (!pos) {
-        setError('Could not get a GPS fix. Step outside and try again.');
-        return;
-      }
-      onChange?.({ latitude: pos.coords.latitude, longitude: pos.coords.longitude });
-    } catch {
-      setError('Could not read the location. Check that Location is on.');
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const useTyped = () => {
     const p = parsePin(typed);

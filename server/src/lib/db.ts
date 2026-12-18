@@ -3,6 +3,8 @@ import { config } from '../config.js';
 
 let pool: Pool | undefined;
 
+type CallbackConnection = { query(sql: string, cb: (err: Error | null) => void): void };
+
 /** One shared connection pool. The server stays stateless, so many copies can share one MySQL. */
 export function db(): Pool {
   if (!pool) {
@@ -14,6 +16,19 @@ export function db(): Pool {
       decimalNumbers: true,
       timezone: 'Z',
       multipleStatements: false,
+    });
+    // Every connection works in UTC and refuses bad values, whatever the database's own settings say.
+    // Without this, a database on a laptop set to local time (XAMPP, for example) stamps server_updated_at
+    // hours ahead of the clock that pulls compare against, and a non-strict database quietly turns an
+    // unknown status into '' instead of refusing it.
+    // mysql2 hands this event the callback-style connection, whatever its promise typings say.
+    pool.on('connection', (conn) => {
+      (conn as unknown as CallbackConnection).query(
+        `SET SESSION time_zone = '+00:00', sql_mode = IF(@@SESSION.sql_mode = '', 'STRICT_ALL_TABLES', CONCAT(@@SESSION.sql_mode, ',STRICT_ALL_TABLES'))`,
+        (err: Error | null) => {
+          if (err) console.error('Could not set the database session to UTC and strict mode', err);
+        },
+      );
     });
   }
   return pool;

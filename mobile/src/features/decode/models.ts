@@ -14,23 +14,22 @@ export interface ModelInfo {
   mb: number;
   /** Shown first and marked as recommended. */
   recommended?: boolean;
-  /** False while there is no file in the phone format to download yet. */
+  /** Set false while a model has no file in the phone format to download yet. */
   available?: boolean;
 }
 
 export const MODELS: ModelInfo[] = [
   {
     // Mesolitica's Qwen2.5 0.5B fine-tuned on Malaysian instructions (Manglish, Mandarin, Sarawak Malay and
-    // other state dialects). Mesolitica only publishes it as safetensors, so it needs converting to GGUF and a
-    // place to download it from before phones can use it; until then it shows as not ready.
+    // other state dialects). Mesolitica only publishes safetensors, so .github/workflows/mesolitica-gguf.yml
+    // converts it to a 4-bit GGUF and attaches it to this repo's models-v1 release. Its page names no licence.
     id: 'mesolitica-0.5b',
     label: 'Mesolitica Malaysian 0.5B (made for Malaysian speech)',
-    size: 'about 400 MB',
-    mb: 400,
+    size: 'about 490 MB',
+    mb: 490,
     url: 'https://github.com/scholar45b-web/safevoice_hpapp/releases/download/models-v1/malaysian-qwen2.5-0.5b-instruct-q4_k_m.gguf',
     file: 'malaysian-qwen2.5-0.5b-instruct-q4_k_m.gguf',
     recommended: true,
-    available: false,
   },
   {
     id: 'qwen2.5-0.5b',

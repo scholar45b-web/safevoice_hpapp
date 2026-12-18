@@ -1,30 +1,48 @@
 import { Redirect } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/auth/AuthContext';
-import { color, font, fs } from '@/theme/tokens';
+import { LoadingScreen } from '@/components';
+import { getDb } from '@/db/database';
 
-/** Splash (wireframe p30): brand for a moment, then login or the dashboard. Task 3 fix: missing splash screen. */
-export default function Splash() {
+/** Long enough to see the rings pulse once, short enough not to hold anyone up. */
+const MIN_SHOW_MS = 1400;
+
+/** Loading screen (design 6): opens the phone's database, restores the sign-in, then goes to login or the dashboard. */
+export default function Loading() {
   const { status } = useAuth();
-  const [shown, setShown] = useState(false);
+  const [records, setRecords] = useState<'opening' | 'reading' | 'ready'>('opening');
+  const [waited, setWaited] = useState(false);
+
   useEffect(() => {
-    const t = setTimeout(() => setShown(true), 1000);
-    return () => clearTimeout(t);
+    const t = setTimeout(() => setWaited(true), MIN_SHOW_MS);
+    let live = true;
+    (async () => {
+      try {
+        const db = await getDb();
+        if (!live) return;
+        setRecords('reading');
+        await db.getFirstAsync('SELECT COUNT(*) AS n FROM clients');
+      } catch {
+        // A problem here shows on the screen that needs the records; the loading screen just moves on.
+      }
+      if (live) setRecords('ready');
+    })();
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
   }, []);
-  if (shown && status !== 'loading') return <Redirect href={status === 'signedIn' ? '/dashboard' : '/login'} />;
+
+  const signInKnown = status !== 'loading';
+  const progress = (records === 'opening' ? 0.15 : records === 'reading' ? 0.5 : 0.8) + (signInKnown ? 0.2 : 0);
+  const message = records === 'ready' && signInKnown ? 'Ready' : records === 'opening' ? 'Opening SafeVoice...' : 'Loading your offline records...';
+
+  if (waited && signInKnown && records === 'ready') return <Redirect href={status === 'signedIn' ? '/dashboard' : '/login'} />;
   return (
-    <View style={styles.wrap}>
-      <Image source={require('../../assets/splash-icon.png')} style={styles.logo} resizeMode="contain" />
-      <Text style={styles.brand}>SafeVoice</Text>
-      <Text style={styles.sub}>Hope Place Kuching</Text>
-    </View>
+    <>
+      <StatusBar style="light" />
+      <LoadingScreen progress={progress} message={message} />
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: color.primaryTint, alignItems: 'center', justifyContent: 'center' },
-  logo: { width: 96, height: 96, marginBottom: 16 },
-  brand: { fontFamily: font.bold, fontSize: fs(32), color: color.primary },
-  sub: { fontFamily: font.regular, fontSize: fs(14), color: color.textMuted, marginTop: 4 },
-});

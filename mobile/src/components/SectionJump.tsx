@@ -23,8 +23,8 @@ interface Props {
 
 const HANDLE_H = 64;
 const HIDE_AFTER = 1500;
-/** While scrolling, the section names show faintly (75% see-through) and only briefly. */
-const LIST_PASSING = 0.25;
+/** While scrolling, the section names show half see-through and only briefly. */
+const LIST_PASSING = 0.5;
 const LIST_HIDE_AFTER = 800;
 
 /**
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   count: { position: 'absolute', top: -6, left: -6, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: color.danger, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   countText: { fontFamily: font.bold, fontSize: fs(11), color: color.textOnPrimary },
   list: { position: 'absolute', right: touch.min + space.md, top: space.lg, gap: space.xs, maxWidth: 220 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch.min, borderRadius: radius.md, paddingHorizontal: space.md, elevation: 3 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch.min, borderRadius: radius.md, paddingHorizontal: space.md, borderWidth: 1, borderColor: color.border },
   rowNow: { borderWidth: 2, borderColor: color.text },
   dot: { width: 10, height: 10, borderRadius: 5 },
   rowTitle: { flexShrink: 1, fontFamily: font.medium, fontSize: fs(14), color: color.text },

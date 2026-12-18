@@ -111,6 +111,18 @@ export const visitTone = {
   free: '#2C64B4',
 } as const;
 
+/** Brand colours from the ear-heart icon, used on the loading screen whatever the day or night setting. */
+export const brand = {
+  teal: '#2A7C77',
+  tealDeep: '#1B4F4C',
+  cream: '#FAF0DA',
+  sage: '#9BB9AC',
+  white: '#F5FCFC',
+  ring: 'rgba(245, 252, 252, 0.18)',
+  track: 'rgba(245, 252, 252, 0.22)',
+  footer: 'rgba(245, 252, 252, 0.62)',
+} as const;
+
 export const radius = { sm: 8, md: 12, lg: 20, pill: 999 } as const;
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;

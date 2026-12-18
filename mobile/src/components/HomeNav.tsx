@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { color, font, fs, radius, space, touch } from '@/theme/tokens';
+import { Icon, type IconName } from './Icon';
 
 type Tab = 'today' | 'schedule';
 const HELPERS = [
@@ -67,7 +68,7 @@ export function HomeNav({ active }: { active: Tab }) {
                   accessibilityHint={h.hint}
                 >
                   <View style={styles.helperCircle}>
-                    <Text style={styles.helperIcon}>{h.icon}</Text>
+                    <Icon name={h.icon as IconName} size={30} />
                   </View>
                   <Text style={styles.helperLabel}>{h.label}</Text>
                 </Pressable>
@@ -88,7 +89,7 @@ export function HomeNav({ active }: { active: Tab }) {
             accessibilityState={{ expanded: open }}
             accessibilityLabel={open ? 'Close the helper menu' : 'Helper: schedule, clients, house visit and reports'}
           >
-            <Text style={open ? styles.close : styles.handIcon}>{open ? '✕' : '🤝'}</Text>
+            {open ? <Text style={styles.close}>✕</Text> : <Icon name="🤝" size={34} tint={color.textOnPrimary} />}
           </Pressable>
         </View>
       </View>
@@ -99,7 +100,7 @@ export function HomeNav({ active }: { active: Tab }) {
 function TabButton({ label, icon, active, onPress }: { label: string; icon: string; active: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[styles.tab, active && styles.tabActive]} accessibilityRole="tab" accessibilityState={{ selected: active }} accessibilityLabel={label}>
-      <Text style={[styles.tabIcon, active && styles.onActive]}>{icon}</Text>
+      <Icon name={icon as IconName} size={22} tint={active ? color.textOnPrimary : color.primary} />
       <Text style={[styles.tabLabel, active && styles.onActive]}>{label.toUpperCase()}</Text>
     </Pressable>
   );

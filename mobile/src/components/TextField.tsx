@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   },
   multi: { minHeight: 96, alignItems: 'flex-start', paddingVertical: space.md },
   errorBox: { borderColor: color.danger, borderWidth: 1.5 },
-  readOnly: { backgroundColor: '#F3F7F7' },
+  readOnly: { backgroundColor: color.surfaceMuted },
   input: { flex: 1, fontFamily: font.regular, fontSize: fs(16), color: color.text, paddingVertical: 12 },
   inputMulti: { textAlignVertical: 'top', paddingVertical: 0 },
   error: { color: color.danger, fontFamily: font.medium, fontSize: fs(12), marginTop: 4 },

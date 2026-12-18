@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { VisitType, VisitWithClient } from '@/db/types';
 import { color, font, fs, radius, space, visitTone } from '@/theme/tokens';
+import { Icon } from './Icon';
 
 const TYPE_LABEL: Record<VisitType, string> = { INITIAL: 'New intake', FOLLOW_UP: 'Follow-up', REASSESSMENT: 'Reassessment' };
 export const visitTypeLabel = (t: VisitType) => TYPE_LABEL[t] ?? 'Visit';
@@ -24,9 +25,12 @@ export function VisitCard({ visit, onPress }: { visit: VisitWithClient; onPress:
         <Text style={[styles.badge, intake && styles.intakeBadge, done && styles.doneText]}>{label.toUpperCase()}</Text>
       </View>
       <Text style={[styles.name, done && styles.doneText]}>{visit.client_name}</Text>
-      <Text style={[styles.place, done && styles.doneText]} numberOfLines={1}>
-        📍 {place} · {visit.client_no ?? 'Pending ID'}
-      </Text>
+      <View style={styles.placeRow}>
+        <Icon name="📍" size={14} tint={done ? color.textMuted : color.primary} />
+        <Text style={[styles.place, styles.placeText, done && styles.doneText]} numberOfLines={1}>
+          {place} · {visit.client_no ?? 'Pending ID'}
+        </Text>
+      </View>
       {intake && (
         <View style={styles.warnRow}>
           <Text style={styles.warn}>⚠ Needs the full intake form and consent</Text>
@@ -37,6 +41,8 @@ export function VisitCard({ visit, onPress }: { visit: VisitWithClient; onPress:
 }
 
 const styles = StyleSheet.create({
+  placeRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  placeText: { flexShrink: 1 },
   card: {
     backgroundColor: color.surface,
     borderRadius: radius.lg,

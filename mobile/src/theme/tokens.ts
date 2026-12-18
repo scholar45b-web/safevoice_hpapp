@@ -4,13 +4,14 @@ import { PixelRatio } from 'react-native';
  * SafeVoice design tokens, from the Task 2 style guide and Task 3 wireframes.
  * Screens never use raw hex codes or font names: import from here.
  */
-export const color = {
+const LIGHT = {
   primary: '#216A67',
   primaryPressed: '#1A5553',
   primaryTint: '#D6E8E6',
   primarySoft: '#7FBFBB', // secondary action fill seen on Add Booking (pressed/disabled)
   bg: '#F8FFFF',
   surface: '#FFFFFF',
+  surfaceMuted: '#F3F7F7',
   text: '#203238',
   textMuted: '#55666B', // 5.6:1 on bg
   textOnPrimary: '#FFFFFF',
@@ -18,6 +19,8 @@ export const color = {
   divider: '#E6EEED',
   toolCard: '#D9D9D9',
   toolCardText: '#203238',
+  toolCardBorder: '#C4C4C4',
+  avatarBg: '#DCE3E3',
   bannerBg: '#FAF0DA',
   bannerText: '#865A15',
   danger: '#C8384A',
@@ -29,7 +32,57 @@ export const color = {
   /** Behind the helper menu: the feed fades right back. */
   overlayStrong: 'rgba(32, 50, 56, 0.72)',
   footer: '#F1F5F5',
-} as const;
+  shadow: '#000000',
+};
+export type Palette = typeof LIGHT;
+
+/** Night mode: dark surfaces, the same cyan-green lifted so it stays readable. */
+const DARK: Palette = {
+  primary: '#4FB3AD',
+  primaryPressed: '#3E9A94',
+  primaryTint: '#1E3A39',
+  primarySoft: '#2F6F6B',
+  bg: '#0E1A1C',
+  surface: '#172629',
+  surfaceMuted: '#1C2E31',
+  text: '#E4EFEF',
+  textMuted: '#9DB1B4',
+  textOnPrimary: '#0E1A1C',
+  border: '#2C4044',
+  divider: '#223539',
+  toolCard: '#25373B',
+  toolCardText: '#E4EFEF',
+  toolCardBorder: '#33484C',
+  avatarBg: '#2A3D41',
+  bannerBg: '#3A2F17',
+  bannerText: '#EBC67E',
+  danger: '#EA7180',
+  success: '#5CC08C',
+  warning: '#D9C95A',
+  info: '#8FB8E6',
+  moodBar: '#F08A3C',
+  overlay: 'rgba(0, 0, 0, 0.55)',
+  overlayStrong: 'rgba(0, 0, 0, 0.8)',
+  footer: '#132225',
+  shadow: '#000000',
+};
+
+/**
+ * Day or night, chosen in Profile and read once when the app opens. Styles are built when each screen's file
+ * loads, so a change shows the next time SafeVoice is opened from scratch.
+ */
+export const SCHEME_KEY = 'sv.colorScheme';
+function savedScheme(): 'light' | 'dark' {
+  try {
+    // Loaded lazily so tests and tools that never open the app don't need the native module.
+    const { getItem } = require('expo-secure-store') as typeof import('expo-secure-store');
+    return getItem(SCHEME_KEY) === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+export const scheme = savedScheme();
+export const color: Palette = scheme === 'dark' ? DARK : LIGHT;
 
 /** Section progress on long forms: not started, in progress, done. */
 export const progress = {

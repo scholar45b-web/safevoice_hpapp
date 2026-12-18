@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 import { useAppLock } from '@/auth/AppLock';
 import { useAuth } from '@/auth/AuthContext';
-import { AppHeader, Button, ConfirmDialog, FloatingNav, Heading, Helper, ListRow, Screen, Title, useToast } from '@/components';
+import { AppHeader, Button, ConfirmDialog, FloatingNav, Heading, Helper, ListRow, NightModeSwitch, Screen, Title, useToast } from '@/components';
 import { TranslatorSettings } from '@/features/decode/TranslatorSettings';
 import { getWorkFocus, workFocusLabel } from '@/features/onboarding/WorkFocusStep';
 import { useQuery } from '@/lib/useQuery';
@@ -35,6 +35,9 @@ export default function Profile() {
       <ListRow icon="📍" title="Area" right={staff?.area ?? '—'} />
       <ListRow icon="☎️" title="Phone" right={staff?.phone ?? '—'} />
       <ListRow icon="🧭" title="Main work" right={workFocusLabel(focus) ?? '—'} />
+
+      <Heading>Display</Heading>
+      <NightModeSwitch />
 
       <Heading>Security</Heading>
       <View style={styles.switchRow}>

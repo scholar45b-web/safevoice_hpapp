@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Button, TextField } from '@/components';
+import { Button, TextField, Icon } from '@/components';
 import { searchAddress, type Suggestion } from '@/lib/geocode';
 import type { Pin } from '@/lib/maps';
 import { color, font, fs, radius, space, touch } from '@/theme/tokens';
@@ -78,7 +78,7 @@ export function AddressSearch({ address, onAddress, onPick, error, label = 'Home
         <View style={styles.list}>
           {list.map((s) => (
             <Pressable key={s.address} onPress={() => pick(s)} style={({ pressed }) => [styles.row, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={`${s.title}, ${s.detail}`}>
-              <Text style={styles.pin}>📍</Text>
+              <Icon name="📍" size={18} />
               <View style={styles.main}>
                 <Text style={styles.title}>{s.title}</Text>
                 {!!s.detail && <Text style={styles.detail}>{s.detail}</Text>}

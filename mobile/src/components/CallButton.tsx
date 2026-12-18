@@ -2,6 +2,7 @@ import { Linking, Pressable, StyleSheet, Text } from 'react-native';
 import { showCallNotesPrompt } from '@/features/calls/callNotes';
 import { telUrl } from '@/lib/tel';
 import { color, font, fs, touch } from '@/theme/tokens';
+import { Icon } from './Icon';
 
 /**
  * Round phone button: opens the phone's dialer with the number typed in, where Android also shows the matching
@@ -36,7 +37,7 @@ export function CallButton({
       accessibilityRole="button"
       accessibilityLabel={url ? `Call ${name}` : `No phone number for ${name}${onMissing ? '. Opens the profile to add one' : ''}`}
     >
-      <Text style={[styles.icon, !url && styles.iconOff]}>{url ? '📞' : '—'}</Text>
+      {url ? <Icon name="📞" size={22} /> : <Text style={[styles.icon, styles.iconOff]}>—</Text>}
     </Pressable>
   );
 }

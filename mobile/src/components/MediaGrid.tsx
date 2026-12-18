@@ -5,6 +5,7 @@ import { blurMode, parseRegions } from '@/lib/blurRegions';
 import { BlurredPhoto } from './BlurredPhoto';
 import { Button } from './Button';
 import { color, font, fs, radius, space } from '@/theme/tokens';
+import { Icon } from './Icon';
 
 const ICON = { PHOTO: '📷', VIDEO: '🎬', DOCUMENT: '📄' } as const;
 const LABEL = { PHOTO: 'Photo', VIDEO: 'Video', DOCUMENT: 'Document' } as const;
@@ -65,7 +66,7 @@ export function MediaGrid({ items, onMarkFaces }: { items: Media[]; onMarkFaces?
               <Image source={{ uri: m.local_uri! }} style={styles.thumb} blurRadius={m.blur_faces ? 25 : 0} />
             ) : (
               <View style={[styles.thumb, styles.placeholder]}>
-                <Text style={styles.icon}>{ICON[m.kind]}</Text>
+                <Icon name={ICON[m.kind]} size={30} />
               </View>
             )}
             {m.kind !== 'DOCUMENT' && !!m.blur_faces && <Text style={styles.badge}>{blurLabel(m)}</Text>}

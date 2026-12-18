@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { apiConfigured, apiUrl, getApiToken } from '@/api/client';
 import { AppHeader, Button, EmptyState, FloatingNav, Screen, Subtitle, TextField, Title } from '@/components';
 import { listAllRecordings } from '@/db/repo';
+import { RecordingText } from '@/features/decode/RecordingText';
 import type { RecordingWithVisit } from '@/db/types';
 import { formatDuration, shortDate } from '@/lib/dates';
 import { useQuery } from '@/lib/useQuery';
@@ -38,7 +39,7 @@ export default function VoiceNotes() {
     >
       <AppHeader action="Back" />
       <Title>Voice Notes</Title>
-      <Subtitle>{data.length} recordings. Transcripts appear after the office processes them.</Subtitle>
+      <Subtitle>{data.length} recordings. Once the translator is set up, each new recording turns into an English overview here.</Subtitle>
       <TextField label="Search by client" value={q} onChangeText={setQ} />
       {playing && <Player key={playing.id} rec={playing} />}
       {shown.length === 0 && <EmptyState title="No recordings yet" hint="Record from a visit, after the client gives consent." />}
@@ -78,7 +79,7 @@ function Player({ rec }: { rec: RecordingWithVisit }) {
       </Text>
       <Button label={status.playing ? 'Pause' : 'Play'} onPress={() => (status.playing ? player.pause() : player.play())} />
       <Text style={styles.transcriptLabel}>Transcript</Text>
-      <Text style={styles.transcript}>{rec.transcript ?? 'Not transcribed yet.'}</Text>
+      <RecordingText rec={rec} />
     </View>
   );
 }
@@ -94,5 +95,4 @@ const styles = StyleSheet.create({
   play: { fontSize: 20, color: color.primary, paddingHorizontal: space.md },
   player: { backgroundColor: color.surface, borderRadius: radius.md, borderWidth: 1, borderColor: color.border, padding: space.lg, gap: space.sm, marginBottom: space.lg },
   transcriptLabel: { fontFamily: font.medium, fontSize: 12, color: color.textMuted, marginTop: space.sm },
-  transcript: { fontFamily: font.regular, fontSize: 14, color: color.text },
 });

@@ -4,7 +4,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/auth/AuthContext';
 import { Button, ConfirmDialog, Screen, Subtitle, TextField, Title } from '@/components';
 import { apiConfigured } from '@/api/client';
+import { needsFirstLoginSetup } from '@/features/decode/modelSetup';
 import { color, font, space, touch } from '@/theme/tokens';
+
+/** The first login on a phone sets up the phone translator; every later login goes straight in. */
+async function afterLogin() {
+  router.replace((await needsFirstLoginSetup().catch(() => false)) ? '/model-setup' : '/dashboard');
+}
 
 /** Wireframe p1. */
 export default function Login() {
@@ -21,7 +27,7 @@ export default function Login() {
     setError(null);
     try {
       await signIn(email, password);
-      router.replace('/dashboard');
+      await afterLogin();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not log in');
     } finally {
@@ -76,7 +82,7 @@ export default function Login() {
       <Pressable
         onPress={async () => {
           await signInDemo();
-          router.replace('/dashboard');
+          await afterLogin();
         }}
         style={styles.center}
         accessibilityHint="Opens the app with sample clients stored only on this phone"

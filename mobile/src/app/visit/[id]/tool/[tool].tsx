@@ -8,6 +8,7 @@ import { parseJson } from '@/lib/json';
 import { toolByKey } from '@/lib/tools';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, space } from '@/theme/tokens';
+import { savedMessage } from '@/features/decode/autoTranslate';
 
 /**
  * Wireframes p12 (Three Houses), p21 (Elderly), p22-p23 (Special needs, recording + mood bar).
@@ -108,7 +109,7 @@ export default function ToolSession() {
 
       {consent?.agreed ? (
         showRec ? (
-          <RecorderPanel visitId={id} onSaved={() => toast('Recording saved on this phone')} />
+          <RecorderPanel visitId={id} onSaved={(rid, uri) => toast(savedMessage(rid, uri))} />
         ) : (
           <Button label="🎙 Record this session" variant="soft" onPress={() => setShowRec(true)} />
         )

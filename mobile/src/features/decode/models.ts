@@ -41,3 +41,16 @@ export function defaultModelId(totalMemory: number | null | undefined): string {
 /** The chosen model, or the default for this phone's RAM when none is chosen yet. */
 export const modelById = (id: string | null | undefined, totalMemory?: number | null): ModelInfo =>
   MODELS.find((m) => m.id === id) ?? MODELS.find((m) => m.id === defaultModelId(totalMemory)) ?? MODELS[0];
+
+/**
+ * Speech-to-text for recordings, run on the phone with whisper.rn (whisper.cpp). Whisper "base" is MIT-licensed,
+ * downloads without an account and handles Malay, English and Chinese; Iban is not one of its languages, so Iban
+ * speech comes out as the nearest Malay-like spelling for the translator to keep in [brackets].
+ */
+export const SPEECH_MODEL: ModelInfo = {
+  id: 'whisper-base',
+  label: 'Whisper base (speech to text)',
+  size: 'about 150 MB',
+  url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin',
+  file: 'ggml-whisper-base.bin',
+};

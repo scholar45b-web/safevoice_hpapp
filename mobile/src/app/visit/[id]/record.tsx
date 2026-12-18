@@ -3,6 +3,7 @@ import { AppHeader, Button, FloatingNav, Helper, RecorderPanel, Screen, Subtitle
 import { getConsent, getVisit } from '@/db/repo';
 import { useQuery } from '@/lib/useQuery';
 import { space } from '@/theme/tokens';
+import { savedMessage } from '@/features/decode/autoTranslate';
 
 /** Wireframe p25: voice note. Only reachable after consent; recording saves on the phone and uploads later. */
 export default function Record() {
@@ -18,7 +19,7 @@ export default function Record() {
       <AppHeader action="Back" />
       <Title>Voice Note</Title>
       <Subtitle>{visit ? `${visit.client_name} · consent given` : ''}</Subtitle>
-      <RecorderPanel visitId={id} onSaved={() => toast('Recording saved on this phone')} />
+      <RecorderPanel visitId={id} onSaved={(rid, uri) => toast(savedMessage(rid, uri))} />
       <Helper style={{ marginTop: space.lg }}>
         The recording uploads when there is signal. You can see it under Voice note records with its sync status.
       </Helper>

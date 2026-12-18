@@ -1,42 +1,32 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button, ChipSelect, Heading, Helper } from '@/components';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, radius, space } from '@/theme/tokens';
 import { ENGINE_LABEL, getEngine, getModelId, setEngine, setModelId, type Engine } from './decode';
-import { MODELS, defaultModelId, modelById } from './models';
+import { cancelSetup, startSetup, useModelSetup } from './modelSetup';
+import { MODELS, SPEECH_MODEL, defaultModelId, modelById } from './models';
 import { phoneMemory, phoneMemoryLabel } from './phone';
-import { deleteModel, downloadModel, modelDownloaded, onDeviceSupported, releaseModel } from './onDevice';
+import { deleteModel, modelDownloaded, onDeviceSupported, releaseModel } from './onDevice';
+import { releaseSpeech, speechSupported } from './speech';
 
 const ENGINES: Engine[] = ['off', 'device', 'server', 'auto'];
 
-/** Profile › Translator: choose the engine and download the on-device model. */
+/** Profile › Translator: choose the engine and download the on-device models (same download as first login). */
 export function TranslatorSettings() {
   const { data: engine = 'off' } = useQuery(getEngine, []);
   const { data: modelId } = useQuery(getModelId, []);
-  const [progress, setProgress] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const setup = useModelSetup();
   const [, bump] = useState(0);
-  const abort = useRef<AbortController | null>(null);
   const supported = onDeviceSupported();
   const model = modelById(modelId, phoneMemory());
   const ram = phoneMemoryLabel();
   const suggested = modelById(defaultModelId(phoneMemory()));
   const ready = supported && modelDownloaded(model);
-
-  const download = async () => {
-    setError(null);
-    setProgress(0);
-    abort.current = new AbortController();
-    try {
-      await downloadModel(model, setProgress, abort.current.signal);
-    } catch {
-      setError('Download stopped. Use Wi-Fi and try again.');
-    } finally {
-      setProgress(null);
-      bump((n) => n + 1);
-    }
-  };
+  const speech = speechSupported();
+  const speechOn = speech && modelDownloaded(SPEECH_MODEL);
+  const busy = setup.status === 'downloading' || setup.status === 'waitingWifi';
+  const missing = [!ready && supported && model.size, !speechOn && speech && SPEECH_MODEL.size].filter(Boolean);
 
   return (
     <>
@@ -68,19 +58,33 @@ export function TranslatorSettings() {
               {ram ? `This phone has about ${ram} of RAM, so ${suggested.label.split(' (')[0]} is suggested.` : `${suggested.label.split(' (')[0]} is suggested.`}
             </Helper>
             <Text style={styles.v}>{ready ? `${model.label} is on this phone and works offline.` : `Not downloaded (${model.size}).`}</Text>
-            {progress != null ? (
+            {speech && <Text style={styles.v}>{speechOn ? 'Speech to text is on this phone: new recordings turn into English by themselves.' : `Speech to text not downloaded (${SPEECH_MODEL.size}).`}</Text>}
+            {busy ? (
               <>
-                <Text style={styles.v}>Downloading… {Math.round(progress * 100)}%</Text>
-                <Button label="Cancel download" variant="secondary" onPress={() => abort.current?.abort()} />
+                <Text style={styles.v}>
+                  {setup.status === 'waitingWifi' ? `Waiting for Wi-Fi to download ${setup.current}.` : `Downloading ${setup.current}… ${Math.round(setup.progress * 100)}%`}
+                </Text>
+                {setup.status === 'waitingWifi' && <Button label="Use mobile data instead" variant="soft" onPress={() => void startSetup({ allowMobileData: true })} />}
+                <Button label="Cancel download" variant="secondary" onPress={cancelSetup} />
               </>
-            ) : ready ? (
-              <Button label="Delete model" variant="secondary" onPress={() => { deleteModel(model); bump((n) => n + 1); }} />
+            ) : missing.length ? (
+              <Button label={`Download over Wi-Fi (${missing.join(' + ')})`} variant="soft" onPress={() => void startSetup()} />
             ) : (
-              <Button label={`Download over Wi-Fi (${model.size})`} variant="soft" onPress={download} />
+              <Button
+                label="Delete models"
+                variant="secondary"
+                onPress={() => {
+                  deleteModel(model);
+                  void releaseSpeech().then(() => {
+                    deleteModel(SPEECH_MODEL);
+                    bump((n) => n + 1);
+                  });
+                }}
+              />
             )}
           </>
         )}
-        {!!error && <Text style={styles.error}>{error}</Text>}
+        {!!setup.error && <Text style={styles.error}>{setup.error}</Text>}
       </View>
     </>
   );

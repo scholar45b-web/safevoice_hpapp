@@ -31,6 +31,7 @@ const LIGHT = {
   overlay: 'rgba(32, 50, 56, 0.45)',
   /** Behind the helper menu: the feed fades right back. */
   overlayStrong: 'rgba(32, 50, 56, 0.72)',
+  onOverlay: '#FFFFFF',
   footer: '#F1F5F5',
   shadow: '#000000',
 };
@@ -63,6 +64,7 @@ const DARK: Palette = {
   moodBar: '#F08A3C',
   overlay: 'rgba(0, 0, 0, 0.55)',
   overlayStrong: 'rgba(0, 0, 0, 0.8)',
+  onOverlay: '#FFFFFF',
   footer: '#132225',
   shadow: '#000000',
 };
@@ -84,24 +86,36 @@ function savedScheme(): 'light' | 'dark' {
 export const scheme = savedScheme();
 export const color: Palette = scheme === 'dark' ? DARK : LIGHT;
 
-/** Section progress on long forms: not started, in progress, done. */
-export const progress = {
+/** Section progress on long forms: not started, in progress, done. Night mode uses deep fills with light text. */
+const PROGRESS_DAY = {
   todo: { fg: '#C8384A', bg: '#FBE4E7', label: 'Not started' },
   part: { fg: '#8A6D0B', bg: '#FAF0DA', label: 'In progress' },
   done: { fg: '#2E7D57', bg: '#DFF1E6', label: 'Done' },
-} as const;
-export type Progress = keyof typeof progress;
+};
+const PROGRESS_NIGHT: typeof PROGRESS_DAY = {
+  todo: { fg: '#F2788A', bg: '#3A1F25', label: 'Not started' },
+  part: { fg: '#E3C65B', bg: '#3A3218', label: 'In progress' },
+  done: { fg: '#6FD19B', bg: '#1C3A2B', label: 'Done' },
+};
+export const progress = scheme === 'dark' ? PROGRESS_NIGHT : PROGRESS_DAY;
+export type Progress = keyof typeof PROGRESS_DAY;
 
 /** Schedule calendar: how booked a day is (mockup 2: blue free, green has bookings, orange full). */
-export const dayTone = {
+const DAY_TONE_DAY = {
   free: { bg: '#DCE9F8', border: '#3A74C4', fg: '#1F3E66', label: 'Free' },
   some: { bg: '#DFF1E6', border: '#2E7D57', fg: '#1E5A3D', label: 'Has bookings' },
   full: { bg: '#FBE3C8', border: '#D9822B', fg: '#7A4210', label: 'Full (6 of 6)' },
-} as const;
-export type DayTone = keyof typeof dayTone;
+};
+const DAY_TONE_NIGHT: typeof DAY_TONE_DAY = {
+  free: { bg: '#1C2D44', border: '#6D9EE0', fg: '#D3E3F8', label: 'Free' },
+  some: { bg: '#1C3A2B', border: '#5CC08C', fg: '#CDEEDA', label: 'Has bookings' },
+  full: { bg: '#40290F', border: '#E89A4C', fg: '#F7D6B2', label: 'Full (6 of 6)' },
+};
+export const dayTone = scheme === 'dark' ? DAY_TONE_NIGHT : DAY_TONE_DAY;
+export type DayTone = keyof typeof DAY_TONE_DAY;
 
 /** Visit cards: new intakes stay reddish, done visits fade back. */
-export const visitTone = {
+const VISIT_TONE_DAY = {
   intakeBg: '#FBECEC',
   intakeTint: '#F7D4D7',
   intake: '#B3263A',
@@ -109,7 +123,17 @@ export const visitTone = {
   doneBar: '#8FBDBA',
   freeBg: '#DCE9F8',
   free: '#2C64B4',
-} as const;
+};
+const VISIT_TONE_NIGHT: typeof VISIT_TONE_DAY = {
+  intakeBg: '#331C21',
+  intakeTint: '#552832',
+  intake: '#F28B99',
+  doneText: '#7D9094',
+  doneBar: '#4F7F7C',
+  freeBg: '#1C2D44',
+  free: '#8DB6EE',
+};
+export const visitTone = scheme === 'dark' ? VISIT_TONE_NIGHT : VISIT_TONE_DAY;
 
 /** Brand colours from the ear-heart icon, used on the loading screen whatever the day or night setting. */
 export const brand = {

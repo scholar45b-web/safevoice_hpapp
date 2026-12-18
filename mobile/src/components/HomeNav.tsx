@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   helper: { alignItems: 'center', gap: space.sm, width: 84 },
   helperCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center', elevation: 4 },
   helperIcon: { fontSize: fs(30) },
-  helperLabel: { fontFamily: font.semibold, fontSize: fs(15), color: color.textOnPrimary, textAlign: 'center' },
+  helperLabel: { fontFamily: font.semibold, fontSize: fs(15), color: color.onOverlay, textAlign: 'center' },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',

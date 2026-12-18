@@ -247,3 +247,16 @@ export async function photosFor(owner: { eventId?: string; donationId?: string }
     owner.eventId ?? owner.donationId ?? '',
   );
 }
+
+// ---------- What a visit left behind (for the report review) ----------
+export async function visitRecordings(visitId: string): Promise<{ id: string; duration_s: number; created_at: string; summary: string | null; transcript: string | null; has_audio: number }[]> {
+  return (await getDb()).getAllAsync(
+    `SELECT id, duration_s, created_at, summary, transcript,
+       CASE WHEN local_uri IS NOT NULL OR file_path IS NOT NULL THEN 1 ELSE 0 END AS has_audio
+     FROM recordings WHERE visit_id = ? AND deleted_at IS NULL ORDER BY created_at`,
+    visitId,
+  );
+}
+export async function visitMedia(visitId: string): Promise<Media[]> {
+  return (await getDb()).getAllAsync<Media>(`SELECT * FROM media WHERE visit_id = ? AND deleted_at IS NULL ORDER BY created_at`, visitId);
+}

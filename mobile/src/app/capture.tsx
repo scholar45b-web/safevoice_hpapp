@@ -16,7 +16,7 @@ import { color, font, fs, radius, space } from '@/theme/tokens';
  * phone first and uploads when there is signal. Photos and videos of people need consent for this visit.
  */
 export default function Capture() {
-  const { clientId, visitId } = useLocalSearchParams<{ clientId: string; visitId?: string }>();
+  const { clientId, visitId, then } = useLocalSearchParams<{ clientId: string; visitId?: string; then?: string }>();
   const toast = useToast();
   const { data: client } = useQuery(() => getClient(clientId), [clientId]);
   const { data: media = [] } = useQuery(() => listMediaForClient(clientId), [clientId]);
@@ -84,7 +84,17 @@ export default function Capture() {
   const markAgain = (m: Media) => m.local_uri && setMarking({ id: m.id, uri: m.local_uri, regions: parseRegions(m.blur_regions) });
 
   return (
-    <Screen overlay={<FloatingNav />}>
+    <Screen
+      overlay={<FloatingNav />}
+      footer={
+        then && visitId ? (
+          <Button
+            label="Continue to interview ›"
+            onPress={() => router.replace({ pathname: '/visit/[id]/tool/[tool]', params: { id: visitId, tool: then } })}
+          />
+        ) : undefined
+      }
+    >
       <BlurMarker key={marking?.id ?? 'closed'} uri={marking?.uri ?? null} initial={marking?.regions} onSave={saveBoxes} onLater={blurLater} />
       <AppHeader action="Back" />
       <Title>{visitId ? 'House Visit' : 'Add to client file'}</Title>

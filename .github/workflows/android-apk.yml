@@ -1,0 +1,76 @@
+name: Android test APK
+
+# Builds an installable test APK of the Expo app in mobile/ (release build, signed with the debug key)
+# and saves it on the apk-builds branch, so it can be downloaded without a laptop.
+on:
+  push:
+    branches: [ci/android-apk]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate the native Android project
+        env:
+          APP_VARIANT: preview
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Build the APK (arm64 phones)
+        env:
+          APP_VARIANT: preview
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+
+      - name: Save the APK on the apk-builds branch
+        working-directory: .
+        run: |
+          set -e
+          APK=$(ls mobile/android/app/build/outputs/apk/release/*.apk | head -1)
+          ls -l "$APK"
+          SIZE=$(stat -c %s "$APK")
+          if [ "$SIZE" -gt 99000000 ]; then echo "APK is over GitHub's 100 MB file limit"; exit 1; fi
+          SRC_SHA=$(git rev-parse --short HEAD)
+          mkdir /tmp/out && cp "$APK" /tmp/out/SafeVoice.apk
+          cd /tmp/out
+          printf 'Built from %s (%s) at %s\n' "$GITHUB_REF_NAME" "$SRC_SHA" "$(date -u +%FT%TZ)" > BUILD.txt
+          git init -q -b apk-builds
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add SafeVoice.apk BUILD.txt
+          git commit -qm "Test APK from $SRC_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-builds
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SafeVoice-apk
+          path: mobile/android/app/build/outputs/apk/release/*.apk

@@ -44,7 +44,7 @@ export default function Clients() {
       <ChipSelect options={FILTERS} value={tag} onChange={setTag} />
       <View style={styles.list}>
         {data.map((c) => (
-          <ClientCard key={c.id} client={c} onPress={() => router.push(`/clients/${c.id}`)} />
+          <ClientCard key={c.id} client={c} callButton onPress={() => router.push(`/clients/${c.id}`)} />
         ))}
         {data.length === 0 && (
           <EmptyState

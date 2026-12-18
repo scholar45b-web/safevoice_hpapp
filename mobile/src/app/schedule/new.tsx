@@ -58,6 +58,11 @@ export default function ScheduleVisit() {
   const [confirmed, setConfirmed] = useState(false);
   const [saving, setSaving] = useState(false);
   const { data: staffList = [] } = useQuery(listStaff, []);
+  // Only an admin assigns visits to others; a caseworker always books as themselves.
+  const isAdmin = staff?.role === 'ADMIN';
+  useEffect(() => {
+    if (!isAdmin && !rescheduling && staff) setWorkerId(staff.id);
+  }, [isAdmin, rescheduling, staff?.id]);
 
   useEffect(() => {
     (async () => {
@@ -172,13 +177,15 @@ export default function ScheduleVisit() {
       {!rescheduling && <Button label="+ Add another client at this address" variant="soft" onPress={() => setSlots([...slots, { client: null, time: '14:00 - 15:00' }])} />}
 
       <Heading>Social worker</Heading>
-      <ChipSelect
-        options={staffList.filter((s) => s.role !== 'ADMIN').map((s) => s.id)}
-        value={workerId}
-        onChange={setWorkerId}
-        labels={Object.fromEntries(staffList.map((s) => [s.id, s.name]))}
-      />
-      {worker && <Helper style={{ marginTop: -space.sm, marginBottom: space.md }}>{worker.name} · {worker.branch ?? 'Hope Place'}</Helper>}
+      {isAdmin && (
+        <ChipSelect
+          options={staffList.filter((s) => s.role !== 'ADMIN').map((s) => s.id)}
+          value={workerId}
+          onChange={setWorkerId}
+          labels={Object.fromEntries(staffList.map((s) => [s.id, s.name]))}
+        />
+      )}
+      {worker && <Helper style={{ marginTop: isAdmin ? -space.sm : 0, marginBottom: space.md }}>{worker.name} · {worker.branch ?? 'Hope Place'}</Helper>}
 
       <Heading>Confirmation</Heading>
       <Checkbox checked={confirmed} onChange={setConfirmed} label="Client confirmed the address, date and time by phone." />

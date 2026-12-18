@@ -21,9 +21,10 @@ import {
 import { getClient, getVisit, listStaff, saveRow } from '@/db/repo';
 import type { Client } from '@/db/types';
 import { longDate, shortDate, todayKey } from '@/lib/dates';
-import { AddressSearch } from '@/features/clients/AddressSearch';
-import { CoordinatesRow } from '@/features/clients/CoordinatesRow';
-import { formatPin, pinOf, type Pin } from '@/lib/maps';
+import { emptyAddressDetails, type AddressDetailValues } from '@/features/clients/AddressDetails';
+import { visitPlaceText } from '@/features/schedule/visitPlace';
+import { VisitPlaceFields } from '@/features/schedule/VisitPlaceFields';
+import { pinOf, type Pin } from '@/lib/maps';
 import { SLOTS } from '@/lib/slots';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, radius, space } from '@/theme/tokens';
@@ -48,6 +49,7 @@ export default function ScheduleVisit() {
   const [showCal, setShowCal] = useState(false);
   const [address, setAddress] = useState('');
   const [pin, setPin] = useState<Pin | null>(null);
+  const [details, setDetails] = useState<AddressDetailValues>(emptyAddressDetails);
   const startTime = params.time && (SLOTS as readonly string[]).includes(params.time) ? params.time : '10:00 - 11:00';
   const [slots, setSlots] = useState<Slot[]>([{ client: null, time: startTime }]);
   const [pickerFor, setPickerFor] = useState<number | null>(null);
@@ -71,14 +73,16 @@ export default function ScheduleVisit() {
         if (c) {
           setSlots([{ client: c, time: startTime }]);
           setAddress(c.address ?? '');
-          if (!c.address) setPin(pinOf(c));
+          setPin(pinOf(c));
+          const d = { building: c.address_building ?? '', unit: c.address_unit ?? '', note: c.address_note ?? '', label: c.address_label ?? '' };
+          setDetails(d);
         }
       }
     })();
   }, [params.visitId, params.clientId]);
 
   // Coordinates stand in for an address the place doesn't have; with both, they ride along for directions.
-  const place = [address.trim(), pin ? formatPin(pin) : ''].filter(Boolean).join(' · ');
+  const place = visitPlaceText(address, pin, details);
   const ready = slots.every((s) => s.client && s.time.trim()) && confirmed && !!place;
   const worker = staffList.find((s) => s.id === workerId);
 
@@ -138,14 +142,7 @@ export default function ScheduleVisit() {
         />
       )}
 
-      <AddressSearch
-        label="Visit address"
-        address={address}
-        onAddress={setAddress}
-        onPick={() => {}}
-        manualHelper="Leave empty if the place has no address, and add coordinates below."
-      />
-      <CoordinatesRow pin={pin} onChange={setPin} />
+      <VisitPlaceFields address={address} onAddress={setAddress} pin={pin} onPin={setPin} details={details} onDetails={setDetails} />
 
       {slots.map((s, i) => (
         <View key={i} style={styles.slot}>

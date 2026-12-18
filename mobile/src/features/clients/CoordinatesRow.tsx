@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button, TextField } from '@/components';
 import { formatPin, googleMapsUrl, parsePin, type Pin } from '@/lib/maps';
@@ -19,6 +19,10 @@ export function CoordinatesRow({ pin, onChange }: Props) {
   const [typed, setTyped] = useState('');
   const [error, setError] = useState<string | null>(null);
   const url = googleMapsUrl(pin, null);
+  // A picked search result sets the pin too; open the row so the coordinates show.
+  useEffect(() => {
+    if (pin) setOpen(true);
+  }, [pin]);
 
   const use = () => {
     const p = parsePin(typed);

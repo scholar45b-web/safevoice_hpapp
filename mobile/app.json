@@ -13,7 +13,7 @@
     "android": {
       "package": "my.edu.unimas.safevoice",
       "adaptiveIcon": {
-        "backgroundColor": "#216A67",
+        "backgroundColor": "#236662",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -52,9 +52,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F8FFFF",
+          "backgroundColor": "#236662",
           "image": "./assets/splash-icon.png",
-          "imageWidth": 160
+          "imageWidth": 122
         }
       ],
       [

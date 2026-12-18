@@ -1,8 +1,6 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import { color, font, progress, radius, space, touch, type Progress } from '@/theme/tokens';
-import { Checkbox } from './Checkbox';
-import { Sheet } from './Sheet';
 
 export interface JumpSection {
   key: string;
@@ -10,76 +8,143 @@ export interface JumpSection {
   status: Progress;
 }
 
+interface Props {
+  sections: JumpSection[];
+  onJump: (key: string) => void;
+  /** Where the form is scrolled to, fed by the screen's scroll view. */
+  scrollY: Animated.Value;
+  contentH: number;
+  viewH: number;
+  /** Each section's top inside the form, filled by onLayout. */
+  offsets: Record<string, number>;
+  /** Scroll the form to this y without animation (dragging the handle). */
+  onDrag: (y: number) => void;
+}
+
+const HANDLE_H = 64;
+const HIDE_AFTER = 1500;
+
 /**
- * Floating "Sections" button for long forms. Lists every section in red (not started), yellow (in progress)
- * or green (done), so jumping around the form never hides a part that is still empty.
+ * The vertical ‹ › handle that stands in for the scroll bar on long forms. It shows only while the form scrolls,
+ * rides along the right edge, can be dragged to scroll, and shows the sections in red, yellow or green beside it.
+ * Tapping it keeps the sections open until a section is picked or it is tapped again.
  */
-export function SectionJump({ sections, onJump }: { sections: JumpSection[]; onJump: (key: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const [onlyOpen, setOnlyOpen] = useState(false);
+export function SectionJump({ sections, onJump, scrollY, contentH, viewH, offsets, onDrag }: Props) {
+  const opacity = useRef(new Animated.Value(0)).current;
+  const yNow = useRef(0);
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [shown, setShown] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [reader, setReader] = useState(false);
+  const [current, setCurrent] = useState(sections[0]?.key);
+  const state = useRef({ pinned, dragging: false, reader });
+  state.current.pinned = pinned;
+  state.current.reader = reader;
+
+  const fade = (to: number) => Animated.timing(opacity, { toValue: to, duration: 180, useNativeDriver: true }).start();
+  const show = () => {
+    clearTimeout(hideTimer.current);
+    setShown(true);
+    fade(1);
+    hideTimer.current = setTimeout(() => {
+      if (state.current.pinned || state.current.dragging || state.current.reader) return;
+      fade(0);
+      setShown(false);
+    }, HIDE_AFTER);
+  };
+
+  useEffect(() => {
+    AccessibilityInfo.isScreenReaderEnabled().then((on) => on && (setReader(true), show()));
+    const id = scrollY.addListener(({ value }) => {
+      yNow.current = value;
+      show();
+      const mark = value + viewH * 0.3;
+      const here = sections.filter((s) => (offsets[s.key] ?? 0) <= mark).pop() ?? sections[0];
+      if (here) setCurrent((c) => (c === here.key ? c : here.key));
+    });
+    return () => {
+      scrollY.removeListener(id);
+      clearTimeout(hideTimer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scrollY, viewH, sections.map((s) => s.key).join()]);
+
+  const maxScroll = Math.max(1, contentH - viewH);
+  const track = Math.max(0, viewH - HANDLE_H - space.lg * 2);
+  const top = scrollY.interpolate({ inputRange: [0, maxScroll], outputRange: [0, track], extrapolate: 'clamp' });
+
+  const pan = useMemo(() => {
+    let start = 0;
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => {
+        start = yNow.current;
+        state.current.dragging = true;
+        show();
+      },
+      onPanResponderMove: (_, g) => onDrag(Math.min(maxScroll, Math.max(0, start + (g.dy * maxScroll) / Math.max(1, track)))),
+      onPanResponderRelease: (_, g) => {
+        state.current.dragging = false;
+        if (Math.abs(g.dy) < 6) setPinned((p) => !p);
+        show();
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [maxScroll, track, onDrag]);
+
+  if (contentH <= viewH || sections.length === 0) return null;
   const left = sections.filter((s) => s.status !== 'done').length;
-  const shown = onlyOpen ? sections.filter((s) => s.status !== 'done') : sections;
+  const open = shown || pinned || reader;
+
   return (
-    <>
-      <View style={styles.wrap} pointerEvents="box-none">
-        <Pressable
-          onPress={() => setOpen(true)}
-          style={styles.fab}
-          accessibilityRole="button"
-          accessibilityLabel={`Jump to a section. ${left} of ${sections.length} not finished`}
-        >
-          <Text style={styles.fabText}>☰ Sections</Text>
-          {left > 0 && (
-            <View style={styles.count}>
-              <Text style={styles.countText}>{left}</Text>
-            </View>
-          )}
-        </Pressable>
-      </View>
-      <Sheet visible={open} title="Jump to a section" onClose={() => setOpen(false)} scroll>
-        <Checkbox checked={onlyOpen} onChange={setOnlyOpen} label="Only show parts that are not finished" />
-        {shown.length === 0 && <Text style={styles.empty}>Every section is done.</Text>}
-        {shown.map((s, i) => (
+    <View style={styles.fill} pointerEvents="box-none">
+      <Animated.View style={[styles.list, { opacity }]} pointerEvents={open ? 'box-none' : 'none'}>
+        {sections.map((s, i) => (
           <Pressable
             key={s.key}
             onPress={() => {
-              setOpen(false);
+              setPinned(false);
               onJump(s.key);
             }}
-            style={[styles.row, { backgroundColor: progress[s.status].bg }]}
+            style={[styles.row, { backgroundColor: progress[s.status].bg }, s.key === current && styles.rowNow]}
             accessibilityRole="button"
-            accessibilityLabel={`${s.title}, ${progress[s.status].label}`}
+            accessibilityLabel={`Jump to ${s.title}, ${progress[s.status].label}`}
           >
             <View style={[styles.dot, { backgroundColor: progress[s.status].fg }]} />
-            <Text style={styles.rowTitle}>
-              {sections.indexOf(s) + 1}. {s.title}
+            <Text style={[styles.rowTitle, s.key === current && styles.rowTitleNow]} numberOfLines={1}>
+              {i + 1}. {s.title}
             </Text>
-            <Text style={[styles.rowState, { color: progress[s.status].fg }]}>{progress[s.status].label}</Text>
           </Pressable>
         ))}
-      </Sheet>
-    </>
+      </Animated.View>
+      <Animated.View
+        {...pan.panHandlers}
+        style={[styles.handle, { opacity, transform: [{ translateY: top }] }]}
+        pointerEvents={open ? 'auto' : 'none'}
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel={`Form sections, ${left} of ${sections.length} not finished. Drag to scroll, tap to keep the sections open`}
+      >
+        <Text style={styles.chevrons}>‹ ›</Text>
+        {left > 0 && <View style={styles.count}><Text style={styles.countText}>{left}</Text></View>}
+      </Animated.View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: space.lg, bottom: space.xl + 72 },
-  fab: {
-    minHeight: touch.min,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.pill,
-    backgroundColor: color.primary,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    elevation: 4,
+  fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+  handle: {
+    position: 'absolute', right: space.xs, top: space.lg, width: touch.min, height: HANDLE_H, borderRadius: radius.pill,
+    backgroundColor: color.text, alignItems: 'center', justifyContent: 'center', elevation: 4,
   },
-  fabText: { fontFamily: font.semibold, fontSize: 14, color: color.textOnPrimary },
-  count: { minWidth: 22, height: 22, borderRadius: 11, backgroundColor: color.danger, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  countText: { fontFamily: font.bold, fontSize: 12, color: color.textOnPrimary },
-  empty: { fontFamily: font.regular, fontSize: 14, color: color.textMuted, marginVertical: space.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, borderRadius: radius.md, paddingHorizontal: space.lg, marginTop: space.sm },
-  dot: { width: 12, height: 12, borderRadius: 6 },
-  rowTitle: { flex: 1, fontFamily: font.medium, fontSize: 15, color: color.text },
-  rowState: { fontFamily: font.semibold, fontSize: 12 },
+  chevrons: { fontFamily: font.bold, fontSize: 20, color: color.textOnPrimary, transform: [{ rotate: '90deg' }] },
+  count: { position: 'absolute', top: -6, left: -6, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: color.danger, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  countText: { fontFamily: font.bold, fontSize: 11, color: color.textOnPrimary },
+  list: { position: 'absolute', right: touch.min + space.md, top: space.lg, gap: space.xs, maxWidth: 220 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch.min, borderRadius: radius.md, paddingHorizontal: space.md, elevation: 3 },
+  rowNow: { borderWidth: 2, borderColor: color.text },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  rowTitle: { flexShrink: 1, fontFamily: font.medium, fontSize: 14, color: color.text },
+  rowTitleNow: { fontFamily: font.bold },
 });

@@ -1,17 +1,23 @@
 import { router } from 'expo-router';
 import { StyleSheet, Text } from 'react-native';
 import { useAuth } from '@/auth/AuthContext';
+import { AdminHome } from '@/features/admin/AdminHome';
 import { EmptyState, HOME_NAV_SPACE, HomeHeader, HomeNav, Screen, VisitCard } from '@/components';
 import { listVisitsByDate } from '@/db/repo';
 import { dayCaps, todayKey } from '@/lib/dates';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, fs, space } from '@/theme/tokens';
 
-/** Mockup 1, the main menu: today's visits first, each card opens that visit. */
+/** Mockup 1, the main menu: today's visits first, each card opens that visit. The admin gets their own Today. */
 export default function Today() {
   const { staff } = useAuth();
+  return staff?.role === 'ADMIN' ? <AdminHome /> : <CaseworkerToday />;
+}
+
+function CaseworkerToday() {
+  const { staff } = useAuth();
   const today = todayKey();
-  const mine = staff?.role === 'ADMIN' ? null : staff?.id;
+  const mine = staff?.id ?? null;
   const { data: visits = [] } = useQuery(() => listVisitsByDate(today, mine), [today, mine]);
   const count = visits.length;
 

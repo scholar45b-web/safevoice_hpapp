@@ -2,7 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, setApiToken } from '@/api/client';
 import { clearLocalData } from '@/db/database';
-import { DEMO_STAFF, seedDemoData } from '@/db/demoSeed';
+import { DEMO_ADMIN, DEMO_STAFF, seedDemoData } from '@/db/demoSeed';
 import { setCurrentStaffId } from '@/db/repo';
 import type { Staff } from '@/db/types';
 import { startSync, stopSync } from '@/sync/engine';
@@ -16,7 +16,8 @@ interface AuthState {
   mode: Mode | null;
   sessionExpired: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signInDemo: () => Promise<void>;
+  /** Sample data on this phone only; 'ADMIN' opens the office admin's side. */
+  signInDemo: (role?: 'CASEWORKER' | 'ADMIN') => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -74,13 +75,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [enter],
   );
 
-  const signInDemo = useCallback(async () => {
-    await clearLocalData();
-    await seedDemoData();
-    await SecureStore.setItemAsync(KEYS.staff, JSON.stringify(DEMO_STAFF));
-    await SecureStore.setItemAsync(KEYS.mode, 'demo');
-    await enter(DEMO_STAFF, 'demo', null);
-  }, [enter]);
+  const signInDemo = useCallback(
+    async (role: 'CASEWORKER' | 'ADMIN' = 'CASEWORKER') => {
+      const who = role === 'ADMIN' ? DEMO_ADMIN : DEMO_STAFF;
+      await clearLocalData();
+      await seedDemoData();
+      await SecureStore.setItemAsync(KEYS.staff, JSON.stringify(who));
+      await SecureStore.setItemAsync(KEYS.mode, 'demo');
+      await enter(who, 'demo', null);
+    },
+    [enter],
+  );
 
   const signOut = useCallback(async () => {
     stopSync();

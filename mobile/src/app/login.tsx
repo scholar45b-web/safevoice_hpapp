@@ -89,6 +89,16 @@ export default function Login() {
       >
         <Text style={styles.link}>{apiConfigured() ? 'Try the demo without a server' : 'Server not set up: open the offline demo'}</Text>
       </Pressable>
+      <Pressable
+        onPress={async () => {
+          await signInDemo('ADMIN');
+          await afterLogin();
+        }}
+        style={styles.center}
+        accessibilityHint="Opens the office admin's side with sample data stored only on this phone"
+      >
+        <Text style={styles.link}>Try the admin demo</Text>
+      </Pressable>
 
       <ConfirmDialog
         visible={help !== null}

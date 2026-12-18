@@ -18,7 +18,7 @@ async function login(email: string): Promise<string> {
 }
 
 beforeAll(async () => {
-  for (const t of ['audit_log', 'media', 'recordings', 'consents', 'visit_notes', 'visits', 'family_members', 'clients', 'sequences', 'staff', 'schema_migrations']) {
+  for (const t of ['event_volunteers', 'event_staff', 'events', 'volunteers', 'donations', 'donors', 'report_reviews', 'reports', 'audit_log', 'media', 'recordings', 'consents', 'visit_notes', 'visits', 'family_members', 'clients', 'sequences', 'staff', 'schema_migrations']) {
     await db().query(`DROP TABLE IF EXISTS \`${t}\``);
   }
   await seed();

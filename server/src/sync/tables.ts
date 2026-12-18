@@ -90,13 +90,84 @@ export const SYNC_TABLES: Record<string, SyncTable> = {
       ...common,
       'visit_id', 'client_id', 'staff_id', 'recording_id', 'report_date', 'worker_agency', 'purpose_sources', 'background',
       'wishes_feelings', 'facts_observations', 'analysis', 'next_steps', 'review_date', 'status', 'sent_at', 'read_at', 'read_by',
+      'reviewed_by', 'reviewed_at', 'review_note',
     ],
     serverOnly: [],
     dateOnly: ['report_date', 'review_date'],
-    dateTimes: [...commonDateTimes, 'sent_at', 'read_at'],
+    dateTimes: [...commonDateTimes, 'sent_at', 'read_at', 'reviewed_at'],
+    booleans: [],
+  },
+  // ---- Admin side (migration 005). Only an ADMIN may push these; see ADMIN_ONLY. ----
+  report_reviews: {
+    name: 'report_reviews',
+    writable: [...common, 'report_id', 'admin_id', 'action', 'reason', 'changed_fields'],
+    serverOnly: [],
+    dateOnly: [],
+    dateTimes: commonDateTimes,
+    booleans: [],
+  },
+  donors: {
+    name: 'donors',
+    writable: [...common, 'name', 'kind', 'phone', 'email', 'notes'],
+    serverOnly: [],
+    dateOnly: [],
+    dateTimes: commonDateTimes,
+    booleans: [],
+  },
+  donations: {
+    name: 'donations',
+    writable: [
+      ...common,
+      'donor_id', 'donor_name', 'received_on', 'type', 'amount', 'method', 'reference_no', 'goods_description', 'purpose', 'notes',
+    ],
+    serverOnly: [],
+    dateOnly: ['received_on'],
+    dateTimes: commonDateTimes,
+    booleans: [],
+  },
+  volunteers: {
+    name: 'volunteers',
+    writable: [...common, 'name', 'phone', 'area', 'has_vehicle', 'available_days', 'active', 'notes'],
+    serverOnly: [],
+    dateOnly: [],
+    dateTimes: commonDateTimes,
+    booleans: ['has_vehicle', 'active'],
+  },
+  events: {
+    name: 'events',
+    writable: [
+      ...common,
+      'type', 'title', 'event_date', 'start_time', 'end_time', 'location', 'latitude', 'longitude', 'client_id',
+      'goods_description', 'volunteers_needed', 'status', 'notes',
+    ],
+    serverOnly: [],
+    dateOnly: ['event_date'],
+    dateTimes: commonDateTimes,
+    booleans: [],
+  },
+  event_staff: {
+    name: 'event_staff',
+    writable: [...common, 'event_id', 'staff_id'],
+    serverOnly: [],
+    dateOnly: [],
+    dateTimes: commonDateTimes,
+    booleans: [],
+  },
+  event_volunteers: {
+    name: 'event_volunteers',
+    writable: [...common, 'event_id', 'volunteer_id', 'status', 'called_at'],
+    serverOnly: [],
+    dateOnly: [],
+    dateTimes: [...commonDateTimes, 'called_at'],
     booleans: [],
   },
 };
 
+/** Tables only an admin may write. A caseworker's phone never sends them; the server refuses them if it does. */
+export const ADMIN_ONLY = new Set(['report_reviews', 'donors', 'donations', 'volunteers', 'events', 'event_staff', 'event_volunteers']);
+
 /** Push order matters: parents before children so foreign references exist. */
-export const TABLE_ORDER = ['clients', 'family_members', 'visits', 'visit_notes', 'consents', 'recordings', 'media', 'reports'] as const;
+export const TABLE_ORDER = [
+  'clients', 'family_members', 'visits', 'visit_notes', 'consents', 'recordings', 'media', 'reports', 'report_reviews',
+  'donors', 'donations', 'volunteers', 'events', 'event_staff', 'event_volunteers',
+] as const;

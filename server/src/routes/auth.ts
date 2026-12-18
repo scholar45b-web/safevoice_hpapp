@@ -31,6 +31,7 @@ authRouter.post('/login', async (req, res) => {
   if (!staff || !(await bcrypt.compare(password, staff.password_hash))) {
     throw new HttpError(401, 'Wrong email or password');
   }
+  if (staff.active === 0) throw new HttpError(403, 'This account is switched off. Ask the Hope Place admin.');
   const token = signToken({ id: staff.id, role: staff.role, area: staff.area });
   res.json({ token, staff: publicStaff(staff) });
 });

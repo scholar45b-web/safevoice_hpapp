@@ -6,6 +6,7 @@ import { errorHandler } from './middleware/errors.js';
 import { aiRouter } from './routes/ai.js';
 import { authRouter } from './routes/auth.js';
 import { clientsRouter } from './routes/clients.js';
+import { staffRouter } from './routes/staff.js';
 import { syncRouter } from './routes/sync.js';
 import { uploadsRouter } from './routes/uploads.js';
 
@@ -20,6 +21,7 @@ export function createApp() {
   app.use('/auth', authRouter);
   app.use('/clients', requireAuth, clientsRouter);
   app.use('/sync', requireAuth, syncRouter);
+  app.use('/staff', requireAuth, staffRouter);
   app.use('/uploads', requireAuth, uploadsRouter);
   app.use('/ai', requireAuth, aiRouter);
 

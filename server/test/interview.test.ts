@@ -18,7 +18,7 @@ const AMARA = '10000000-0000-4000-8000-000000000014';
 const VISIT = '30000000-0000-4000-8000-000000000001';
 
 beforeAll(async () => {
-  for (const t of ['audit_log', 'media', 'recordings', 'consents', 'visit_notes', 'visits', 'family_members', 'clients', 'sequences', 'staff', 'schema_migrations']) {
+  for (const t of ['event_volunteers', 'event_staff', 'events', 'volunteers', 'donations', 'donors', 'report_reviews', 'reports', 'audit_log', 'media', 'recordings', 'consents', 'visit_notes', 'visits', 'family_members', 'clients', 'sequences', 'staff', 'schema_migrations']) {
     await db().query(`DROP TABLE IF EXISTS \`${t}\``);
   }
   await seed();

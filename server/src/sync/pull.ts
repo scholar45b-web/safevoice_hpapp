@@ -25,6 +25,19 @@ function scope(table: string, user: AuthUser): { where: string; params: unknown[
       return { where: `t.client_id IN ${myClients}`, params: clientParams };
     case 'visits':
       return { where: `t.id IN ${myVisits}`, params: visitParams };
+    case 'report_reviews':
+      // So a caseworker sees why their report came back.
+      return { where: `t.report_id IN (SELECT r.id FROM reports r WHERE r.staff_id = ? OR r.visit_id IN ${myVisits})`, params: [user.id, ...visitParams] };
+    case 'events':
+      // Meetings and events they are invited to.
+      return { where: `t.id IN (SELECT es.event_id FROM event_staff es WHERE es.staff_id = ? AND es.deleted_at IS NULL)`, params: [user.id] };
+    case 'event_staff':
+      return { where: `t.staff_id = ?`, params: [user.id] };
+    case 'donors':
+    case 'donations':
+    case 'volunteers':
+    case 'event_volunteers':
+      return { where: '1 = 0', params: [] };
     default:
       return { where: `t.visit_id IN ${myVisits}`, params: visitParams };
   }
@@ -65,6 +78,8 @@ export async function pullChanges(user: AuthUser, since: string | undefined): Pr
     });
   }
 
-  const [staff] = await db().query<RowDataPacket[]>(`SELECT id, name, role, area, branch, phone, staff_no FROM staff`);
+  // Admins also get each account's sign-in email and whether it is switched on, for the social worker screens.
+  const staffCols = user.role === 'ADMIN' ? 'id, name, role, area, branch, phone, staff_no, email, active' : 'id, name, role, area, branch, phone, staff_no';
+  const [staff] = await db().query<RowDataPacket[]>(`SELECT ${staffCols} FROM staff`);
   return { serverTime, hasMore, changes, staff: staff.map((s) => ({ ...s })) };
 }

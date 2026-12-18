@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { withTransaction } from '../lib/db.js';
 import { nowSql, toSqlDateTime } from '../lib/time.js';
 import type { AuthUser } from '../lib/auth.js';
-import { SYNC_TABLES, type SyncTable } from './tables.js';
+import { ADMIN_ONLY, SYNC_TABLES, type SyncTable } from './tables.js';
 import { blurStoredPhoto } from '../lib/mediaBlur.js';
 
 export const pushSchema = z.object({
@@ -64,6 +64,10 @@ async function applyChange(
     result.rejected.push({ id, reason: `unknown table ${change.table}` });
     return;
   }
+  if (ADMIN_ONLY.has(table.name) && user.role !== 'ADMIN') {
+    result.rejected.push({ id, reason: 'admin_only' });
+    return;
+  }
 
   await withTransaction(async (conn) => {
     const [existing] = await conn.query<RowDataPacket[]>(
@@ -98,11 +102,24 @@ async function applyChange(
       }
     }
 
-    // Only an admin marks a report read; a caseworker can draft and send.
+    // Only an admin marks a report read, approves or rejects it; a caseworker can draft, send, and send again
+    // after a reject. A caseworker's copy that still says APPROVED or REJECTED leaves the status as the server has it.
     if (table.name === 'reports' && user.role !== 'ADMIN') {
       if (change.row.status === 'READ') change.row.status = 'SENT';
+      if (change.row.status === 'APPROVED' || change.row.status === 'REJECTED') delete change.row.status;
       delete change.row.read_at;
       delete change.row.read_by;
+      delete change.row.reviewed_by;
+      delete change.row.reviewed_at;
+      delete change.row.review_note;
+    }
+    // A reject always needs a reason, so the caseworker can answer the client (the database checks this too).
+    const rejecting =
+      (table.name === 'reports' && change.row.status === 'REJECTED' && !String(change.row.review_note ?? '').trim()) ||
+      (table.name === 'report_reviews' && change.row.action === 'REJECT' && !String(change.row.reason ?? '').trim());
+    if (rejecting) {
+      result.rejected.push({ id, reason: 'reject_needs_reason' });
+      return;
     }
 
     const columns = table.writable.filter((c) => c in change.row || c === 'updated_by');

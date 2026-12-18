@@ -10,6 +10,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { startupDone, startupStep } from '@/startup/startupGuard';
 import { AppLockProvider } from '@/auth/AppLock';
 import { AuthProvider } from '@/auth/AuthContext';
 import { ToastProvider } from '@/components/Toast';
@@ -18,6 +19,7 @@ import { useSyncOnLocalChanges } from '@/sync/useSyncStatus';
 import { color } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+startupStep('loading fonts');
 
 function SyncWiring() {
   useSyncOnLocalChanges();
@@ -26,9 +28,14 @@ function SyncWiring() {
 }
 
 export default function RootLayout() {
-  const [loaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, FjordOne_400Regular });
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, FjordOne_400Regular });
+  // A font that fails to load falls back to the system font rather than holding the start screen.
+  const loaded = fontsLoaded || fontError != null;
   useEffect(() => {
-    if (loaded) SplashScreen.hideAsync().catch(() => {});
+    if (!loaded) return;
+    startupStep('drawing the first screen');
+    SplashScreen.hideAsync().catch(() => {});
+    startupDone();
   }, [loaded]);
   if (!loaded) return null;
 

@@ -3,7 +3,7 @@ import { TurboModuleRegistry, type TurboModule } from 'react-native';
 import type { LlamaContext } from 'llama.rn';
 import { modelById, type ModelInfo } from './models';
 import { phoneMemory } from './phone';
-import { parseModelJson, SYSTEM_PROMPT, type Decoded } from './prompt';
+import { looksUntranslated, parseModelJson, RETRY_PROMPT, sentences, SYSTEM_PROMPT, type Decoded } from './prompt';
 
 /**
  * On-device translation with llama.rn (llama.cpp). Needs a development or preview build: Expo Go does not
@@ -72,5 +72,27 @@ export async function decodeOnDevice(text: string, modelId: string | null): Prom
     stop: STOP,
     response_format: { type: 'json_object' },
   });
-  return { ...parseModelJson(res.text), model: m.label };
+  const first = parseModelJson(res.text);
+  const plain = text.replace(/\[Block \d+\]/g, ' ');
+  if (!looksUntranslated(plain, first.english)) return { ...first, model: m.label };
+
+  // Small models sometimes copy the Malay back. Ask once more with a plain "translate this" and no JSON.
+  const again = await context.completion({
+    messages: [
+      { role: 'system', content: RETRY_PROMPT },
+      { role: 'user', content: plain.trim() },
+    ],
+    n_predict: 600,
+    temperature: 0.1,
+    stop: STOP,
+  });
+  const english = again.text.trim();
+  if (english && !looksUntranslated(plain, english)) {
+    return { ...first, english, statements: sentences(english), model: m.label };
+  }
+  return {
+    ...first,
+    model: m.label,
+    warning: 'The phone translator could not turn this into English. Check it against the transcript, or use the office translator.',
+  };
 }

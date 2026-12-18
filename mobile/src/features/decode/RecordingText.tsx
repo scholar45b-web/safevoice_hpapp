@@ -23,6 +23,7 @@ export function RecordingText({ rec }: { rec: RecordingWithVisit }) {
   return (
     <View style={styles.box}>
       {status?.step === 'failed' && <Text style={styles.error}>{status.error}</Text>}
+      {saved?.warning && <Text style={styles.error}>{saved.warning}</Text>}
       {saved?.statements?.length ? (
         <>
           {saved.statements.slice(0, 4).map((s, i) => (

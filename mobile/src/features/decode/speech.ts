@@ -29,13 +29,19 @@ export async function releaseSpeech(): Promise<void> {
   await c?.release();
 }
 
-/** Turns a WAV recording into timed text. Language is detected per 30 seconds, which suits mixed interviews. */
+/** Sarawak Malay spellings, so Whisper writes "kamek" rather than guessing an Indonesian or English word. */
+export const SPEECH_HINT = 'Kamek mok madah. Kitak sik nang. Sidak polah rumah. Anak kamek nyaman.';
+
+/**
+ * Turns a WAV recording into timed text. Set to Malay with a Sarawak hint: on auto, small Whisper models often
+ * take Sarawak Malay for Indonesian or English. English and Chinese words in a Malay sentence still come through.
+ */
 export async function transcribeFile(uri: string, onProgress?: (fraction: number) => void): Promise<TimedSegment[]> {
   if (!speechReady()) throw new Error(`Download ${SPEECH_MODEL.label} first (Profile › Translator).`);
   if (!uri.toLowerCase().endsWith('.wav')) throw new Error('Only recordings made with this version of the app can be turned into text.');
   const { initWhisper } = await import('whisper.rn/index');
   ctx ??= await initWhisper({ filePath: modelFile(SPEECH_MODEL).uri });
-  const { promise } = ctx.transcribe(uri, { language: 'auto', onProgress: (p: number) => onProgress?.(p / 100) });
+  const { promise } = ctx.transcribe(uri, { language: 'ms', prompt: SPEECH_HINT, onProgress: (p: number) => onProgress?.(p / 100) });
   const res = await promise;
   return segmentsFromWhisper(res.segments);
 }

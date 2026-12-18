@@ -73,15 +73,16 @@ export function bundleSize(m: ModelInfo): string {
 }
 
 /**
- * Speech-to-text for recordings, run on the phone with whisper.rn (whisper.cpp). Whisper "base" is MIT-licensed,
- * downloads without an account and handles Malay, English and Chinese; Iban is not one of its languages, so Iban
+ * Speech-to-text for recordings, run on the phone with whisper.rn (whisper.cpp). Whisper "small" (5-bit) is
+ * MIT-licensed, downloads without an account and is much better at Malay than "base" for a little more space;
+ * it takes roughly as long as the recording on a mid-range phone. Iban is not one of its languages, so Iban
  * speech comes out as the nearest Malay-like spelling for the translator to keep in [brackets].
  */
 export const SPEECH_MODEL: ModelInfo = {
-  id: 'whisper-base',
-  label: 'Whisper base (speech to text)',
-  size: 'about 150 MB',
-  mb: 150,
-  url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin',
-  file: 'ggml-whisper-base.bin',
+  id: 'whisper-small',
+  label: 'Whisper small (speech to text)',
+  size: 'about 190 MB',
+  mb: 190,
+  url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin',
+  file: 'ggml-whisper-small-q5_1.bin',
 };

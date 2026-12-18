@@ -47,3 +47,14 @@ describe('model catalog', () => {
     expect(MODELS.every((m) => m.url.endsWith(m.file))).toBe(true);
   });
 });
+
+describe('untranslated answers', () => {
+  const { looksUntranslated } = require('../prompt') as typeof import('../prompt');
+  it('flags Malay echoed back', () => {
+    expect(looksUntranslated('kamek mok makan ayam', 'Makan ayam')).toBe(true);
+    expect(looksUntranslated('kamek mok makan ayam', 'Kamek mok makan ayam.')).toBe(true);
+  });
+  it('accepts an English answer', () => {
+    expect(looksUntranslated('kamek mok makan ayam', 'I want to eat chicken.')).toBe(false);
+  });
+});

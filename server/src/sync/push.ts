@@ -71,7 +71,7 @@ async function applyChange(
 
   await withTransaction(async (conn) => {
     const [existing] = await conn.query<RowDataPacket[]>(
-      `SELECT updated_at, created_by${table.name === 'media' ? ', file_path, blur_regions' : ''} FROM \`${table.name}\` WHERE id = ? FOR UPDATE`,
+      `SELECT updated_at, created_by${table.name === 'media' ? ', file_path, blur_regions, client_id' : ''} FROM \`${table.name}\` WHERE id = ? FOR UPDATE`,
       [id],
     );
     const incomingUpdated = new Date(change.row.updated_at);
@@ -114,7 +114,8 @@ async function applyChange(
       delete change.row.review_note;
     }
     // A photo with no client belongs to a donation or an event: only an admin adds those.
-    if (table.name === 'media' && !existing[0] && !change.row.client_id && user.role !== 'ADMIN') {
+    const adminPhoto = existing[0] ? !existing[0].client_id : !change.row.client_id;
+    if (table.name === 'media' && adminPhoto && user.role !== 'ADMIN') {
       result.rejected.push({ id, reason: 'admin_only' });
       return;
     }

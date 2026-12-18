@@ -2,6 +2,7 @@ import type { RowDataPacket } from 'mysql2/promise';
 import { db } from '../lib/db.js';
 import { serializeRow, toSqlDateTime } from '../lib/time.js';
 import type { AuthUser } from '../lib/auth.js';
+import { myClientsSql, myVisitsSql } from '../lib/access.js';
 import { SYNC_TABLES, TABLE_ORDER } from './tables.js';
 
 const PAGE = 500;
@@ -12,11 +13,8 @@ const PAGE = 500;
  */
 function scope(table: string, user: AuthUser): { where: string; params: unknown[] } {
   if (user.role === 'ADMIN') return { where: '1 = 1', params: [] };
-  const myClients = `(SELECT c.id FROM clients c WHERE c.area = ? OR c.created_by = ?
-                      UNION SELECT v.client_id FROM visits v WHERE v.staff_id = ?)`;
-  const clientParams = [user.area, user.id, user.id];
-  const myVisits = `(SELECT v.id FROM visits v WHERE v.staff_id = ? OR v.created_by = ? OR v.client_id IN ${myClients})`;
-  const visitParams = [user.id, user.id, ...clientParams];
+  const { sql: myClients, params: clientParams } = myClientsSql(user);
+  const { sql: myVisits, params: visitParams } = myVisitsSql(user);
   switch (table) {
     case 'clients':
       return { where: `t.id IN ${myClients}`, params: clientParams };

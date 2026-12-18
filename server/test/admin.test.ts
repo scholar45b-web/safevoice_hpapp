@@ -8,6 +8,7 @@ import { seed } from '../src/seed.js';
 const app = createApp();
 let nia = '';
 let mary = '';
+let akosua = '';
 const NIA_ID = '00000000-0000-4000-8000-000000000001';
 const REPORT = '50000000-0000-4000-8000-000000000001';
 
@@ -23,6 +24,7 @@ beforeAll(async () => {
   await seed();
   nia = (await login('nia@hopeplace.test')).body.token;
   mary = (await login('mary@hopeplace.test')).body.token;
+  akosua = (await login('akosua@hopeplace.test')).body.token;
 });
 afterAll(closeDb);
 
@@ -66,6 +68,31 @@ describe('report review', () => {
   it('refuses admin-only tables from a caseworker', async () => {
     const res = await push(nia, [{ table: 'donations', op: 'upsert', row: { id: randomUUID(), received_on: '2026-12-18', amount: 1, updated_at: now() } }]);
     expect(res.body.rejected[0].reason).toBe('admin_only');
+  });
+});
+
+describe('who may open a file', () => {
+  const AMARA = '10000000-0000-4000-8000-000000000014';
+  const at = (t: string) => ({ Authorization: `Bearer ${t}` });
+  it("gives a client's document to their caseworker and the admin, not to another area's caseworker", async () => {
+    const id = randomUUID();
+    const now = new Date().toISOString();
+    await push(nia, [{ table: 'media', op: 'upsert', row: { id, client_id: AMARA, kind: 'DOCUMENT', created_at: now, updated_at: now } }]);
+    expect((await request(app).post(`/uploads/media/${id}`).set(at(nia)).attach('file', Buffer.from('%PDF-1.4'), 'note.pdf')).status).toBe(200);
+    expect((await request(app).get(`/uploads/media/${id}`).set(at(nia))).status).toBe(200);
+    expect((await request(app).get(`/uploads/media/${id}`).set(at(mary))).status).toBe(200);
+    expect((await request(app).get(`/uploads/media/${id}`).set(at(akosua))).status).toBe(404);
+  });
+  it('keeps admin photos of donations away from caseworkers', async () => {
+    const id = randomUUID();
+    const now = new Date().toISOString();
+    const res = await push(mary, [{ table: 'media', op: 'upsert', row: { id, client_id: null, donation_id: '61000000-0000-4000-8000-000000000001', kind: 'DOCUMENT', created_at: now, updated_at: now } }]);
+    expect(res.body.applied).toContain(id);
+    await request(app).post(`/uploads/media/${id}`).set(at(mary)).attach('file', Buffer.from('%PDF-1.4'), 'gift.pdf');
+    expect((await request(app).get(`/uploads/media/${id}`).set(at(nia))).status).toBe(404);
+    expect((await request(app).get(`/uploads/media/${id}`).set(at(mary))).status).toBe(200);
+    const blocked = await push(nia, [{ table: 'media', op: 'upsert', row: { id: randomUUID(), client_id: null, kind: 'DOCUMENT', created_at: now, updated_at: now } }]);
+    expect(blocked.body.rejected[0].reason).toBe('admin_only');
   });
 });
 

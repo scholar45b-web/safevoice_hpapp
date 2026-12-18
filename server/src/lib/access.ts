@@ -47,3 +47,47 @@ export async function canSeeRecording(user: AuthUser, row: { visit_id: string; c
   const mine = myVisitsSql(user);
   return exists(`SELECT 1 FROM visits WHERE id = ? AND id IN ${mine.sql} LIMIT 1`, [row.visit_id, ...mine.params]);
 }
+
+/** Tables whose rows hang off a visit, and tables whose rows hang off a client. */
+const BY_VISIT = new Set(['visit_notes', 'consents', 'recordings', 'reports']);
+const BY_CLIENT = new Set(['family_members', 'media', 'visits']);
+
+/**
+ * May a caseworker write this row? Checked on every pushed change, against the same rule as pulls:
+ * - an existing row must already be theirs to see (they can't edit someone else's client by guessing an id);
+ * - a new or changed row may only point at a client or visit they can see.
+ * A caseworker may always add a brand-new client. Admins may write anything.
+ */
+export async function mayWrite(
+  q: (sql: string, params: unknown[]) => Promise<RowDataPacket[]>,
+  user: AuthUser,
+  table: string,
+  id: string,
+  row: Record<string, unknown>,
+  exists: boolean,
+): Promise<boolean> {
+  if (user.role === 'ADMIN') return true;
+  const clients = myClientsSql(user);
+  const visits = myVisitsSql(user);
+  const seesClient = async (clientId: unknown) =>
+    typeof clientId === 'string' && (await q(`SELECT 1 FROM clients WHERE id = ? AND id IN ${clients.sql} LIMIT 1`, [clientId, ...clients.params])).length > 0;
+  const seesVisit = async (visitId: unknown) =>
+    typeof visitId === 'string' && (await q(`SELECT 1 FROM visits WHERE id = ? AND id IN ${visits.sql} LIMIT 1`, [visitId, ...visits.params])).length > 0;
+
+  if (table === 'clients') return exists ? seesClient(id) : true;
+  if (BY_CLIENT.has(table)) {
+    if (exists) {
+      const [old] = await q(`SELECT client_id FROM \`${table}\` WHERE id = ?`, [id]);
+      if (old && old.client_id && !(await seesClient(old.client_id))) return false;
+    }
+    return 'client_id' in row ? seesClient(row.client_id) : true;
+  }
+  if (BY_VISIT.has(table)) {
+    if (exists) {
+      const [old] = await q(`SELECT visit_id FROM \`${table}\` WHERE id = ?`, [id]);
+      if (old && !(await seesVisit(old.visit_id))) return false;
+    }
+    return 'visit_id' in row ? seesVisit(row.visit_id) : true;
+  }
+  return true;
+}

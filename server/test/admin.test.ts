@@ -96,6 +96,25 @@ describe('who may open a file', () => {
   });
 });
 
+describe('who may send changes', () => {
+  const AMARA = '10000000-0000-4000-8000-000000000014';
+  const NIA_VISIT = '30000000-0000-4000-8000-000000000001';
+  const now = () => new Date().toISOString();
+  it("refuses another area's caseworker editing a client or adding to its visit", async () => {
+    const edit = await push(akosua, [{ table: 'clients', op: 'upsert', row: { id: AMARA, full_name: 'Changed', updated_at: now() } }]);
+    expect(edit.body.rejected[0]).toEqual({ id: AMARA, reason: 'not_yours' });
+    const note = randomUUID();
+    const add = await push(akosua, [{ table: 'visit_notes', op: 'upsert', row: { id: note, visit_id: NIA_VISIT, created_at: now(), updated_at: now() } }]);
+    expect(add.body.rejected[0]).toEqual({ id: note, reason: 'not_yours' });
+  });
+  it('still lets the client’s own caseworker, and any caseworker adding a new client', async () => {
+    const note = randomUUID();
+    expect((await push(nia, [{ table: 'visit_notes', op: 'upsert', row: { id: note, visit_id: NIA_VISIT, created_at: now(), updated_at: now() } }])).body.applied).toContain(note);
+    const fresh = randomUUID();
+    expect((await push(akosua, [{ table: 'clients', op: 'upsert', row: { id: fresh, full_name: 'New Person', area: 'Riverside', created_at: now(), updated_at: now() } }])).body.applied).toContain(fresh);
+  });
+});
+
 describe('own password', () => {
   it('needs the current password, then works', async () => {
     const auth = { Authorization: `Bearer ${mary}` };

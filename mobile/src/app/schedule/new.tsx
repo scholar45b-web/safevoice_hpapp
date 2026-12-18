@@ -6,6 +6,7 @@ import {
   AppHeader,
   Button,
   Checkbox,
+  Expandable,
   ChipSelect,
   ClientPicker,
   FloatingNav,
@@ -109,6 +110,7 @@ export default function ScheduleVisit() {
     }
   };
 
+  const [timeOpen, setTimeOpen] = useState<number | null>(null);
   const update = (i: number, patch: Partial<Slot>) => setSlots(slots.map((s, j) => (j === i ? { ...s, ...patch } : s)));
 
   return (
@@ -154,8 +156,17 @@ export default function ScheduleVisit() {
               </Pressable>
             )}
           </Pressable>
-          <TextField label="Visit time" value={s.time} onChangeText={(t) => update(i, { time: t })} containerStyle={{ marginBottom: space.sm }} />
-          <ChipSelect options={SLOTS} value={s.time as (typeof SLOTS)[number]} onChange={(t) => update(i, { time: t })} />
+          <Expandable label="Visit time" value={s.time || 'Not set yet'} open={timeOpen === i} onToggle={(o) => setTimeOpen(o ? i : null)}>
+            <ChipSelect
+              options={SLOTS}
+              value={s.time as (typeof SLOTS)[number]}
+              onChange={(t) => {
+                update(i, { time: t });
+                setTimeOpen(null);
+              }}
+            />
+            <TextField label="Or type a time" value={s.time} onChangeText={(t) => update(i, { time: t })} containerStyle={{ marginBottom: 0 }} />
+          </Expandable>
         </View>
       ))}
       {!rescheduling && <Button label="+ Add another client at this address" variant="soft" onPress={() => setSlots([...slots, { client: null, time: '14:00 - 15:00' }])} />}

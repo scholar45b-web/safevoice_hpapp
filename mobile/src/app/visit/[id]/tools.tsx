@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { AppHeader, Button, ConfirmDialog, FloatingNav, Heading, ListRow, Screen, Subtitle, Title, ToolCard, useToast } from '@/components';
 import { getConsent, getVisit, getVisitNote, saveRow } from '@/db/repo';
 import { parseJson } from '@/lib/json';
-import { TOOLS } from '@/lib/tools';
+import { VISIT_TOOLS } from '@/lib/tools';
 import { useQuery } from '@/lib/useQuery';
 
 /** Wireframes p5/p6/p11/p13-p15: Home Visit Tools menu, opened by tapping a visit. Visit-day photos come first. Fjord One in the cards marks "conversation, not form". */
@@ -31,7 +31,7 @@ export default function VisitTools() {
         onPress={() => visit && router.push({ pathname: '/capture', params: { clientId: visit.client_id, visitId: id } })}
       />
 
-      {TOOLS.map((t) => (
+      {VISIT_TOOLS.map((t) => (
         <ToolCard
           key={t.key}
           title={t.title}

@@ -23,6 +23,9 @@ interface Props {
 
 const HANDLE_H = 64;
 const HIDE_AFTER = 1500;
+/** While scrolling, the section names show faintly (75% see-through) and only briefly. */
+const LIST_PASSING = 0.25;
+const LIST_HIDE_AFTER = 800;
 
 /**
  * The vertical ‹ › handle that stands in for the scroll bar on long forms. It shows only while the form scrolls,
@@ -31,6 +34,8 @@ const HIDE_AFTER = 1500;
  */
 export function SectionJump({ sections, onJump, scrollY, contentH, viewH, offsets, onDrag }: Props) {
   const opacity = useRef(new Animated.Value(0)).current;
+  const listOpacity = useRef(new Animated.Value(0)).current;
+  const listTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const yNow = useRef(0);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [shown, setShown] = useState(false);
@@ -42,10 +47,15 @@ export function SectionJump({ sections, onJump, scrollY, contentH, viewH, offset
   state.current.reader = reader;
 
   const fade = (to: number) => Animated.timing(opacity, { toValue: to, duration: 180, useNativeDriver: true }).start();
+  const fadeList = (to: number) => Animated.timing(listOpacity, { toValue: to, duration: 150, useNativeDriver: true }).start();
   const show = () => {
     clearTimeout(hideTimer.current);
+    clearTimeout(listTimer.current);
     setShown(true);
     fade(1);
+    const held = state.current.pinned || state.current.reader;
+    fadeList(held ? 1 : LIST_PASSING);
+    if (!held) listTimer.current = setTimeout(() => !state.current.pinned && !state.current.reader && fadeList(0), LIST_HIDE_AFTER);
     hideTimer.current = setTimeout(() => {
       if (state.current.pinned || state.current.dragging || state.current.reader) return;
       fade(0);
@@ -65,9 +75,17 @@ export function SectionJump({ sections, onJump, scrollY, contentH, viewH, offset
     return () => {
       scrollY.removeListener(id);
       clearTimeout(hideTimer.current);
+      clearTimeout(listTimer.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scrollY, viewH, sections.map((s) => s.key).join()]);
+
+  // A tap on the handle holds the names open at full strength; tapping again lets them fade.
+  useEffect(() => {
+    clearTimeout(listTimer.current);
+    fadeList(pinned || reader ? 1 : 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pinned, reader]);
 
   const maxScroll = Math.max(1, contentH - viewH);
   const track = Math.max(0, viewH - HANDLE_H - space.lg * 2);
@@ -98,7 +116,7 @@ export function SectionJump({ sections, onJump, scrollY, contentH, viewH, offset
 
   return (
     <View style={styles.fill} pointerEvents="box-none">
-      <Animated.View style={[styles.list, { opacity }]} pointerEvents={open ? 'box-none' : 'none'}>
+      <Animated.View style={[styles.list, { opacity: listOpacity }]} pointerEvents={pinned || reader ? 'box-none' : 'none'}>
         {sections.map((s, i) => (
           <Pressable
             key={s.key}

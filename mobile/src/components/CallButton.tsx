@@ -8,10 +8,21 @@ import { color, font, touch } from '@/theme/tokens';
  * contact from the caseworker's own phone book. Nothing is called until the caseworker presses call there.
  * With a clientId, it also shows "Tap me to take notes while calling", which opens that client's profile.
  */
-export function CallButton({ phone, name, clientId }: { phone: string | null | undefined; name: string; clientId?: string }) {
+export function CallButton({
+  phone,
+  name,
+  clientId,
+  onMissing,
+}: {
+  phone: string | null | undefined;
+  name: string;
+  clientId?: string;
+  /** With no number saved, the button still works: it opens where the number can be added. */
+  onMissing?: () => void;
+}) {
   const url = telUrl(phone);
   const call = () => {
-    if (!url) return;
+    if (!url) return onMissing?.();
     void Linking.openURL(url).then(() => {
       if (clientId) void showCallNotesPrompt(clientId);
     });
@@ -19,11 +30,11 @@ export function CallButton({ phone, name, clientId }: { phone: string | null | u
   return (
     <Pressable
       onPress={call}
-      disabled={!url}
+      disabled={!url && !onMissing}
       hitSlop={8}
       style={({ pressed }) => [styles.btn, !url && styles.off, pressed && { opacity: 0.7 }]}
       accessibilityRole="button"
-      accessibilityLabel={url ? `Call ${name}` : `No phone number for ${name}`}
+      accessibilityLabel={url ? `Call ${name}` : `No phone number for ${name}${onMissing ? '. Opens the profile to add one' : ''}`}
     >
       <Text style={[styles.icon, !url && styles.iconOff]}>{url ? '📞' : '—'}</Text>
     </Pressable>

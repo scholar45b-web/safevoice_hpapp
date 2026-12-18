@@ -40,7 +40,7 @@ export function ClientCard({ client, onPress, showOverline = true, large, callBu
         </Text>
         {!!client.address && <Text style={styles.sub}>{client.address}</Text>}
       </View>
-      {callButton ? <CallButton phone={client.phone} name={client.full_name} clientId={client.id} /> : <Avatar name={client.full_name} />}
+      {callButton ? <CallButton phone={client.phone} name={client.full_name} clientId={client.id} onMissing={onPress} /> : <Avatar name={client.full_name} />}
     </Pressable>
   );
 }

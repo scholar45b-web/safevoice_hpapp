@@ -46,6 +46,9 @@ export function RecordingText({ rec }: { rec: RecordingWithVisit }) {
       ) : (
         <Text style={styles.muted}>{rec.transcript ?? 'Not turned into text yet.'}</Text>
       )}
+      {!saved && !!rec.local_uri && !speechReady() && (
+        <Text style={styles.muted}>This phone can't turn speech into text yet. Download Whisper small in Profile › Translator, then it runs after each recording.</Text>
+      )}
       {canRun && (!saved || status?.step === 'failed') && (
         <Button label="Turn into English now" variant="secondary" onPress={() => enqueueRecording(rec.id, rec.local_uri!)} />
       )}

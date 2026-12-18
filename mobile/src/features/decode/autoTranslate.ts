@@ -107,7 +107,9 @@ async function processOne(id: string, uri: string) {
 export function savedMessage(id: string, uri: string): string {
   return enqueueRecording(id, uri)
     ? 'Recording saved. Turning it into English on this phone; see Voice note records.'
-    : 'Recording saved on this phone';
+    : speechReady()
+      ? 'Recording saved on this phone'
+      : 'Recording saved. To turn it into text, download Whisper small in Profile › Translator.';
 }
 
 /** A saved overview in the shape the Translate screen shows, or null when only the transcript was saved. */

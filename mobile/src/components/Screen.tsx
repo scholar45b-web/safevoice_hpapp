@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react';
+import { useRef, type ReactNode, type Ref } from 'react';
 import type { ScrollViewInstance } from 'react-native';
 import { ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,15 +17,34 @@ interface Props {
   overlay?: ReactNode;
   /** Lets a screen scroll to a part of itself (the visit form's section jump). */
   scrollRef?: Ref<ScrollViewInstance>;
+  /** Pinned above the scrolling content, full width (the Today and Schedule headers). */
+  header?: ReactNode;
+  /** Drawn over the scrolling area only, such as the visit form's section handle. */
+  scrollOverlay?: ReactNode;
+  /** How far the content is scrolled, on every frame while it moves. */
+  onScroll?: (y: number) => void;
+  /** Height of the content and of the visible scrolling area, whenever either changes. */
+  onScrollSize?: (contentH: number, viewH: number) => void;
 }
 
-export function Screen({ children, footer, scroll = true, banner = true, background = color.bg, contentStyle, overlay, scrollRef }: Props) {
+export function Screen(props: Props) {
+  const { children, footer, scroll = true, banner = true, background = color.bg, contentStyle, overlay, scrollRef, header } = props;
+  const { scrollOverlay, onScroll, onScrollSize } = props;
+  const size = useRef({ contentH: 0, viewH: 0 });
+  const report = (next: Partial<typeof size.current>) => {
+    size.current = { ...size.current, ...next };
+    onScrollSize?.(size.current.contentH, size.current.viewH);
+  };
   const body = scroll ? (
     <ScrollView
       ref={scrollRef}
       contentContainerStyle={[styles.content, contentStyle]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
+      scrollEventThrottle={16}
+      onScroll={onScroll ? (e) => onScroll(e.nativeEvent.contentOffset.y) : undefined}
+      onContentSizeChange={onScrollSize ? (_, h) => report({ contentH: h }) : undefined}
+      onLayout={onScrollSize ? (e) => report({ viewH: e.nativeEvent.layout.height }) : undefined}
     >
       {children}
     </ScrollView>
@@ -34,8 +53,12 @@ export function Screen({ children, footer, scroll = true, banner = true, backgro
   );
   return (
     <SafeAreaView style={[styles.fill, { backgroundColor: background }]} edges={['top', 'left', 'right', 'bottom']}>
+      {header}
       {banner && <OfflineBanner />}
-      <View style={styles.fill}>{body}</View>
+      <View style={styles.fill}>
+        {body}
+        {scrollOverlay}
+      </View>
       {footer && <View style={styles.footer}>{footer}</View>}
       {overlay}
     </SafeAreaView>

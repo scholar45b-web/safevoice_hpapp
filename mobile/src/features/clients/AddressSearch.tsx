@@ -11,13 +11,16 @@ interface Props {
   /** Picking a suggestion also places the map pin and suggests the area. */
   onPick: (pin: Pin, town: string | null) => void;
   error?: string | null;
+  /** Wording for other screens, e.g. the visit scheduler's "Visit address". */
+  label?: string;
+  manualHelper?: string;
 }
 
 /**
  * Home address with suggestions while typing, like a delivery app. If the place is not listed (common for
  * kampung and longhouses) or there is no signal, the caseworker types it in and drops a GPS pin instead.
  */
-export function AddressSearch({ address, onAddress, onPick, error }: Props) {
+export function AddressSearch({ address, onAddress, onPick, error, label = 'Home address', manualHelper = 'Leave empty if there is none, and drop a pin below.' }: Props) {
   const [query, setQuery] = useState('');
   const [list, setList] = useState<Suggestion[]>([]);
   const [manual, setManual] = useState(!!address);
@@ -54,7 +57,7 @@ export function AddressSearch({ address, onAddress, onPick, error }: Props) {
   if (manual) {
     return (
       <>
-        <TextField label="Home address" value={address} onChangeText={onAddress} error={error} multiline helper="Leave empty if there is none, and drop a pin below." />
+        <TextField label={label} value={address} onChangeText={onAddress} error={error} multiline helper={manualHelper} />
         <Button label="🔍 Search for the address instead" variant="soft" onPress={() => setManual(false)} style={styles.switch} />
       </>
     );
@@ -63,7 +66,7 @@ export function AddressSearch({ address, onAddress, onPick, error }: Props) {
   return (
     <View style={styles.wrap}>
       <TextField
-        label="Search home address"
+        label={`Search ${label.toLowerCase()}`}
         value={query}
         onChangeText={setQuery}
         error={error}

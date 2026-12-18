@@ -29,6 +29,18 @@ export function shortDate(key: string): string {
   return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
 
+/** "FRI 18 DEC" for the Today header. */
+export function dayCaps(key: string): string {
+  const d = fromDateKey(key);
+  return `${DAYS[d.getDay()].slice(0, 3)} ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`.toUpperCase();
+}
+
+/** "Fri 18 Dec" above the day's slots. */
+export function dayShort(key: string): string {
+  const d = fromDateKey(key);
+  return `${DAYS[d.getDay()].slice(0, 3)} ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
+}
+
 export function monthLabel(year: number, month: number): string {
   return `${MONTHS[month]} ${year}`;
 }

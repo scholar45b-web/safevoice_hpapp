@@ -21,10 +21,14 @@ import {
 import { getClient, getVisit, listStaff, saveRow } from '@/db/repo';
 import type { Client } from '@/db/types';
 import { longDate, shortDate, todayKey } from '@/lib/dates';
+import { emptyAddressDetails, type AddressDetailValues } from '@/features/clients/AddressDetails';
+import { visitPlaceText } from '@/features/schedule/visitPlace';
+import { VisitPlaceFields } from '@/features/schedule/VisitPlaceFields';
+import { pinOf, type Pin } from '@/lib/maps';
+import { SLOTS } from '@/lib/slots';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, radius, space } from '@/theme/tokens';
 
-const SLOTS = ['09:00 - 10:00', '10:00 - 11:00', '11:00 - 12:00', '14:00 - 15:00', '15:00 - 16:00', '16:00 - 17:00'] as const;
 
 interface Slot {
   client: Client | null;
@@ -38,13 +42,16 @@ interface Slot {
 export default function ScheduleVisit() {
   const { staff } = useAuth();
   const toast = useToast();
-  const params = useLocalSearchParams<{ clientId?: string; visitId?: string }>();
+  const params = useLocalSearchParams<{ clientId?: string; visitId?: string; date?: string; time?: string }>();
   const rescheduling = !!params.visitId;
 
-  const [date, setDate] = useState(todayKey());
+  const [date, setDate] = useState(params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : todayKey());
   const [showCal, setShowCal] = useState(false);
   const [address, setAddress] = useState('');
-  const [slots, setSlots] = useState<Slot[]>([{ client: null, time: '10:00 - 11:00' }]);
+  const [pin, setPin] = useState<Pin | null>(null);
+  const [details, setDetails] = useState<AddressDetailValues>(emptyAddressDetails);
+  const startTime = params.time && (SLOTS as readonly string[]).includes(params.time) ? params.time : '10:00 - 11:00';
+  const [slots, setSlots] = useState<Slot[]>([{ client: null, time: startTime }]);
   const [pickerFor, setPickerFor] = useState<number | null>(null);
   const [workerId, setWorkerId] = useState<string | null>(staff?.id ?? null);
   const [confirmed, setConfirmed] = useState(false);
@@ -64,14 +71,19 @@ export default function ScheduleVisit() {
       } else if (params.clientId) {
         const c = await getClient(params.clientId);
         if (c) {
-          setSlots([{ client: c, time: '10:00 - 11:00' }]);
+          setSlots([{ client: c, time: startTime }]);
           setAddress(c.address ?? '');
+          setPin(pinOf(c));
+          const d = { building: c.address_building ?? '', unit: c.address_unit ?? '', note: c.address_note ?? '', label: c.address_label ?? '' };
+          setDetails(d);
         }
       }
     })();
   }, [params.visitId, params.clientId]);
 
-  const ready = slots.every((s) => s.client && s.time.trim()) && confirmed && !!address.trim();
+  // Coordinates stand in for an address the place doesn't have; with both, they ride along for directions.
+  const place = visitPlaceText(address, pin, details);
+  const ready = slots.every((s) => s.client && s.time.trim()) && confirmed && !!place;
   const worker = staffList.find((s) => s.id === workerId);
 
   const save = async () => {
@@ -84,7 +96,7 @@ export default function ScheduleVisit() {
           staff_id: workerId,
           visit_date: date,
           time_slot: s.time.trim(),
-          address: address.trim(),
+          address: place,
           type: rescheduling ? 'FOLLOW_UP' : 'INITIAL',
           status: 'CONFIRMED',
           phone_confirmed: 1,
@@ -130,7 +142,7 @@ export default function ScheduleVisit() {
         />
       )}
 
-      <TextField label="Address" value={address} onChangeText={setAddress} placeholder="e.g. Kota Samarahan" />
+      <VisitPlaceFields address={address} onAddress={setAddress} pin={pin} onPin={setPin} details={details} onDetails={setDetails} />
 
       {slots.map((s, i) => (
         <View key={i} style={styles.slot}>

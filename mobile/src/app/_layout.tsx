@@ -13,6 +13,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppLockProvider } from '@/auth/AppLock';
 import { AuthProvider } from '@/auth/AuthContext';
 import { ToastProvider } from '@/components/Toast';
+import { useCallNoteTaps } from '@/features/calls/callNotes';
 import { useSyncOnLocalChanges } from '@/sync/useSyncStatus';
 import { color } from '@/theme/tokens';
 
@@ -20,6 +21,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function SyncWiring() {
   useSyncOnLocalChanges();
+  useCallNoteTaps();
   return null;
 }
 

@@ -1,19 +1,23 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { fromDateKey, monthLabel, toDateKey, todayKey } from '@/lib/dates';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, dayTone, type DayTone, font, radius, space } from '@/theme/tokens';
 
 interface Props {
   selected: string;
   onSelect: (key: string) => void;
   marked?: string[];
   onMonthChange?: (year: number, month: number) => void;
+  /** Colour each day by how booked it is (the schedule screen). Without it, dots mark days with visits. */
+  toneFor?: (key: string) => DayTone;
+  /** Draw without the card around it. */
+  bare?: boolean;
 }
 
 const WEEK = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
 /** Small month picker (wireframe p4). Dots mark days with visits. */
-export function MonthCalendar({ selected, onSelect, marked = [], onMonthChange }: Props) {
+export function MonthCalendar({ selected, onSelect, marked = [], onMonthChange, toneFor, bare }: Props) {
   const start = fromDateKey(selected);
   const [year, setYear] = useState(start.getFullYear());
   const [month, setMonth] = useState(start.getMonth());
@@ -37,7 +41,7 @@ export function MonthCalendar({ selected, onSelect, marked = [], onMonthChange }
   };
 
   return (
-    <View style={styles.card}>
+    <View style={bare ? styles.bare : styles.card}>
       <View style={styles.head}>
         <Pressable onPress={() => shift(-1)} style={styles.nav} accessibilityLabel="Previous month">
           <Text style={styles.navText}>‹</Text>
@@ -60,6 +64,20 @@ export function MonthCalendar({ selected, onSelect, marked = [], onMonthChange }
             if (!key) return <View key={`e${i}`} style={styles.cell} />;
             const isSel = key === selected;
             const isToday = key === today;
+            const tone = toneFor ? dayTone[toneFor(key)] : null;
+            if (tone)
+              return (
+                <Pressable
+                  key={key}
+                  onPress={() => onSelect(key)}
+                  style={[styles.toneCell, { backgroundColor: tone.bg, borderColor: tone.border }, isSel && styles.toneSel]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSel }}
+                  accessibilityLabel={`${key}, ${tone.label}`}
+                >
+                  <Text style={[styles.toneDay, { color: tone.fg }, isSel && { fontFamily: font.bold }]}>{Number(key.slice(8))}</Text>
+                </Pressable>
+              );
             return (
               <Pressable
                 key={key}
@@ -92,5 +110,30 @@ const styles = StyleSheet.create({
   sel: { backgroundColor: color.text },
   today: { borderWidth: 1.5, borderColor: color.primary },
   day: { fontFamily: font.regular, fontSize: 14, color: color.text },
+  bare: { marginBottom: space.md },
+  toneCell: { flex: 1, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm + 2, borderWidth: 1.5, margin: 3 },
+  toneSel: { borderWidth: 3, borderColor: color.text },
+  toneDay: { fontFamily: font.medium, fontSize: 15 },
   dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: color.primary, marginTop: 2 },
+});
+
+/** Free / Has bookings / Full, under the schedule calendar. */
+export function DayToneLegend() {
+  return (
+    <View style={legend.row}>
+      {(Object.keys(dayTone) as DayTone[]).map((k) => (
+        <View key={k} style={legend.item}>
+          <View style={[legend.swatch, { backgroundColor: dayTone[k].bg, borderColor: dayTone[k].border }]} />
+          <Text style={legend.text}>{dayTone[k].label}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const legend = StyleSheet.create({
+  row: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: space.lg, marginBottom: space.md },
+  item: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  swatch: { width: 18, height: 18, borderRadius: 4, borderWidth: 1.5 },
+  text: { fontFamily: font.regular, fontSize: 14, color: color.text },
 });

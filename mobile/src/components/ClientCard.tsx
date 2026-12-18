@@ -4,6 +4,7 @@ import { CASE_STATUS_LABEL } from '@/lib/caseStatus';
 import { parseJson } from '@/lib/json';
 import { color, font, space, text } from '@/theme/tokens';
 import { Avatar } from './Avatar';
+import { CallButton } from './CallButton';
 import { TagRow } from './Tag';
 
 interface Props {
@@ -11,10 +12,12 @@ interface Props {
   onPress?: () => void;
   showOverline?: boolean;
   large?: boolean;
+  /** Show a call button in place of the picture (Client database list). */
+  callButton?: boolean;
 }
 
 /** Client summary. The whole card is tappable (Task 3 fix: profile icon did nothing). */
-export function ClientCard({ client, onPress, showOverline = true, large }: Props) {
+export function ClientCard({ client, onPress, showOverline = true, large, callButton }: Props) {
   const tags = parseJson<string[]>(client.tags, []);
   if (client.community_project) tags.push(`Community: ${client.community_project}`);
   const status = `${CASE_STATUS_LABEL[client.case_status] ?? client.case_status}${client.archived_at ? ' · Archived' : ''}`;
@@ -37,7 +40,7 @@ export function ClientCard({ client, onPress, showOverline = true, large }: Prop
         </Text>
         {!!client.address && <Text style={styles.sub}>{client.address}</Text>}
       </View>
-      <Avatar name={client.full_name} />
+      {callButton ? <CallButton phone={client.phone} name={client.full_name} clientId={client.id} /> : <Avatar name={client.full_name} />}
     </Pressable>
   );
 }

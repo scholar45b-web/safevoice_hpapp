@@ -42,8 +42,8 @@ describe('overview statements', () => {
 });
 
 describe('model catalog', () => {
-  it('defaults to the smallest model', () => {
-    expect(modelById(null)).toBe(MODELS[0]);
+  it('defaults to the recommended model', () => {
+    expect(modelById(null).id).toBe('mesolitica-0.5b');
     expect(MODELS.every((m) => m.url.endsWith(m.file))).toBe(true);
   });
 });

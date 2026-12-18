@@ -1,0 +1,143 @@
+import { router } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { color, font, radius, space, touch } from '@/theme/tokens';
+
+type Tab = 'today' | 'schedule';
+const HELPERS = [
+  { key: 'schedule', label: 'Schedule', icon: '📅', go: () => router.push('/schedule'), hint: 'Home visit schedule' },
+  { key: 'clients', label: 'Clients', icon: '👥', go: () => router.push('/clients'), hint: 'Client database' },
+  {
+    key: 'visit',
+    label: 'House visit',
+    icon: '🏠',
+    go: () => router.push({ pathname: '/visits/pick', params: { next: 'photos' } }),
+    hint: 'Photo and video consent, photos and interview forms',
+  },
+  { key: 'reports', label: 'Reports', icon: '📊', go: () => router.push('/voice-notes'), hint: 'Visit notes and voice transcripts' },
+] as const;
+
+/** Space a screen leaves at the bottom so its last card isn't hidden under this bar. */
+export const HOME_NAV_SPACE = 150;
+
+/**
+ * Mockups 1 to 3: Today and Schedule at the bottom, with the helper hand in the middle.
+ * The hand dims the screen and fans out Schedule, Clients, House visit and Reports; it turns into ✕ to close.
+ */
+export function HomeNav({ active }: { active: Tab }) {
+  const [open, setOpen] = useState(false);
+  const anim = useRef(new Animated.Value(0)).current;
+
+  const toggle = (next: boolean) => {
+    setOpen(next);
+    Animated.spring(anim, { toValue: next ? 1 : 0, useNativeDriver: true, friction: 7 }).start();
+  };
+  useEffect(() => {
+    if (!open) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => (toggle(false), true));
+    return () => sub.remove();
+  }, [open]);
+
+  const goTab = (tab: Tab) => {
+    toggle(false);
+    if (tab === active) return;
+    if (tab === 'today') router.dismissTo('/dashboard');
+    else router.push('/schedule');
+  };
+
+  return (
+    <>
+      {open && <Pressable style={styles.dim} onPress={() => toggle(false)} accessibilityLabel="Close the helper menu" />}
+      <View style={styles.wrap} pointerEvents="box-none">
+        {open && (
+          <View style={styles.fan} pointerEvents="box-none">
+            {HELPERS.map((h, i) => (
+              <Animated.View
+                key={h.key}
+                style={{ opacity: anim, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [40 + 10 * Math.abs(i - 1.5), 0] }) }] }}
+              >
+                <Pressable
+                  onPress={() => {
+                    toggle(false);
+                    h.go();
+                  }}
+                  style={styles.helper}
+                  accessibilityRole="button"
+                  accessibilityLabel={h.label}
+                  accessibilityHint={h.hint}
+                >
+                  <View style={styles.helperCircle}>
+                    <Text style={styles.helperIcon}>{h.icon}</Text>
+                  </View>
+                  <Text style={styles.helperLabel}>{h.label}</Text>
+                </Pressable>
+              </Animated.View>
+            ))}
+          </View>
+        )}
+        <View style={styles.bar}>
+          <TabButton label="Today" icon="☰" active={active === 'today'} onPress={() => goTab('today')} />
+          <View style={styles.gap} />
+          <TabButton label="Schedule" icon="📅" active={active === 'schedule'} onPress={() => goTab('schedule')} />
+        </View>
+        <View style={styles.handRing} pointerEvents="box-none">
+          <Pressable
+            onPress={() => toggle(!open)}
+            style={[styles.hand, open && styles.handOpen]}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: open }}
+            accessibilityLabel={open ? 'Close the helper menu' : 'Helper: schedule, clients, house visit and reports'}
+          >
+            <Text style={open ? styles.close : styles.handIcon}>{open ? '✕' : '🤝'}</Text>
+          </Pressable>
+        </View>
+      </View>
+    </>
+  );
+}
+
+function TabButton({ label, icon, active, onPress }: { label: string; icon: string; active: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={[styles.tab, active && styles.tabActive]} accessibilityRole="tab" accessibilityState={{ selected: active }} accessibilityLabel={label}>
+      <Text style={[styles.tabIcon, active && styles.onActive]}>{icon}</Text>
+      <Text style={[styles.tabLabel, active && styles.onActive]}>{label.toUpperCase()}</Text>
+    </Pressable>
+  );
+}
+
+const HAND = 80;
+const styles = StyleSheet.create({
+  dim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: color.overlayStrong },
+  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  fan: { flexDirection: 'row', justifyContent: 'space-evenly', marginBottom: space.xl + HAND / 2 },
+  helper: { alignItems: 'center', gap: space.sm, width: 84 },
+  helperCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center', elevation: 4 },
+  helperIcon: { fontSize: 30 },
+  helperLabel: { fontFamily: font.semibold, fontSize: 15, color: color.textOnPrimary, textAlign: 'center' },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: color.surface,
+    borderTopLeftRadius: radius.lg + 8,
+    borderTopRightRadius: radius.lg + 8,
+    paddingHorizontal: space.xl,
+    paddingTop: space.md,
+    paddingBottom: space.lg,
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: -2 },
+  },
+  gap: { flex: 1 },
+  tab: { minWidth: 120, minHeight: 64, borderRadius: radius.md + 4, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg, gap: 2 },
+  tabActive: { backgroundColor: color.primary },
+  tabIcon: { fontSize: 22, color: color.primary },
+  tabLabel: { fontFamily: font.semibold, fontSize: 13, letterSpacing: 1.5, color: color.primary },
+  onActive: { color: color.textOnPrimary },
+  handRing: { position: 'absolute', left: 0, right: 0, bottom: space.lg + 30, alignItems: 'center' },
+  hand: { width: HAND, height: HAND, borderRadius: HAND / 2, backgroundColor: color.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 6, borderColor: color.surface, elevation: 10 },
+  handOpen: { backgroundColor: color.text },
+  handIcon: { fontSize: 34 },
+  close: { fontSize: 30, color: color.textOnPrimary, fontFamily: font.bold },
+});

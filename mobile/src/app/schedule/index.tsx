@@ -2,105 +2,76 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/auth/AuthContext';
-import { AppHeader, Button, ChipSelect, ConfirmDialog, EmptyState, FloatingNav, Heading, MonthCalendar, Screen, Sheet, Stat, Subtitle, Title, useToast } from '@/components';
-import { dayCounts, listAreas, listVisitsByDate, saveRow, visitDatesInMonth } from '@/db/repo';
+import { Button, ChipSelect, ConfirmDialog, DayToneLegend, HOME_NAV_SPACE, HomeHeader, HomeNav, MonthCalendar, Screen, Sheet, SlotRow, useToast } from '@/components';
+import { listAreas, listVisitsByDate, saveRow, visitCountsInMonth } from '@/db/repo';
 import type { VisitWithClient } from '@/db/types';
-import { longDate, todayKey } from '@/lib/dates';
+import { dayShort, fromDateKey, todayKey } from '@/lib/dates';
+import { dayRows, dayToneFor, SLOTS_PER_DAY } from '@/lib/slots';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, space, touch } from '@/theme/tokens';
 
 const ALL_AREAS = 'All areas';
-const STATUS_LABEL: Record<string, string> = { PLANNED: 'Scheduled', CONFIRMED: 'Confirmed', DONE: 'Done', CANCELLED: 'Cancelled' };
+const MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
 
-/** Wireframes p3 and p4: the caseworker's field day. */
-export default function FieldDay() {
+/** Mockup 2: the month on top, coloured by how booked each day is, and the chosen day's six slots below. */
+export default function Schedule() {
   const { staff } = useAuth();
   const toast = useToast();
   const [date, setDate] = useState(todayKey());
-  const [calendarOpen, setCalendarOpen] = useState(false);
-  const [month, setMonth] = useState<[number, number]>([new Date().getFullYear(), new Date().getMonth()]);
-  const [selected, setSelected] = useState<VisitWithClient | null>(null);
-  const [confirmCancel, setConfirmCancel] = useState<VisitWithClient | null>(null);
-
+  const [month, setMonth] = useState<[number, number]>(() => {
+    const d = fromDateKey(todayKey());
+    return [d.getFullYear(), d.getMonth()];
+  });
   const [area, setArea] = useState<string>(ALL_AREAS);
+  const [more, setMore] = useState<VisitWithClient | null>(null);
+  const [confirmCancel, setConfirmCancel] = useState<VisitWithClient | null>(null);
 
   const mine = staff?.role === 'ADMIN' ? null : staff?.id;
   const areaFilter = area === ALL_AREAS ? null : area;
   const { data: areas = [] } = useQuery(listAreas, []);
   const { data: visits = [] } = useQuery(() => listVisitsByDate(date, mine, areaFilter), [date, mine, areaFilter]);
-  const { data: counts } = useQuery(() => dayCounts(date, mine), [date, mine]);
-  const { data: marked = [] } = useQuery(() => visitDatesInMonth(month[0], month[1]), [month[0], month[1]]);
+  const { data: counts = {} } = useQuery(() => visitCountsInMonth(month[0], month[1], mine), [month[0], month[1], mine]);
+  const booked = counts[date] ?? 0;
+
+  const book = (slot: string) => router.push({ pathname: '/schedule/new', params: { date, time: slot } });
+  const open = (v: VisitWithClient) => router.push({ pathname: '/visit/[id]/tools', params: { id: v.id } });
 
   return (
-    <Screen footer={<Button label="Add Booking" onPress={() => router.push('/schedule/new')} />} overlay={<FloatingNav />}>
-      <AppHeader action="Fieldwork" onAction={() => router.dismissTo('/dashboard')} />
-      <Pressable onPress={() => setCalendarOpen(!calendarOpen)} accessibilityRole="button" accessibilityHint="Opens the calendar">
-        <Title>{date === todayKey() ? 'Your field day' : 'Field day'}</Title>
-        <Subtitle>
-          {longDate(date)} {calendarOpen ? '▴' : '▾'}
-        </Subtitle>
-      </Pressable>
-      {calendarOpen && (
-        <MonthCalendar
-          selected={date}
-          marked={marked}
-          onMonthChange={(y, m) => setMonth([y, m])}
-          onSelect={(k) => {
-            setDate(k);
-            setCalendarOpen(false);
-          }}
-        />
-      )}
-      <View style={styles.stats}>
-        <Stat value={counts?.visits ?? 0} label={date === todayKey() ? "Today's visits" : 'Visits'} />
-        <Stat value={counts?.pendingSync ?? 0} label="Pending sync" />
-        <Stat value={counts?.followUps ?? 0} label="Follow-up" />
-      </View>
-
-      <Heading>{date === todayKey() ? "Today's Visits" : 'Visits'}</Heading>
-      {areas.length > 1 && <ChipSelect options={[ALL_AREAS, ...areas]} value={area} onChange={setArea} />}
-      {visits.length === 0 && (
-        <EmptyState
-          title={areaFilter ? `No visits in ${areaFilter} on this day` : 'No visits on this day'}
-          hint={areaFilter ? 'Choose All areas to see the rest of the day.' : 'Tap Add Booking to plan one.'}
-        />
-      )}
-      {visits.map((v) => (
-        <Pressable key={v.id} onPress={() => setSelected(v)} style={styles.visit} accessibilityRole="button" accessibilityLabel={`${v.time_slot ?? ''} ${v.client_name}`}>
-          <View style={styles.visitTop}>
-            <Text style={styles.time}>{v.time_slot ?? 'Any time'}</Text>
-            <Text style={styles.status}>{STATUS_LABEL[v.status]}</Text>
-          </View>
-          <View style={styles.visitRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.client}>{v.client_name}</Text>
-              <Text style={styles.place}>
-                {v.address ?? v.client_area ?? ''} · {v.client_no ?? 'Pending ID'}
-              </Text>
-            </View>
-            <Pressable onPress={() => setConfirmCancel(v)} style={styles.trash} accessibilityRole="button" accessibilityLabel={`Cancel visit with ${v.client_name}`}>
-              <Text style={styles.trashIcon}>🗑</Text>
-            </Pressable>
-          </View>
+    <Screen header={<HomeHeader line={`SCHEDULE · ${MONTHS[month[1]]}`} />} overlay={<HomeNav active="schedule" />} contentStyle={styles.content}>
+      <View style={styles.titleRow}>
+        <Text style={styles.title} accessibilityRole="header">
+          Home visit schedule
+        </Text>
+        <Pressable onPress={() => router.dismissTo('/dashboard')} hitSlop={8} style={styles.back} accessibilityRole="button" accessibilityLabel="Back to today">
+          <Text style={styles.backText}>‹ Back</Text>
         </Pressable>
-      ))}
+      </View>
+      <Button label="＋ Add booking" onPress={() => router.push({ pathname: '/schedule/new', params: { date } })} style={styles.add} />
+      <MonthCalendar bare selected={date} onSelect={setDate} onMonthChange={(y, m) => setMonth([y, m])} toneFor={(k) => dayToneFor(counts[k] ?? 0)} />
+      <DayToneLegend />
 
-      <Sheet visible={!!selected} title={selected?.client_name ?? ''} onClose={() => setSelected(null)}>
+      <View style={styles.dayRow}>
+        <Text style={styles.day}>{dayShort(date)}</Text>
+        <Text style={styles.count}>
+          {booked} of {SLOTS_PER_DAY} booked
+        </Text>
+      </View>
+      {areas.length > 1 && <ChipSelect options={[ALL_AREAS, ...areas]} value={area} onChange={setArea} />}
+      {dayRows(visits).map((r) =>
+        r.kind === 'free' ? (
+          <SlotRow key={`free-${r.slot}`} time={r.time} onPress={() => book(r.slot)} />
+        ) : (
+          <SlotRow key={r.visit.id} time={r.time} visit={r.visit} onPress={() => open(r.visit)} onMore={() => setMore(r.visit)} />
+        ),
+      )}
+
+      <Sheet visible={!!more} title={more?.client_name ?? ''} onClose={() => setMore(null)}>
         <View style={{ gap: space.md }}>
           <Button
-            label="Start home visit"
-            onPress={() => {
-              const id = selected!.id;
-              setSelected(null);
-              router.push({ pathname: '/visit/[id]', params: { id } });
-            }}
-          />
-          <Button
             label="Reschedule"
-            variant="secondary"
             onPress={() => {
-              const v = selected!;
-              setSelected(null);
+              const v = more!;
+              setMore(null);
               router.push({ pathname: '/schedule/new', params: { visitId: v.id, clientId: v.client_id } });
             }}
           />
@@ -108,9 +79,17 @@ export default function FieldDay() {
             label="Open client profile"
             variant="secondary"
             onPress={() => {
-              const id = selected!.client_id;
-              setSelected(null);
+              const id = more!.client_id;
+              setMore(null);
               router.push({ pathname: '/clients/[id]', params: { id } });
+            }}
+          />
+          <Button
+            label="Cancel visit"
+            variant="secondary"
+            onPress={() => {
+              setConfirmCancel(more);
+              setMore(null);
             }}
           />
         </View>
@@ -135,14 +114,13 @@ export default function FieldDay() {
 }
 
 const styles = StyleSheet.create({
-  stats: { flexDirection: 'row', paddingVertical: space.lg, borderBottomWidth: 1, borderBottomColor: color.divider },
-  visit: { paddingVertical: space.md, borderBottomWidth: 1, borderBottomColor: color.divider },
-  visitTop: { flexDirection: 'row', justifyContent: 'space-between' },
-  time: { fontFamily: font.medium, fontSize: 12, color: color.text },
-  status: { fontFamily: font.regular, fontSize: 12, color: color.textMuted },
-  visitRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
-  client: { fontFamily: font.semibold, fontSize: 17, color: color.text },
-  place: { fontFamily: font.regular, fontSize: 13, color: color.textMuted, marginTop: 2 },
-  trash: { width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center' },
-  trashIcon: { fontSize: 18 },
+  content: { paddingTop: space.lg, paddingBottom: HOME_NAV_SPACE },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.sm },
+  title: { fontFamily: font.bold, fontSize: 24, color: color.text, flex: 1 },
+  back: { minHeight: touch.min, minWidth: touch.min, justifyContent: 'center', alignItems: 'flex-end' },
+  backText: { fontFamily: font.semibold, fontSize: 16, color: color.primary },
+  add: { marginBottom: space.md },
+  dayRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', borderTopWidth: 1, borderTopColor: color.divider, paddingTop: space.md, marginBottom: space.md },
+  day: { fontFamily: font.bold, fontSize: 20, color: color.text },
+  count: { fontFamily: font.regular, fontSize: 15, color: color.textMuted },
 });

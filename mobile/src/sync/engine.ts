@@ -122,7 +122,7 @@ async function uploadRecordings(): Promise<void> {
     const name = rec.local_uri.split('/').pop() ?? `${rec.id}.m4a`;
     const form = new FormData();
     // React Native's FormData accepts a { uri, name, type } file descriptor.
-    form.append('file', { uri: rec.local_uri, name, type: 'audio/mp4' } as unknown as Blob);
+    form.append('file', { uri: rec.local_uri, name, type: name.endsWith('.wav') ? 'audio/wav' : 'audio/mp4' } as unknown as Blob);
     const res = await api<{ file_path: string }>(`/uploads/recording/${rec.id}`, { method: 'POST', body: form }, 120000);
     await db.runAsync(`UPDATE recordings SET uploaded = 1, file_path = ? WHERE id = ?`, res.file_path, rec.id);
   }

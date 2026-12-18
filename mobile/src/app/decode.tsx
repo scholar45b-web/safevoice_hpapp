@@ -4,6 +4,7 @@ import { StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { AppHeader, Button, FloatingNav, Helper, Screen, Subtitle, TextField, Title, useToast } from '@/components';
 import { getVisitNote, saveRow } from '@/db/repo';
 import { blocksFromSegments, blocksFromText, markedText, type TimedSegment } from '@/features/decode/blocks';
+import { readRecordingText, savedOutcome } from '@/features/decode/autoTranslate';
 import { decode, type DecodeOutcome } from '@/features/decode/decode';
 import { OverviewList, TranscriptBlocks } from '@/features/decode/InterviewOverview';
 import { parseJson } from '@/lib/json';
@@ -13,15 +14,17 @@ import { color, font, space } from '@/theme/tokens';
  * Translate mixed-language notes (Malay / English / Chinese / Iban) into plain English, on the phone or via the
  * server. The answer is an overview, one statement per line; › on a line opens the original words at that
  * minute (or paragraph) so the caseworker can check it with the client on the spot.
- * A voice-note transcript with times arrives as `segments` (JSON); typed notes are split by paragraph.
+ * A voice-note transcript with times arrives as `segments` (JSON) or `recordingId`; typed notes are split by paragraph.
  */
 export default function Decode() {
-  const params = useLocalSearchParams<{ text?: string; visitId?: string; segments?: string }>();
+  const params = useLocalSearchParams<{ text?: string; visitId?: string; segments?: string; recordingId?: string }>();
   const toast = useToast();
-  const segments = useMemo(() => parseJson<TimedSegment[]>(params.segments, []), [params.segments]);
+  // A recording opened from Voice notes brings the transcript and overview the phone already made.
+  const saved = useMemo(() => (params.recordingId ? readRecordingText(params.recordingId) : null), [params.recordingId]);
+  const segments = useMemo(() => saved?.segments ?? parseJson<TimedSegment[]>(params.segments, []), [saved, params.segments]);
   const [text, setText] = useState(params.text ?? segments.map((s) => s.text).join(' '));
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<DecodeOutcome | null>(null);
+  const [result, setResult] = useState<DecodeOutcome | null>(() => savedOutcome(saved));
   const [error, setError] = useState<string | null>(null);
   const [focus, setFocus] = useState<number | null>(null);
   const [showEnglish, setShowEnglish] = useState(false);

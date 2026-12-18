@@ -5,6 +5,8 @@ import { useAppLock } from '@/auth/AppLock';
 import { useAuth } from '@/auth/AuthContext';
 import { AppHeader, Button, ConfirmDialog, FloatingNav, Heading, Helper, ListRow, Screen, Title, useToast } from '@/components';
 import { TranslatorSettings } from '@/features/decode/TranslatorSettings';
+import { getWorkFocus, workFocusLabel } from '@/features/onboarding/WorkFocusStep';
+import { useQuery } from '@/lib/useQuery';
 import { useSyncStatus } from '@/sync/useSyncStatus';
 import { color, font, space, touch } from '@/theme/tokens';
 
@@ -15,6 +17,7 @@ export default function Profile() {
   const sync = useSyncStatus();
   const toast = useToast();
   const [confirm, setConfirm] = useState(false);
+  const { data: focus } = useQuery(getWorkFocus, []);
 
   const logoutMessage =
     mode === 'demo'
@@ -31,6 +34,7 @@ export default function Profile() {
       <ListRow icon="🏷" title="Staff ID" right={staff?.staff_no ?? '—'} />
       <ListRow icon="📍" title="Area" right={staff?.area ?? '—'} />
       <ListRow icon="☎️" title="Phone" right={staff?.phone ?? '—'} />
+      <ListRow icon="🧭" title="Main work" right={workFocusLabel(focus) ?? '—'} />
 
       <Heading>Security</Heading>
       <View style={styles.switchRow}>

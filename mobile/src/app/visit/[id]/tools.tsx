@@ -6,7 +6,7 @@ import { parseJson } from '@/lib/json';
 import { TOOLS } from '@/lib/tools';
 import { useQuery } from '@/lib/useQuery';
 
-/** Wireframes p5/p6/p11/p13-p15: Home Visit Tools menu. Fjord One in the cards marks "conversation, not form". */
+/** Wireframes p5/p6/p11/p13-p15: Home Visit Tools menu, opened by tapping a visit. Visit-day photos come first. Fjord One in the cards marks "conversation, not form". */
 export default function VisitTools() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const toast = useToast();
@@ -24,6 +24,12 @@ export default function VisitTools() {
       <AppHeader action="Back" />
       <Title>Home Visit Tools</Title>
       <Subtitle>{visit ? `${visit.client_name} · ${visit.client_no ?? 'Pending ID'}` : ''}</Subtitle>
+      <ListRow
+        icon="📷"
+        title="Photos, videos and documents"
+        subtitle="Visit-day photos, with consent and face blur"
+        onPress={() => visit && router.push({ pathname: '/capture', params: { clientId: visit.client_id, visitId: id } })}
+      />
 
       {TOOLS.map((t) => (
         <ToolCard
@@ -38,12 +44,6 @@ export default function VisitTools() {
       <Heading>Also for this visit</Heading>
       <ListRow icon="📝" title="Home visit form" subtitle={note ? 'Saved' : 'Not filled in yet'} onPress={() => router.push({ pathname: '/visit/[id]', params: { id } })} />
       <ListRow icon="🎙" title="Record conversation" subtitle={consent?.agreed ? 'Consent given' : 'Asks for consent first'} onPress={record} />
-      <ListRow
-        icon="📷"
-        title="Photos, videos and documents"
-        subtitle="Into the client's file"
-        onPress={() => visit && router.push({ pathname: '/capture', params: { clientId: visit.client_id, visitId: id } })}
-      />
       <ListRow icon="🌐" title="Translate mixed-language notes" subtitle="Malay, Chinese, Iban → English" onPress={() => router.push({ pathname: '/decode', params: { visitId: id } })} />
 
       <ConfirmDialog

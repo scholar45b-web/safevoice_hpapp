@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { View, type ScrollViewInstance } from 'react-native';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Animated, View, type ScrollViewInstance } from 'react-native';
 import { AppHeader, Button, FloatingNav, Helper, Screen, SectionJump, Subtitle, Title, useToast, type JumpSection } from '@/components';
 import { getClient, getConsent, getVisit, getVisitNote, listFamily, listMediaForClient, saveRow } from '@/db/repo';
 import { ClientInfoSection } from '@/features/visit-form/ClientInfoSection';
@@ -17,7 +17,7 @@ import { space } from '@/theme/tokens';
 /**
  * Wireframe p7: Home Visit Form, split into the six sections Hope Place asked for in the interview:
  * Client Info, Family Background, Financial/Household Income, Observations, SOP criteria, Consent.
- * The Sections button lists them in red, yellow or green and jumps to any one, so nothing is skipped by mistake.
+ * The ‹ › handle replaces the scroll bar: it shows while scrolling, with the sections in red, yellow or green beside it.
  */
 export default function VisitForm() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -32,6 +32,10 @@ export default function VisitForm() {
   const [saving, setSaving] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const offsets = useRef<Record<string, number>>({});
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const [size, setSize] = useState({ contentH: 0, viewH: 0 });
+  const onScrollSize = useCallback((contentH: number, viewH: number) => setSize({ contentH, viewH }), []);
+  const drag = useCallback((y: number) => scrollRef.current?.scrollTo({ y, animated: false }), []);
   const { data: consents = [] } = useQuery(
     async () => Promise.all((['RECORDING', 'PHOTO', 'VIDEO', 'FORM'] as const).map((t) => getConsent(id, t))),
     [id],
@@ -79,12 +83,12 @@ export default function VisitForm() {
   return (
     <Screen
       scrollRef={scrollRef}
-      overlay={
-        <>
-          <SectionJump sections={sections} onJump={jump} />
-          <FloatingNav />
-        </>
+      onScroll={(y) => scrollY.setValue(y)}
+      onScrollSize={onScrollSize}
+      scrollOverlay={
+        <SectionJump sections={sections} onJump={jump} scrollY={scrollY} {...size} offsets={offsets.current} onDrag={drag} />
       }
+      overlay={<FloatingNav />}
       footer={<Button label="Save Locally" onPress={save} loading={saving} />}>
       <AppHeader action="Back" />
       <Title>Home Visit Form</Title>

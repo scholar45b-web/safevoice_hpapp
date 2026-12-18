@@ -74,6 +74,9 @@ export default function Workspace() {
 
       <Heading>Display</Heading>
       <NightModeSwitch />
+
+      <Heading>Settings</Heading>
+      <ListRow icon="⚙️" title="Profile and settings" subtitle="Your details, app lock, translator, credits" onPress={() => router.push('/profile')} />
     </Screen>
   );
 }

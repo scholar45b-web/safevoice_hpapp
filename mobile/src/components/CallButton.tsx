@@ -1,16 +1,24 @@
 import { Linking, Pressable, StyleSheet, Text } from 'react-native';
+import { showCallNotesPrompt } from '@/features/calls/callNotes';
 import { telUrl } from '@/lib/tel';
 import { color, font, touch } from '@/theme/tokens';
 
 /**
  * Round phone button: opens the phone's dialer with the number typed in, where Android also shows the matching
  * contact from the caseworker's own phone book. Nothing is called until the caseworker presses call there.
+ * With a clientId, it also shows "Tap me to take notes while calling", which opens that client's profile.
  */
-export function CallButton({ phone, name }: { phone: string | null | undefined; name: string }) {
+export function CallButton({ phone, name, clientId }: { phone: string | null | undefined; name: string; clientId?: string }) {
   const url = telUrl(phone);
+  const call = () => {
+    if (!url) return;
+    void Linking.openURL(url).then(() => {
+      if (clientId) void showCallNotesPrompt(clientId);
+    });
+  };
   return (
     <Pressable
-      onPress={() => url && void Linking.openURL(url)}
+      onPress={call}
       disabled={!url}
       hitSlop={8}
       style={({ pressed }) => [styles.btn, !url && styles.off, pressed && { opacity: 0.7 }]}

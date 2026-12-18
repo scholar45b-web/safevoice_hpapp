@@ -93,6 +93,17 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE recordings ADD COLUMN transcript_segments TEXT;
   ALTER TABLE recordings ADD COLUMN summary TEXT;
   `,
+  // v4: visit reports drafted from the transcript, sent to the admin (mirrors server migration 004).
+  `
+  CREATE TABLE IF NOT EXISTS reports (
+    id TEXT PRIMARY KEY NOT NULL, visit_id TEXT NOT NULL, client_id TEXT NOT NULL, staff_id TEXT, recording_id TEXT,
+    report_date TEXT NOT NULL, worker_agency TEXT, purpose_sources TEXT, background TEXT, wishes_feelings TEXT,
+    facts_observations TEXT, analysis TEXT, next_steps TEXT, review_date TEXT, status TEXT NOT NULL DEFAULT 'DRAFT',
+    sent_at TEXT, read_at TEXT, read_by TEXT, ${common}
+  );
+  CREATE INDEX IF NOT EXISTS ix_reports_visit ON reports(visit_id);
+  CREATE INDEX IF NOT EXISTS ix_reports_status ON reports(status);
+  `,
 ];
 
 /** Columns the phone may send for each synced table (mirrors server/src/sync/tables.ts). */
@@ -113,6 +124,11 @@ export const SYNC_COLUMNS = {
   consents: [...base, 'visit_id', 'type', 'agreed', 'agreed_at', 'blur_faces', 'form_version'],
   recordings: [...base, 'visit_id', 'duration_s'],
   media: [...base, 'client_id', 'visit_id', 'kind', 'caption', 'mime_type', 'size_bytes', 'blur_faces', 'blur_regions', 'consent_id'],
+  reports: [
+    ...base,
+    'visit_id', 'client_id', 'staff_id', 'recording_id', 'report_date', 'worker_agency', 'purpose_sources', 'background',
+    'wishes_feelings', 'facts_observations', 'analysis', 'next_steps', 'review_date', 'status', 'sent_at', 'read_at', 'read_by',
+  ],
 } as const;
 
 /** Columns that only arrive from the server on pull. */
@@ -123,4 +139,4 @@ export const SERVER_COLUMNS: Partial<Record<SyncTable, string[]>> = {
 };
 
 export type SyncTable = keyof typeof SYNC_COLUMNS;
-export const TABLE_ORDER: SyncTable[] = ['clients', 'family_members', 'visits', 'visit_notes', 'consents', 'recordings', 'media'];
+export const TABLE_ORDER: SyncTable[] = ['clients', 'family_members', 'visits', 'visit_notes', 'consents', 'recordings', 'media', 'reports'];

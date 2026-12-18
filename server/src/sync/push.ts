@@ -98,6 +98,13 @@ async function applyChange(
       }
     }
 
+    // Only an admin marks a report read; a caseworker can draft and send.
+    if (table.name === 'reports' && user.role !== 'ADMIN') {
+      if (change.row.status === 'READ') change.row.status = 'SENT';
+      delete change.row.read_at;
+      delete change.row.read_by;
+    }
+
     const columns = table.writable.filter((c) => c in change.row || c === 'updated_by');
     const values = columns.map((c) => (c === 'updated_by' ? user.id : toSqlValue(table, c, change.row[c])));
     if (!existing[0] && !columns.includes('created_by')) {

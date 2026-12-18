@@ -1,0 +1,33 @@
+-- Visit reports (December 2026): a short Social Work Report drafted on the phone from the visit's transcript,
+-- checked and edited by the caseworker, then sent to the admin account. Additive only.
+-- next_steps holds one step per line. status: DRAFT on the phone, SENT to the admin, READ once an admin opens it.
+CREATE TABLE IF NOT EXISTS reports (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  visit_id CHAR(36) NOT NULL,
+  client_id CHAR(36) NOT NULL,
+  staff_id CHAR(36) NULL,
+  recording_id CHAR(36) NULL,
+  report_date DATE NOT NULL,
+  worker_agency VARCHAR(200) NULL,
+  purpose_sources TEXT NULL,
+  background TEXT NULL,
+  wishes_feelings TEXT NULL,
+  facts_observations TEXT NULL,
+  analysis TEXT NULL,
+  next_steps TEXT NULL,
+  review_date DATE NULL,
+  status ENUM('DRAFT','SENT','READ') NOT NULL DEFAULT 'DRAFT',
+  sent_at DATETIME(3) NULL,
+  read_at DATETIME(3) NULL,
+  read_by CHAR(36) NULL,
+  created_at DATETIME(3) NOT NULL,
+  updated_at DATETIME(3) NOT NULL,
+  deleted_at DATETIME(3) NULL,
+  created_by CHAR(36) NULL,
+  updated_by CHAR(36) NULL,
+  server_updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  KEY ix_reports_visit (visit_id),
+  KEY ix_reports_client (client_id),
+  KEY ix_reports_status (status),
+  KEY ix_reports_server_updated (server_updated_at)
+);

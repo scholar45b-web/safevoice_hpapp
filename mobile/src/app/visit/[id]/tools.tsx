@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { AppHeader, Button, ConfirmDialog, FloatingNav, Heading, ListRow, Screen, Subtitle, Title, ToolCard, useToast } from '@/components';
-import { getConsent, getVisit, getVisitNote, saveRow } from '@/db/repo';
+import { getConsent, getReportForVisit, getVisit, getVisitNote, saveRow } from '@/db/repo';
 import { parseJson } from '@/lib/json';
 import { VISIT_TOOLS } from '@/lib/tools';
 import { useQuery } from '@/lib/useQuery';
@@ -13,6 +13,7 @@ export default function VisitTools() {
   const { data: visit } = useQuery(() => getVisit(id), [id]);
   const { data: note } = useQuery(() => getVisitNote(id), [id]);
   const { data: consent } = useQuery(() => getConsent(id), [id]);
+  const { data: report } = useQuery(() => getReportForVisit(id), [id]);
   const { data: mediaConsent } = useQuery(async () => (await getConsent(id, 'PHOTO')) ?? (await getConsent(id, 'VIDEO')), [id]);
   const [finishing, setFinishing] = useState(false);
   const answered = parseJson<Record<string, Record<string, string>>>(note?.answers, {});
@@ -50,6 +51,12 @@ export default function VisitTools() {
       <Heading>Also for this visit</Heading>
       <ListRow icon="📝" title="Home visit form" subtitle={note ? 'Saved' : 'Not filled in yet'} onPress={() => router.push({ pathname: '/visit/[id]', params: { id } })} />
       <ListRow icon="🎙" title="Record conversation" subtitle={consent?.agreed ? 'Consent given' : 'Asks for consent first'} onPress={record} />
+      <ListRow
+        icon="📋"
+        title="Visit report"
+        subtitle={report ? (report.status === 'DRAFT' ? 'Draft saved' : report.status === 'READ' ? 'Sent · opened by admin' : 'Sent to admin') : 'Draft it from the interview, then send to the admin'}
+        onPress={() => router.push({ pathname: '/visit/[id]/report', params: { id } })}
+      />
       <ListRow icon="🌐" title="Translate mixed-language notes" subtitle="Malay, Chinese, Iban → English" onPress={() => router.push({ pathname: '/decode', params: { visitId: id } })} />
 
       <ConfirmDialog

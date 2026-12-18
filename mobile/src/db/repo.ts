@@ -221,6 +221,20 @@ export async function visitDatesInMonth(year: number, month: number): Promise<st
   return rows.map((r) => r.visit_date);
 }
 
+/** Visits per day in a month, for colouring the schedule calendar. */
+export async function visitCountsInMonth(year: number, month: number, staffId?: string | null): Promise<Record<string, number>> {
+  const prefix = `${year}-${String(month + 1).padStart(2, '0')}-%`;
+  const rows = await (await getDb()).getAllAsync<{ visit_date: string; n: number }>(
+    `SELECT visit_date, COUNT(*) AS n FROM visits
+     WHERE visit_date LIKE ? AND deleted_at IS NULL AND status <> 'CANCELLED' AND (? IS NULL OR staff_id = ?)
+     GROUP BY visit_date`,
+    prefix,
+    staffId ?? null,
+    staffId ?? null,
+  );
+  return Object.fromEntries(rows.map((r) => [r.visit_date, r.n]));
+}
+
 export interface DayCounts {
   visits: number;
   pendingSync: number;

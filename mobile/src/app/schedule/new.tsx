@@ -21,10 +21,10 @@ import {
 import { getClient, getVisit, listStaff, saveRow } from '@/db/repo';
 import type { Client } from '@/db/types';
 import { longDate, shortDate, todayKey } from '@/lib/dates';
+import { SLOTS } from '@/lib/slots';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, radius, space } from '@/theme/tokens';
 
-const SLOTS = ['09:00 - 10:00', '10:00 - 11:00', '11:00 - 12:00', '14:00 - 15:00', '15:00 - 16:00', '16:00 - 17:00'] as const;
 
 interface Slot {
   client: Client | null;
@@ -38,13 +38,14 @@ interface Slot {
 export default function ScheduleVisit() {
   const { staff } = useAuth();
   const toast = useToast();
-  const params = useLocalSearchParams<{ clientId?: string; visitId?: string }>();
+  const params = useLocalSearchParams<{ clientId?: string; visitId?: string; date?: string; time?: string }>();
   const rescheduling = !!params.visitId;
 
-  const [date, setDate] = useState(todayKey());
+  const [date, setDate] = useState(params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : todayKey());
   const [showCal, setShowCal] = useState(false);
   const [address, setAddress] = useState('');
-  const [slots, setSlots] = useState<Slot[]>([{ client: null, time: '10:00 - 11:00' }]);
+  const startTime = params.time && (SLOTS as readonly string[]).includes(params.time) ? params.time : '10:00 - 11:00';
+  const [slots, setSlots] = useState<Slot[]>([{ client: null, time: startTime }]);
   const [pickerFor, setPickerFor] = useState<number | null>(null);
   const [workerId, setWorkerId] = useState<string | null>(staff?.id ?? null);
   const [confirmed, setConfirmed] = useState(false);
@@ -64,7 +65,7 @@ export default function ScheduleVisit() {
       } else if (params.clientId) {
         const c = await getClient(params.clientId);
         if (c) {
-          setSlots([{ client: c, time: '10:00 - 11:00' }]);
+          setSlots([{ client: c, time: startTime }]);
           setAddress(c.address ?? '');
         }
       }

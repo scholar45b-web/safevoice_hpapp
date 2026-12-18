@@ -24,6 +24,8 @@ export const color = {
   info: '#8FB8E6',
   moodBar: '#F08A3C',
   overlay: 'rgba(32, 50, 56, 0.45)',
+  /** Behind the helper menu: the feed fades right back. */
+  overlayStrong: 'rgba(32, 50, 56, 0.72)',
   footer: '#F1F5F5',
 } as const;
 
@@ -34,6 +36,25 @@ export const progress = {
   done: { fg: '#2E7D57', bg: '#DFF1E6', label: 'Done' },
 } as const;
 export type Progress = keyof typeof progress;
+
+/** Schedule calendar: how booked a day is (mockup 2: blue free, green has bookings, orange full). */
+export const dayTone = {
+  free: { bg: '#DCE9F8', border: '#3A74C4', fg: '#1F3E66', label: 'Free' },
+  some: { bg: '#DFF1E6', border: '#2E7D57', fg: '#1E5A3D', label: 'Has bookings' },
+  full: { bg: '#FBE3C8', border: '#D9822B', fg: '#7A4210', label: 'Full (6 of 6)' },
+} as const;
+export type DayTone = keyof typeof dayTone;
+
+/** Visit cards: new intakes stay reddish, done visits fade back. */
+export const visitTone = {
+  intakeBg: '#FBECEC',
+  intakeTint: '#F7D4D7',
+  intake: '#B3263A',
+  doneText: '#8A9A9E',
+  doneBar: '#8FBDBA',
+  freeBg: '#DCE9F8',
+  free: '#2C64B4',
+} as const;
 
 export const radius = { sm: 8, md: 12, lg: 20, pill: 999 } as const;
 

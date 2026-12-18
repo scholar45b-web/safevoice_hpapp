@@ -17,9 +17,11 @@ interface Props {
   overlay?: ReactNode;
   /** Lets a screen scroll to a part of itself (the visit form's section jump). */
   scrollRef?: Ref<ScrollViewInstance>;
+  /** Pinned above the scrolling content, full width (the Today and Schedule headers). */
+  header?: ReactNode;
 }
 
-export function Screen({ children, footer, scroll = true, banner = true, background = color.bg, contentStyle, overlay, scrollRef }: Props) {
+export function Screen({ children, footer, scroll = true, banner = true, background = color.bg, contentStyle, overlay, scrollRef, header }: Props) {
   const body = scroll ? (
     <ScrollView
       ref={scrollRef}
@@ -34,6 +36,7 @@ export function Screen({ children, footer, scroll = true, banner = true, backgro
   );
   return (
     <SafeAreaView style={[styles.fill, { backgroundColor: background }]} edges={['top', 'left', 'right', 'bottom']}>
+      {header}
       {banner && <OfflineBanner />}
       <View style={styles.fill}>{body}</View>
       {footer && <View style={styles.footer}>{footer}</View>}

@@ -39,3 +39,4 @@ export { SlotRow } from './SlotRow';
 export { Expandable } from './Expandable';
 export { Icon, hasIcon, splitIcon, type IconName } from './Icon';
 export { NightModeSwitch } from './NightModeSwitch';
+export { LoadingScreen } from './LoadingScreen';

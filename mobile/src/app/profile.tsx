@@ -60,6 +60,9 @@ export default function Profile() {
 
       <TranslatorSettings />
 
+      <Heading>About</Heading>
+      <ListRow icon="📖" title="Credits" subtitle="Who built SafeVoice and who helped" onPress={() => router.push('/credits')} />
+
       <View style={{ marginTop: space.xxl }}>
         <Button label="Log out" variant="danger" onPress={() => setConfirm(true)} />
       </View>

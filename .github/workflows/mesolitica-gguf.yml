@@ -1,0 +1,74 @@
+name: Mesolitica phone model
+
+# Converts Mesolitica's Malaysian Qwen2.5 0.5B (published only as safetensors) into a 4-bit GGUF that the
+# SafeVoice app can run on the phone with llama.rn, and attaches it to the models-v1 release of this repo.
+on:
+  push:
+    branches: [ci/mesolitica-gguf]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mesolitica-gguf
+  cancel-in-progress: true
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SRC: mesolitica/malaysian-Qwen2.5-0.5B-Instruct
+      OUT: malaysian-qwen2.5-0.5b-instruct-q4_k_m.gguf
+      TAG: models-v1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Get llama.cpp
+        run: git clone --depth 1 https://github.com/ggml-org/llama.cpp
+
+      - name: Install the converter
+        run: pip install -r llama.cpp/requirements/requirements-convert_hf_to_gguf.txt huggingface_hub
+
+      - name: Download the model from Hugging Face
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import snapshot_download
+          snapshot_download(os.environ['SRC'], local_dir='src',
+                            ignore_patterns=['lora-*', 'lora-*/*', '*.md', '.gitattributes'])
+          PY
+          ls -la src
+
+      - name: Convert to GGUF (16-bit)
+        run: python llama.cpp/convert_hf_to_gguf.py src --outtype f16 --outfile model-f16.gguf
+
+      - name: Build the quantizer
+        run: |
+          cmake -S llama.cpp -B build -DGGML_NATIVE=OFF -DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target llama-quantize -j 4
+
+      - name: Quantize to 4-bit (Q4_K_M, same as the Qwen files the app already uses)
+        run: |
+          ./build/bin/llama-quantize model-f16.gguf "$OUT" Q4_K_M
+          ls -l "$OUT"
+          sha256sum "$OUT" | tee "$OUT.sha256"
+
+      - name: Show the model's settings
+        run: python llama.cpp/gguf-py/gguf/scripts/gguf_dump.py --no-tensors "$OUT" | head -60 || true
+
+      - name: Publish on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="4-bit GGUF of ${SRC} (https://huggingface.co/${SRC}) for the SafeVoice phone app, made with llama.cpp. Base model: Qwen2.5-0.5B-Instruct (Apache-2.0). Mesolitica's model page does not state a licence for the fine-tune."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$OUT" "$OUT.sha256" --clobber
+          else
+            gh release create "$TAG" "$OUT" "$OUT.sha256" --title "Phone models v1" --notes "$NOTES"
+          fi

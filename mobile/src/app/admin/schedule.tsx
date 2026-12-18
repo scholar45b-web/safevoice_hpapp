@@ -22,7 +22,7 @@ export default function AdminSchedule() {
   const [type, setType] = useState<EventType>('DELIVERY');
   const [weekStart, setWeekStart] = useState(todayKey());
   const [day, setDay] = useState(todayKey());
-  const [view, setView] = useState<'week' | 'month'>('week');
+  const [view, setView] = useState<'week' | 'month'>('month');
   const [month, setMonth] = useState(() => todayKey().slice(0, 7));
   const { data: monthCounts = {} } = useQuery(() => eventCounts(`${month}-01`, `${month}-31`, type), [month, type]);
   const pickDay = (d: string) => {

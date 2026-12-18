@@ -3,6 +3,7 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button, TextField } from '@/components';
 import { formatPin, googleMapsUrl, parsePin, type Pin } from '@/lib/maps';
 import { useGpsPin } from '@/lib/useGpsPin';
+import { PinMap } from '@/features/map/PinMap';
 import { color, font, fs, space, touch } from '@/theme/tokens';
 
 interface Props {
@@ -45,6 +46,7 @@ export function CoordinatesRow({ pin, onChange, bare }: Props) {
 
   return (
     <View style={bare ? styles.bare : styles.box}>
+      {(bare || pin) && <PinMap pin={pin} onChange={onChange} />}
       {pin ? (
         <>
           <Text style={styles.k}>Coordinates</Text>

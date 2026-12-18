@@ -35,7 +35,7 @@ export function MoodCheck({ value, onChange, size = 'normal' }: { value: Mood | 
 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', gap: space.sm, marginBottom: space.lg, backgroundColor: color.moodBar, borderRadius: radius.md, padding: space.sm },
-  mood: { flex: 1, minHeight: touch.min + 24, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, backgroundColor: 'rgba(255,255,255,0.6)' },
+  mood: { flex: 1, minHeight: touch.min + 24, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, backgroundColor: color.surfaceMuted },
   moodLarge: { minHeight: 132 },
   on: { backgroundColor: color.surface, borderWidth: 2, borderColor: color.text },
   face: { fontSize: fs(30) },

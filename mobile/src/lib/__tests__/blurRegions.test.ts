@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { blurMode, boxFromDrag, parseRegions } from '../blurRegions';
+import { blurMode, boxFromDrag, fitPhoto, parseRegions } from '../blurRegions';
 
 describe('face blur boxes', () => {
   it('makes a box from a drag in any direction, clipped to the photo', () => {
@@ -19,5 +19,10 @@ describe('face blur boxes', () => {
     expect(blurMode({ kind: 'PHOTO', blur_faces: 1, blur_regions: null })).toBe('whole');
     expect(blurMode({ kind: 'PHOTO', blur_faces: 0, blur_regions: null })).toBe('none');
     expect(blurMode({ kind: 'DOCUMENT', blur_faces: 1, blur_regions: null })).toBe('none');
+  });
+  it('fits a tall or wide photo inside the space on screen', () => {
+    expect(fitPhoto(0.75, 300, 300)).toEqual({ width: 225, height: 300 });
+    expect(fitPhoto(2, 300, 300)).toEqual({ width: 300, height: 150 });
+    expect(fitPhoto(1, 0, 300)).toEqual({ width: 0, height: 0 });
   });
 });

@@ -1,0 +1,110 @@
+name: Android development build (live edits)
+
+# Builds "SafeVoice Dev": a debug build with expo-dev-client that loads the screens from `npx expo start`
+# on a laptop, so edits show on the phone in seconds. Saved on the dev-builds branch. Rebuild only when a
+# native package is added or app.json / app.config.ts changes.
+on:
+  push:
+    branches: [ci/dev-client]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dev-client
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Install dependencies
+        run: npm ci 2>&1 | tee -a /tmp/build.log; exit ${PIPESTATUS[0]}
+        shell: bash
+
+      - name: Generate the native Android project
+        env:
+          APP_VARIANT: development
+        run: npx expo prebuild --platform android --no-install 2>&1 | tee -a /tmp/build.log; exit ${PIPESTATUS[0]}
+        shell: bash
+
+      # 64-bit and 32-bit ARM phones: some budget phones (vivo, for one) run 32-bit Android on a 64-bit chip.
+      # llama.rn skips 32-bit, so the phone AI is 64-bit only; the rest of the app runs on both.
+      # Legacy packaging compresses the native libraries and unpacks them at install, which some phone
+      # installers handle better than libraries stored uncompressed, and it makes the download smaller.
+      - name: Build the development APK (64-bit and 32-bit ARM phones)
+        env:
+          APP_VARIANT: development
+        working-directory: mobile/android
+        run: ./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a,armeabi-v7a -Pexpo.useLegacyPackaging=true --no-daemon 2>&1 | tee -a /tmp/build.log; exit ${PIPESTATUS[0]}
+        shell: bash
+
+      - name: List the native libraries in the APK
+        working-directory: .
+        run: |
+          APK=$(ls mobile/android/app/build/outputs/apk/debug/*.apk | head -1)
+          unzip -l "$APK" | awk '$4 ~ /^lib\// {split($4,a,"/"); n[a[2]]++} END {for (k in n) print k, n[k], "libraries"}' | tee -a /tmp/build.log
+          unzip -p "$APK" AndroidManifest.xml | strings -el | grep -iE 'extractNativeLibs|minSdk' | tee -a /tmp/build.log || true
+
+      - name: Save the APK on the dev-builds branch
+        working-directory: .
+        run: |
+          set -e
+          APK=$(ls mobile/android/app/build/outputs/apk/debug/*.apk | head -1)
+          ls -l "$APK" | tee -a /tmp/build.log
+          SRC_SHA=$(git rev-parse --short HEAD)
+          SIZE=$(stat -c %s "$APK")
+          mkdir /tmp/out
+          # llama.rn's native libraries make the APK bigger than GitHub's 100 MB file limit,
+          # so it is saved in 90 MB parts. Join them with: cat SafeVoice-dev.apk.part-* > SafeVoice-dev.apk
+          split -b 90m -d "$APK" /tmp/out/SafeVoice-dev.apk.part-
+          sha256sum "$APK" | cut -d' ' -f1 > /tmp/out/SafeVoice-dev.apk.sha256
+          cd /tmp/out
+          printf 'Built from %s (%s) at %s. APK size %s bytes. Join: cat SafeVoice-dev.apk.part-* > SafeVoice-dev.apk\n' "$GITHUB_REF_NAME" "$SRC_SHA" "$(date -u +%FT%TZ)" "$SIZE" > BUILD.txt
+          git init -q -b dev-builds
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add SafeVoice-dev.apk.part-* SafeVoice-dev.apk.sha256 BUILD.txt
+          git commit -qm "Development APK from $SRC_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dev-builds
+
+      - name: Save the build log on the dev-build-logs branch
+        if: always()
+        working-directory: .
+        run: |
+          mkdir -p /tmp/log && cd /tmp/log
+          { echo "Run $GITHUB_RUN_ID, commit $(cd $GITHUB_WORKSPACE && git rev-parse --short HEAD), $(date -u +%FT%TZ)"; df -h /; free -m; echo; tail -c 400000 /tmp/build.log 2>/dev/null; } > build-log.txt
+          grep -nE 'FAILURE|error:|Error:|What went wrong|BUILD FAILED|ERR!' /tmp/build.log 2>/dev/null | tail -200 > errors.txt || true
+          git init -q -b dev-build-logs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add build-log.txt errors.txt
+          git commit -qm "Build log for run $GITHUB_RUN_ID"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dev-build-logs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SafeVoice-dev-apk
+          path: mobile/android/app/build/outputs/apk/debug/*.apk

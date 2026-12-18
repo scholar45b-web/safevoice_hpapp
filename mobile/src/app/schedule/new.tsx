@@ -21,6 +21,9 @@ import {
 import { getClient, getVisit, listStaff, saveRow } from '@/db/repo';
 import type { Client } from '@/db/types';
 import { longDate, shortDate, todayKey } from '@/lib/dates';
+import { AddressSearch } from '@/features/clients/AddressSearch';
+import { CoordinatesRow } from '@/features/clients/CoordinatesRow';
+import { formatPin, pinOf, type Pin } from '@/lib/maps';
 import { SLOTS } from '@/lib/slots';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, radius, space } from '@/theme/tokens';
@@ -44,6 +47,7 @@ export default function ScheduleVisit() {
   const [date, setDate] = useState(params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : todayKey());
   const [showCal, setShowCal] = useState(false);
   const [address, setAddress] = useState('');
+  const [pin, setPin] = useState<Pin | null>(null);
   const startTime = params.time && (SLOTS as readonly string[]).includes(params.time) ? params.time : '10:00 - 11:00';
   const [slots, setSlots] = useState<Slot[]>([{ client: null, time: startTime }]);
   const [pickerFor, setPickerFor] = useState<number | null>(null);
@@ -67,12 +71,15 @@ export default function ScheduleVisit() {
         if (c) {
           setSlots([{ client: c, time: startTime }]);
           setAddress(c.address ?? '');
+          if (!c.address) setPin(pinOf(c));
         }
       }
     })();
   }, [params.visitId, params.clientId]);
 
-  const ready = slots.every((s) => s.client && s.time.trim()) && confirmed && !!address.trim();
+  // Coordinates stand in for an address the place doesn't have; with both, they ride along for directions.
+  const place = [address.trim(), pin ? formatPin(pin) : ''].filter(Boolean).join(' · ');
+  const ready = slots.every((s) => s.client && s.time.trim()) && confirmed && !!place;
   const worker = staffList.find((s) => s.id === workerId);
 
   const save = async () => {
@@ -85,7 +92,7 @@ export default function ScheduleVisit() {
           staff_id: workerId,
           visit_date: date,
           time_slot: s.time.trim(),
-          address: address.trim(),
+          address: place,
           type: rescheduling ? 'FOLLOW_UP' : 'INITIAL',
           status: 'CONFIRMED',
           phone_confirmed: 1,
@@ -131,7 +138,14 @@ export default function ScheduleVisit() {
         />
       )}
 
-      <TextField label="Address" value={address} onChangeText={setAddress} placeholder="e.g. Kota Samarahan" />
+      <AddressSearch
+        label="Visit address"
+        address={address}
+        onAddress={setAddress}
+        onPick={() => {}}
+        manualHelper="Leave empty if the place has no address, and add coordinates below."
+      />
+      <CoordinatesRow pin={pin} onChange={setPin} />
 
       {slots.map((s, i) => (
         <View key={i} style={styles.slot}>

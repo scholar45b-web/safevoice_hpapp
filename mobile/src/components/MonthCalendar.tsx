@@ -111,9 +111,9 @@ const styles = StyleSheet.create({
   today: { borderWidth: 1.5, borderColor: color.primary },
   day: { fontFamily: font.regular, fontSize: 14, color: color.text },
   bare: { marginBottom: space.md },
-  toneCell: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm + 2, borderWidth: 1.5, margin: 3 },
+  toneCell: { flex: 1, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm + 2, borderWidth: 1.5, margin: 3 },
   toneSel: { borderWidth: 3, borderColor: color.text },
-  toneDay: { fontFamily: font.medium, fontSize: 17 },
+  toneDay: { fontFamily: font.medium, fontSize: 15 },
   dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: color.primary, marginTop: 2 },
 });
 

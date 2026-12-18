@@ -8,11 +8,8 @@ export function SlotRow({ time, visit, onPress, onMore }: { time: string; visit?
   if (!visit)
     return (
       <Pressable onPress={onPress} style={[styles.row, styles.free]} accessibilityRole="button" accessibilityLabel={`${time}, free. Tap to book`}>
-        <Text style={[styles.time, { color: visitTone.free }]}>{time}</Text>
-        <View style={styles.body}>
-          <Text style={[styles.name, { color: visitTone.free }]}>Free</Text>
-          <Text style={styles.sub}>Tap to book</Text>
-        </View>
+        <Text style={[styles.freeTime]}>{time}</Text>
+        <Text style={styles.freeText}>Free · tap to book</Text>
         <Text style={styles.plus}>+</Text>
       </Pressable>
     );
@@ -54,13 +51,25 @@ const styles = StyleSheet.create({
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: 76 },
   intake: { backgroundColor: visitTone.intakeBg, borderLeftColor: visitTone.intake },
   done: { borderLeftColor: visitTone.doneBar, backgroundColor: color.bg },
-  free: { backgroundColor: visitTone.freeBg, borderColor: visitTone.free, borderWidth: 1.5, borderStyle: 'dashed', borderLeftWidth: 5, borderLeftColor: visitTone.free, paddingRight: space.lg },
+  free: {
+    minHeight: touch.min,
+    backgroundColor: visitTone.freeBg,
+    borderColor: visitTone.free,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderLeftWidth: 4,
+    borderLeftColor: visitTone.free,
+    paddingRight: space.lg,
+    marginBottom: space.xs + 2,
+  },
+  freeTime: { width: 76, fontFamily: font.medium, fontSize: 14, color: visitTone.free },
+  freeText: { flex: 1, fontFamily: font.medium, fontSize: 14, color: visitTone.free },
   time: { width: 76, fontFamily: font.semibold, fontSize: 17, color: color.primary },
   body: { flex: 1, paddingVertical: space.sm },
   name: { fontFamily: font.semibold, fontSize: 18, color: color.text },
   sub: { fontFamily: font.regular, fontSize: 14, color: color.textMuted, marginTop: 2 },
   faded: { color: visitTone.doneText },
-  plus: { fontSize: 28, color: visitTone.free, fontFamily: font.semibold },
+  plus: { fontSize: 22, color: visitTone.free, fontFamily: font.semibold },
   more: { width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center', marginRight: space.xs },
   moreText: { fontSize: 22, color: color.textMuted },
 });

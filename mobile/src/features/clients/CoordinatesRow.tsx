@@ -1,0 +1,76 @@
+import { useState } from 'react';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Button, TextField } from '@/components';
+import { formatPin, googleMapsUrl, parsePin, type Pin } from '@/lib/maps';
+import { color, font, space, touch } from '@/theme/tokens';
+
+interface Props {
+  pin: Pin | null;
+  /** Called with the pin, or null when the caseworker removes it. */
+  onChange: (pin: Pin | null) => void;
+}
+
+/**
+ * For a place with no address (a longhouse, a farm hut): paste or type coordinates from Google Maps.
+ * Closed until the caseworker asks for it, so the usual case stays one field.
+ */
+export function CoordinatesRow({ pin, onChange }: Props) {
+  const [open, setOpen] = useState(!!pin);
+  const [typed, setTyped] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const url = googleMapsUrl(pin, null);
+
+  const use = () => {
+    const p = parsePin(typed);
+    if ('error' in p) return setError(p.error);
+    setError(null);
+    setTyped('');
+    onChange(p);
+  };
+
+  if (!open)
+    return (
+      <Pressable onPress={() => setOpen(true)} style={styles.add} accessibilityRole="button" accessibilityHint="Adds a row for coordinates">
+        <Text style={styles.addText}>＋ No address? Add coordinates instead</Text>
+      </Pressable>
+    );
+
+  return (
+    <View style={styles.box}>
+      {pin ? (
+        <>
+          <Text style={styles.k}>Coordinates</Text>
+          <Text style={styles.v}>{formatPin(pin)}</Text>
+          <View style={styles.row}>
+            {url && <Button label="Open in Google Maps" variant="secondary" onPress={() => void Linking.openURL(url)} style={styles.half} />}
+            <Button label="Remove" variant="secondary" onPress={() => onChange(null)} style={styles.half} />
+          </View>
+        </>
+      ) : (
+        <>
+          <TextField
+            label="Coordinates"
+            value={typed}
+            onChangeText={setTyped}
+            placeholder="1.5535, 110.3593"
+            helper="In Google Maps, press and hold the place, then copy the numbers at the top."
+            error={error}
+            onSubmitEditing={use}
+            containerStyle={{ marginBottom: space.sm }}
+          />
+          <Button label="Use these coordinates" variant="soft" onPress={use} disabled={!typed.trim()} />
+        </>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  add: { minHeight: touch.min, justifyContent: 'center', marginTop: -space.sm, marginBottom: space.md },
+  addText: { fontFamily: font.semibold, fontSize: 15, color: color.primary },
+  box: { borderTopWidth: 1, borderTopColor: color.divider, paddingTop: space.md, marginBottom: space.lg, gap: space.sm },
+  k: { fontFamily: font.medium, fontSize: 12, color: color.textMuted },
+  v: { fontFamily: font.semibold, fontSize: 16, color: color.text },
+  row: { flexDirection: 'row', gap: space.sm },
+  half: { flex: 1 },
+});

@@ -46,6 +46,7 @@ export default function Schedule() {
           <Text style={styles.backText}>‹ Back</Text>
         </Pressable>
       </View>
+      <Button label="＋ Add booking" onPress={() => router.push({ pathname: '/schedule/new', params: { date } })} style={styles.add} />
       <MonthCalendar bare selected={date} onSelect={setDate} onMonthChange={(y, m) => setMonth([y, m])} toneFor={(k) => dayToneFor(counts[k] ?? 0)} />
       <DayToneLegend />
 
@@ -118,6 +119,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: font.bold, fontSize: 24, color: color.text, flex: 1 },
   back: { minHeight: touch.min, minWidth: touch.min, justifyContent: 'center', alignItems: 'flex-end' },
   backText: { fontFamily: font.semibold, fontSize: 16, color: color.primary },
+  add: { marginBottom: space.md },
   dayRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', borderTopWidth: 1, borderTopColor: color.divider, paddingTop: space.md, marginBottom: space.md },
   day: { fontFamily: font.bold, fontSize: 20, color: color.text },
   count: { fontFamily: font.regular, fontSize: 15, color: color.textMuted },

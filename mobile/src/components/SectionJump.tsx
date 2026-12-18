@@ -23,7 +23,7 @@ interface Props {
 
 const HANDLE_H = 64;
 const HIDE_AFTER = 1500;
-/** While scrolling, the section names show faintly (75% see-through) and only briefly. */
+/** While scrolling, the section names show half see-through and only briefly. */
 const LIST_PASSING = 0.5;
 const LIST_HIDE_AFTER = 800;
 

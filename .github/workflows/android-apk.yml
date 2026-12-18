@@ -62,16 +62,19 @@ jobs:
           set -e
           APK=$(ls mobile/android/app/build/outputs/apk/release/*.apk | head -1)
           ls -l "$APK" | tee -a /tmp/build.log
-          SIZE=$(stat -c %s "$APK")
-          if [ "$SIZE" -gt 99000000 ]; then echo "APK is over GitHub's 100 MB file limit"; exit 1; fi
           SRC_SHA=$(git rev-parse --short HEAD)
-          mkdir /tmp/out && cp "$APK" /tmp/out/SafeVoice.apk
+          SIZE=$(stat -c %s "$APK")
+          mkdir /tmp/out
+          # llama.rn's native libraries make the APK bigger than GitHub's 100 MB file limit,
+          # so it is saved in 90 MB parts. Join them with: cat SafeVoice.apk.part-* > SafeVoice.apk
+          split -b 90m -d "$APK" /tmp/out/SafeVoice.apk.part-
+          sha256sum "$APK" | cut -d' ' -f1 > /tmp/out/SafeVoice.apk.sha256
           cd /tmp/out
-          printf 'Built from %s (%s) at %s\n' "$GITHUB_REF_NAME" "$SRC_SHA" "$(date -u +%FT%TZ)" > BUILD.txt
+          printf 'Built from %s (%s) at %s. APK size %s bytes. Join: cat SafeVoice.apk.part-* > SafeVoice.apk\n' "$GITHUB_REF_NAME" "$SRC_SHA" "$(date -u +%FT%TZ)" "$SIZE" > BUILD.txt
           git init -q -b apk-builds
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-          git add SafeVoice.apk BUILD.txt
+          git add SafeVoice.apk.part-* SafeVoice.apk.sha256 BUILD.txt
           git commit -qm "Test APK from $SRC_SHA"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-builds
 

@@ -4,7 +4,9 @@ import { listSentReports } from '@/db/repo';
 import { dmy } from '@/features/report/reportDraft';
 import { useQuery } from '@/lib/useQuery';
 
-/** Admin only: the visit reports caseworkers have sent, newest first. */
+const STATUS: Record<string, string> = { SENT: 'New', READ: 'Opened', APPROVED: 'Approved', REJECTED: 'Sent back' };
+
+/** Admin only: every visit report caseworkers have sent, newest first, with where each one stands. */
 export default function ReportInbox() {
   const { data: reports = [] } = useQuery(listSentReports, []);
   const unread = reports.filter((r) => r.status === 'SENT').length;
@@ -17,9 +19,9 @@ export default function ReportInbox() {
       {reports.map((r) => (
         <ListRow
           key={r.id}
-          icon={r.status === 'SENT' ? '🔵' : '📄'}
+          icon="📄"
           title={`${r.client_name}${r.client_no ? ` · ${r.client_no}` : ''}`}
-          subtitle={`${r.staff_name ?? 'Caseworker'} · ${dmy(r.report_date)}${r.status === 'SENT' ? ' · New' : ''}`}
+          subtitle={`${r.staff_name ?? 'Caseworker'} · ${dmy(r.report_date)} · ${STATUS[r.status] ?? r.status}`}
           onPress={() => router.push({ pathname: '/report/[id]', params: { id: r.id } })}
         />
       ))}

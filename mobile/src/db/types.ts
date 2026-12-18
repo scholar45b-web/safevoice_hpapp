@@ -6,7 +6,10 @@ export interface Staff {
   branch: string | null;
   phone: string | null;
   staff_no: string | null;
-  email?: string;
+  /** Only on an admin's phone (and on the signed-in person's own record). */
+  email?: string | null;
+  /** 0 = switched off by the admin; can't sign in. */
+  active?: number;
 }
 
 interface Synced {
@@ -149,7 +152,7 @@ export interface BlurRegion {
   h: number;
 }
 
-export type ReportStatus = 'DRAFT' | 'SENT' | 'READ';
+export type ReportStatus = 'DRAFT' | 'SENT' | 'READ' | 'APPROVED' | 'REJECTED';
 /** A short Social Work Report for one visit, drafted from the transcript and sent to the admin. */
 export interface Report extends Synced {
   visit_id: string;
@@ -170,9 +173,81 @@ export interface Report extends Synced {
   sent_at: string | null;
   read_at: string | null;
   read_by: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  /** Why the admin sent it back; always set when status is REJECTED. */
+  review_note: string | null;
 }
 export interface ReportWithClient extends Report {
   client_name: string;
   client_no: string | null;
   staff_name: string | null;
+}
+
+// ---------- Admin side ----------
+export type ReviewAction = 'APPROVE' | 'REJECT' | 'EDIT';
+export interface ReportReview extends Synced {
+  report_id: string;
+  admin_id: string;
+  action: ReviewAction;
+  reason: string | null;
+  /** JSON list of the report parts the admin changed. */
+  changed_fields: string | null;
+}
+
+export type DonationType = 'MONEY' | 'GOODS';
+export type DonationMethod = 'CASH' | 'BANK_TRANSFER' | 'ONLINE' | 'CHEQUE' | 'IN_KIND';
+export interface Donation extends Synced {
+  donor_id: string | null;
+  /** Shown when there is no donor record, e.g. "Walk-in donor". */
+  donor_name: string | null;
+  received_on: string;
+  type: DonationType;
+  amount: number | null;
+  method: DonationMethod | null;
+  reference_no: string | null;
+  goods_description: string | null;
+  purpose: string | null;
+  notes: string | null;
+}
+
+export interface Volunteer extends Synced {
+  name: string;
+  phone: string;
+  area: string | null;
+  has_vehicle: number;
+  /** Comma list such as SAT,SUN. */
+  available_days: string | null;
+  active: number;
+  notes: string | null;
+}
+
+export type EventType = 'MEETING' | 'EVENT' | 'DELIVERY';
+export interface CalendarEvent extends Synced {
+  type: EventType;
+  title: string;
+  event_date: string;
+  start_time: string | null;
+  end_time: string | null;
+  location: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  client_id: string | null;
+  goods_description: string | null;
+  volunteers_needed: number;
+  status: 'PLANNED' | 'DONE' | 'CANCELLED';
+  notes: string | null;
+}
+export interface EventWithHelp extends CalendarEvent {
+  client_name: string | null;
+  confirmed: number;
+  /** First confirmed volunteer's name, for the card. */
+  helper_name: string | null;
+}
+
+export type HelpStatus = 'ASKED' | 'CONFIRMED' | 'DECLINED';
+export interface VolunteerForEvent extends Volunteer {
+  help_id: string | null;
+  help_status: HelpStatus | null;
+  called_at: string | null;
 }

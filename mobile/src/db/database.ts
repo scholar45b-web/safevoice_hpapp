@@ -41,5 +41,7 @@ export async function clearLocalData(): Promise<void> {
   await db.execAsync(`
     DELETE FROM outbox; DELETE FROM media; DELETE FROM recordings; DELETE FROM consents; DELETE FROM visit_notes;
     DELETE FROM visits; DELETE FROM family_members; DELETE FROM clients; DELETE FROM staff; DELETE FROM meta;
+    DELETE FROM reports; DELETE FROM report_reviews; DELETE FROM donations; DELETE FROM donors; DELETE FROM volunteers;
+    DELETE FROM events; DELETE FROM event_staff; DELETE FROM event_volunteers;
   `);
 }

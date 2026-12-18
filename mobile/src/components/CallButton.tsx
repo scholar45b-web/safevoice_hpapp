@@ -14,18 +14,22 @@ export function CallButton({
   name,
   clientId,
   onMissing,
+  onCalled,
 }: {
   phone: string | null | undefined;
   name: string;
   clientId?: string;
   /** With no number saved, the button still works: it opens where the number can be added. */
   onMissing?: () => void;
+  /** After the dialer opens, for screens that note who was called (the admin's volunteer list). */
+  onCalled?: () => void;
 }) {
   const url = telUrl(phone);
   const call = () => {
     if (!url) return onMissing?.();
     void Linking.openURL(url).then(() => {
       if (clientId) void showCallNotesPrompt(clientId);
+      onCalled?.();
     });
   };
   return (

@@ -79,6 +79,11 @@ export default function Workspace() {
         <>
           <Heading>Admin</Heading>
           <ListRow icon="📋" title="Visit reports" subtitle="Reports caseworkers have sent" onPress={() => router.push('/report/inbox')} />
+          <ListRow icon="📅" title="Admin schedule" subtitle="Meetings, events and deliveries" onPress={() => router.push('/admin/schedule')} />
+          <ListRow icon="📊" title="Funds and donations" subtitle="What came in, day by day" onPress={() => router.push('/admin/donations')} />
+          <ListRow icon="🤝" title="Volunteers" subtitle="Who to call for deliveries and events" onPress={() => router.push('/admin/volunteers')} />
+          <ListRow icon="👤" title="Social workers" subtitle="Accounts, sign-in email and password" onPress={() => router.push('/admin/staff')} />
+          <ListRow icon="🔍" title="History check" subtitle="Find earlier records by IC or name" onPress={() => router.push('/admin/history')} />
         </>
       )}
 

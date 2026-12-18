@@ -158,10 +158,15 @@ async function pull(): Promise<void> {
     await db.withTransactionAsync(async () => {
       for (const s of result.staff) {
         await db.runAsync(
-          `INSERT INTO staff (id, name, role, area, branch, phone, staff_no) VALUES (?, ?, ?, ?, ?, ?, ?)
+          // email and active only come to an admin's phone; a caseworker's copy keeps them empty.
+          `INSERT INTO staff (id, name, role, area, branch, phone, staff_no, email, active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET name = excluded.name, role = excluded.role, area = excluded.area,
-             branch = excluded.branch, phone = excluded.phone, staff_no = excluded.staff_no`,
-          [s.id, s.name, s.role, s.area, s.branch, s.phone, s.staff_no].map((v) => (v ?? null) as string | null),
+             branch = excluded.branch, phone = excluded.phone, staff_no = excluded.staff_no, email = excluded.email,
+             active = excluded.active`,
+          [
+            ...[s.id, s.name, s.role, s.area, s.branch, s.phone, s.staff_no, s.email].map((v) => (v ?? null) as string | null),
+            s.active === undefined ? 1 : Number(s.active),
+          ],
         );
       }
       for (const table of TABLE_ORDER) {

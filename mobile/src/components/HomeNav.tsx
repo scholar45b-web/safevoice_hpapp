@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useAuth } from '@/auth/AuthContext';
 import { color, font, fs, radius, space, touch } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 
@@ -18,6 +19,14 @@ const HELPERS = [
   { key: 'reports', label: 'Reports', icon: '📊', go: () => router.push('/voice-notes'), hint: 'Visit notes and voice transcripts' },
 ] as const;
 
+/** The admin's helper hand: the databases under Hope Place, plus volunteers and donations. */
+const ADMIN_HELPERS = [
+  { key: 'clients', label: 'Clients', icon: '👥', go: () => router.push('/clients'), hint: 'Every client at Hope Place' },
+  { key: 'staff', label: 'Social workers', icon: '👤', go: () => router.push('/admin/staff'), hint: 'Caseworker accounts, email and password' },
+  { key: 'volunteers', label: 'Volunteers', icon: '🤝', go: () => router.push('/admin/volunteers'), hint: 'Volunteer list with call buttons' },
+  { key: 'donations', label: 'Donations', icon: '📊', go: () => router.push('/admin/donations'), hint: 'Funds and donations by day' },
+] as const;
+
 /** Space a screen leaves at the bottom so its last card isn't hidden under this bar. */
 export const HOME_NAV_SPACE = 150;
 
@@ -26,6 +35,10 @@ export const HOME_NAV_SPACE = 150;
  * The hand dims the screen and fans out Schedule, Clients, House visit and Reports; it turns into ✕ to close.
  */
 export function HomeNav({ active }: { active: Tab }) {
+  const { staff } = useAuth();
+  const admin = staff?.role === 'ADMIN';
+  const helpers = admin ? ADMIN_HELPERS : HELPERS;
+  const schedulePath = admin ? '/admin/schedule' : '/schedule';
   const [open, setOpen] = useState(false);
   const anim = useRef(new Animated.Value(0)).current;
 
@@ -43,7 +56,7 @@ export function HomeNav({ active }: { active: Tab }) {
     toggle(false);
     if (tab === active) return;
     if (tab === 'today') router.dismissTo('/dashboard');
-    else router.push('/schedule');
+    else router.push(schedulePath);
   };
 
   return (
@@ -52,7 +65,7 @@ export function HomeNav({ active }: { active: Tab }) {
       <View style={styles.wrap} pointerEvents="box-none">
         {open && (
           <View style={styles.fan} pointerEvents="box-none">
-            {HELPERS.map((h, i) => (
+            {helpers.map((h, i) => (
               <Animated.View
                 key={h.key}
                 style={{ opacity: anim, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [40 + 10 * Math.abs(i - 1.5), 0] }) }] }}
@@ -87,7 +100,7 @@ export function HomeNav({ active }: { active: Tab }) {
             style={[styles.hand, open && styles.handOpen]}
             accessibilityRole="button"
             accessibilityState={{ expanded: open }}
-            accessibilityLabel={open ? 'Close the helper menu' : 'Helper: schedule, clients, house visit and reports'}
+            accessibilityLabel={open ? 'Close the helper menu' : admin ? 'Helper: clients, social workers, volunteers and donations' : 'Helper: schedule, clients, house visit and reports'}
           >
             {open ? <Text style={styles.close}>✕</Text> : <Icon name="🤝" size={34} tint={color.textOnPrimary} />}
           </Pressable>

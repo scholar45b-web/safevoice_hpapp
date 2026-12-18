@@ -42,3 +42,9 @@ export function blurMode(m: { kind: string; blur_faces: number; blur_regions: st
   if (m.kind === 'DOCUMENT' || !m.blur_faces) return 'none';
   return parseRegions(m.blur_regions).length ? 'regions' : 'whole';
 }
+
+/** The largest size a photo of shape `ratio` (width / height) can be drawn at inside an area, without cropping. */
+export function fitPhoto(ratio: number, areaW: number, areaH: number): { width: number; height: number } {
+  if (ratio <= 0 || areaW <= 0 || areaH <= 0) return { width: 0, height: 0 };
+  return areaW / areaH > ratio ? { width: areaH * ratio, height: areaH } : { width: areaW, height: areaW / ratio };
+}

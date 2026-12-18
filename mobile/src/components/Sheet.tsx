@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, font, radius, space } from '@/theme/tokens';
 
 interface Props {
@@ -12,11 +13,13 @@ interface Props {
 }
 
 export function Sheet({ visible, title, onClose, children, scroll }: Props) {
+  // The sheet draws under the phone's own buttons bar, so its last row is padded clear of it.
+  const { bottom } = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.fill}>
         <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close" />
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { paddingBottom: space.xl + bottom }]}>
           <View style={styles.handle} />
           <Text style={styles.title}>{title}</Text>
           {scroll ? (

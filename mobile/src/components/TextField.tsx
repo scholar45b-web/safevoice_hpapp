@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 
 interface Props extends TextInputProps {
   label: string;
@@ -32,7 +32,7 @@ export function TextField({ label, error, helper, containerStyle, right, multili
 
 const styles = StyleSheet.create({
   wrap: { marginBottom: space.lg },
-  label: { fontFamily: font.medium, fontSize: 13, color: color.text, marginBottom: 6 },
+  label: { fontFamily: font.medium, fontSize: fs(13), color: color.text, marginBottom: 6 },
   box: {
     minHeight: 52,
     borderRadius: radius.sm,
@@ -46,8 +46,8 @@ const styles = StyleSheet.create({
   multi: { minHeight: 96, alignItems: 'flex-start', paddingVertical: space.md },
   errorBox: { borderColor: color.danger, borderWidth: 1.5 },
   readOnly: { backgroundColor: '#F3F7F7' },
-  input: { flex: 1, fontFamily: font.regular, fontSize: 16, color: color.text, paddingVertical: 12 },
+  input: { flex: 1, fontFamily: font.regular, fontSize: fs(16), color: color.text, paddingVertical: 12 },
   inputMulti: { textAlignVertical: 'top', paddingVertical: 0 },
-  error: { color: color.danger, fontFamily: font.medium, fontSize: 12, marginTop: 4 },
-  helper: { color: color.textMuted, fontFamily: font.regular, fontSize: 12, marginTop: 4 },
+  error: { color: color.danger, fontFamily: font.medium, fontSize: fs(12), marginTop: 4 },
+  helper: { color: color.textMuted, fontFamily: font.regular, fontSize: fs(12), marginTop: 4 },
 });

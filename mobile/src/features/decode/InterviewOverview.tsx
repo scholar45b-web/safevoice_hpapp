@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, font, radius, space, touch } from '@/theme/tokens';
+import { color, font, fs, radius, space, touch } from '@/theme/tokens';
 import type { Block } from './blocks';
 import type { Statement } from './prompt';
 
@@ -54,16 +54,16 @@ export function TranscriptBlocks({ blocks, focus, onLayoutBlock }: { blocks: Blo
 
 const styles = StyleSheet.create({
   card: { backgroundColor: color.surface, borderRadius: radius.md, borderWidth: 1, borderColor: color.border, paddingHorizontal: space.lg, paddingTop: space.md },
-  k: { fontFamily: font.semibold, fontSize: 11, letterSpacing: 2, color: color.primary, marginBottom: space.xs },
+  k: { fontFamily: font.semibold, fontSize: fs(11), letterSpacing: 2, color: color.primary, marginBottom: space.xs },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: touch.min + 8, paddingVertical: space.sm, gap: space.sm },
   pressed: { backgroundColor: color.primaryTint },
   divider: { borderTopWidth: 1, borderTopColor: color.divider },
   main: { flex: 1 },
-  statement: { fontFamily: font.regular, fontSize: 16, lineHeight: 22, color: color.text },
-  when: { fontFamily: font.regular, fontSize: 12, color: color.textMuted, marginTop: 2 },
-  chev: { fontFamily: font.semibold, fontSize: 24, color: color.primary, width: 24, textAlign: 'center' },
+  statement: { fontFamily: font.regular, fontSize: fs(16), lineHeight: fs(22), color: color.text },
+  when: { fontFamily: font.regular, fontSize: fs(12), color: color.textMuted, marginTop: 2 },
+  chev: { fontFamily: font.semibold, fontSize: fs(24), color: color.primary, width: 24, textAlign: 'center' },
   block: { borderLeftWidth: 4, borderLeftColor: color.border, paddingLeft: space.md, paddingVertical: space.sm, marginBottom: space.md },
   focus: { borderLeftColor: color.primary, backgroundColor: color.primaryTint, borderRadius: radius.sm },
-  time: { fontFamily: font.semibold, fontSize: 12, color: color.primary, marginBottom: space.xs },
-  original: { fontFamily: font.regular, fontSize: 16, lineHeight: 24, color: color.text },
+  time: { fontFamily: font.semibold, fontSize: fs(12), color: color.primary, marginBottom: space.xs },
+  original: { fontFamily: font.regular, fontSize: fs(16), lineHeight: fs(24), color: color.text },
 });

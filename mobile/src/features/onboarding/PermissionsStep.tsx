@@ -3,7 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button, Subtitle, Title } from '@/components';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 
 type State = 'ask' | 'allowed' | 'later' | 'denied';
 const LINE: Record<State, string> = {
@@ -47,8 +47,8 @@ export function PermissionsStep() {
 
 const styles = StyleSheet.create({
   box: { backgroundColor: color.surface, borderRadius: radius.md, borderWidth: 1, borderColor: color.border, padding: space.lg, gap: space.sm, marginBottom: space.md },
-  title: { fontFamily: font.semibold, fontSize: 15, color: color.text },
-  why: { fontFamily: font.regular, fontSize: 13, color: color.textMuted },
+  title: { fontFamily: font.semibold, fontSize: fs(15), color: color.text },
+  why: { fontFamily: font.regular, fontSize: fs(13), color: color.textMuted },
   ok: { color: color.primary, fontFamily: font.medium },
   row: { flexDirection: 'row', gap: space.sm },
   btn: { flex: 1 },

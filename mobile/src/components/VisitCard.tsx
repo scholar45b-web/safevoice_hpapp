@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { VisitType, VisitWithClient } from '@/db/types';
-import { color, font, radius, space, visitTone } from '@/theme/tokens';
+import { color, font, fs, radius, space, visitTone } from '@/theme/tokens';
 
 const TYPE_LABEL: Record<VisitType, string> = { INITIAL: 'New intake', FOLLOW_UP: 'Follow-up', REASSESSMENT: 'Reassessment' };
 export const visitTypeLabel = (t: VisitType) => TYPE_LABEL[t] ?? 'Visit';
@@ -54,14 +54,14 @@ const styles = StyleSheet.create({
   intakeCard: { backgroundColor: visitTone.intakeBg, borderLeftColor: visitTone.intake },
   doneCard: { borderLeftColor: visitTone.doneBar, elevation: 0, shadowOpacity: 0 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm, marginBottom: space.xs },
-  time: { fontFamily: font.semibold, fontSize: 15, color: color.primary, backgroundColor: color.primaryTint, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 3, overflow: 'hidden' },
+  time: { fontFamily: font.semibold, fontSize: fs(15), color: color.primary, backgroundColor: color.primaryTint, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 3, overflow: 'hidden' },
   intakeTime: { color: visitTone.intake, backgroundColor: visitTone.intakeTint },
   doneTime: { color: visitTone.doneText },
-  badge: { fontFamily: font.semibold, fontSize: 11, letterSpacing: 1.5, color: color.text, borderWidth: 1, borderColor: color.border, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 4, overflow: 'hidden' },
+  badge: { fontFamily: font.semibold, fontSize: fs(11), letterSpacing: 1.5, color: color.text, borderWidth: 1, borderColor: color.border, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 4, overflow: 'hidden' },
   intakeBadge: { color: visitTone.intake, backgroundColor: visitTone.intakeTint, borderColor: visitTone.intakeTint },
-  name: { fontFamily: font.bold, fontSize: 20, color: color.text },
-  place: { fontFamily: font.regular, fontSize: 14, color: color.textMuted },
+  name: { fontFamily: font.bold, fontSize: fs(20), color: color.text },
+  place: { fontFamily: font.regular, fontSize: fs(14), color: color.textMuted },
   doneText: { color: visitTone.doneText },
   warnRow: { borderTopWidth: 1, borderTopColor: visitTone.intakeTint, marginTop: space.sm, paddingTop: space.sm },
-  warn: { fontFamily: font.medium, fontSize: 14, color: visitTone.intake },
+  warn: { fontFamily: font.medium, fontSize: fs(14), color: visitTone.intake },
 });

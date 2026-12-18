@@ -8,7 +8,7 @@ import { TranslatorSettings } from '@/features/decode/TranslatorSettings';
 import { getWorkFocus, workFocusLabel } from '@/features/onboarding/WorkFocusStep';
 import { useQuery } from '@/lib/useQuery';
 import { useSyncStatus } from '@/sync/useSyncStatus';
-import { color, font, space, touch } from '@/theme/tokens';
+import { color, font, fs, space, touch } from '@/theme/tokens';
 
 /** Wireframe p31: profile with app lock. Log out lives here, away from everyday buttons (Task 3 fix). */
 export default function Profile() {
@@ -80,5 +80,5 @@ export default function Profile() {
 
 const styles = StyleSheet.create({
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: touch.min },
-  switchTitle: { fontFamily: font.medium, fontSize: 15, color: color.text },
+  switchTitle: { fontFamily: font.medium, fontSize: fs(15), color: color.text },
 });

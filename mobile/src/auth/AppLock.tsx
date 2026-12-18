@@ -3,7 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
-import { color, font, space } from '@/theme/tokens';
+import { color, font, fs, space } from '@/theme/tokens';
 import { useAuth } from './AuthContext';
 
 const LOCK_KEY = 'sv.lock';
@@ -75,6 +75,6 @@ export function AppLockProvider({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   lock: { ...StyleSheet.absoluteFill, backgroundColor: color.bg, alignItems: 'center', justifyContent: 'center', padding: space.xxl, gap: space.lg },
-  brand: { fontFamily: font.bold, fontSize: 28, color: color.primary },
-  text: { fontFamily: font.regular, fontSize: 16, color: color.text },
+  brand: { fontFamily: font.bold, fontSize: fs(28), color: color.primary },
+  text: { fontFamily: font.regular, fontSize: fs(16), color: color.text },
 });

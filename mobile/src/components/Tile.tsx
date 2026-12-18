@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
-import { color, font, radius } from '@/theme/tokens';
+import { color, font, fs, radius } from '@/theme/tokens';
 
 interface Props {
   label: string;
@@ -38,6 +38,6 @@ const styles = StyleSheet.create({
   large: { height: 140 },
   small: { flex: 1, aspectRatio: 1 },
   pressed: { backgroundColor: color.primaryPressed },
-  text: { color: color.textOnPrimary, fontFamily: font.medium, fontSize: 13, textAlign: 'center', letterSpacing: 0.5 },
-  largeText: { fontFamily: font.bold, fontSize: 28, letterSpacing: 0 },
+  text: { color: color.textOnPrimary, fontFamily: font.medium, fontSize: fs(13), textAlign: 'center', letterSpacing: 0.5 },
+  largeText: { fontFamily: font.bold, fontSize: fs(28), letterSpacing: 0 },
 });

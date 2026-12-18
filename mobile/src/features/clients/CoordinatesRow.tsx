@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button, TextField } from '@/components';
 import { formatPin, googleMapsUrl, parsePin, type Pin } from '@/lib/maps';
-import { color, font, space, touch } from '@/theme/tokens';
+import { color, font, fs, space, touch } from '@/theme/tokens';
 
 interface Props {
   pin: Pin | null;
@@ -73,10 +73,10 @@ export function CoordinatesRow({ pin, onChange, bare }: Props) {
 
 const styles = StyleSheet.create({
   add: { minHeight: touch.min, justifyContent: 'center', marginTop: -space.sm, marginBottom: space.md },
-  addText: { fontFamily: font.semibold, fontSize: 15, color: color.primary },
+  addText: { fontFamily: font.semibold, fontSize: fs(15), color: color.primary },
   box: { borderTopWidth: 1, borderTopColor: color.divider, paddingTop: space.md, marginBottom: space.lg, gap: space.sm },
-  k: { fontFamily: font.medium, fontSize: 12, color: color.textMuted },
-  v: { fontFamily: font.semibold, fontSize: 16, color: color.text },
+  k: { fontFamily: font.medium, fontSize: fs(12), color: color.textMuted },
+  v: { fontFamily: font.semibold, fontSize: fs(16), color: color.text },
   bare: { gap: space.sm },
   row: { flexDirection: 'row', gap: space.sm },
   half: { flex: 1 },

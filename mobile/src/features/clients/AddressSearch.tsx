@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button, TextField } from '@/components';
 import { searchAddress, type Suggestion } from '@/lib/geocode';
 import type { Pin } from '@/lib/maps';
-import { color, font, radius, space, touch } from '@/theme/tokens';
+import { color, font, fs, radius, space, touch } from '@/theme/tokens';
 
 interface Props {
   address: string;
@@ -104,9 +104,9 @@ const styles = StyleSheet.create({
   list: { backgroundColor: color.surface, borderRadius: radius.sm, borderWidth: 1, borderColor: color.border },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: touch.min + 8, paddingHorizontal: space.md, borderBottomWidth: 1, borderBottomColor: color.divider },
   pressed: { backgroundColor: color.primaryTint },
-  pin: { fontSize: 18, width: 24, textAlign: 'center' },
+  pin: { fontSize: fs(18), width: 24, textAlign: 'center' },
   main: { flex: 1, paddingVertical: space.sm },
-  title: { fontFamily: font.medium, fontSize: 15, color: color.text },
-  detail: { fontFamily: font.regular, fontSize: 12, color: color.textMuted, marginTop: 2 },
+  title: { fontFamily: font.medium, fontSize: fs(15), color: color.text },
+  detail: { fontFamily: font.regular, fontSize: fs(12), color: color.textMuted, marginTop: 2 },
   manual: { flex: 1, color: color.primary },
 });

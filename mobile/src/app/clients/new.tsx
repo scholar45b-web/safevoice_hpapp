@@ -23,7 +23,7 @@ import { AddressSearch } from '@/features/clients/AddressSearch';
 import { FamilyLinkField, type FamilyLink } from '@/features/clients/FamilyLinkField';
 import { describeIc, icWarnings, isIcError, parseIc } from '@/lib/ic';
 import { formatPin, type Pin } from '@/lib/maps';
-import { CLIENT_TAGS, color, font, radius, space } from '@/theme/tokens';
+import { CLIENT_TAGS, color, font, fs, radius, space } from '@/theme/tokens';
 
 const AREAS = ['Kuching', 'Riverside', 'Kota Samarahan', 'Padawan', 'Bau', 'Serian'] as const;
 
@@ -213,11 +213,11 @@ function icLine(ic: string): string {
 }
 
 const styles = StyleSheet.create({
-  error: { color: color.danger, fontFamily: font.medium, fontSize: 12, marginTop: -space.sm, marginBottom: space.md },
+  error: { color: color.danger, fontFamily: font.medium, fontSize: fs(12), marginTop: -space.sm, marginBottom: space.md },
   row: { flexDirection: 'row', gap: space.md },
   flex: { flex: 1 },
   card: { backgroundColor: color.surface, borderRadius: radius.sm, borderWidth: 1, borderColor: color.border, padding: space.lg },
   kv: { paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: color.divider },
-  k: { fontFamily: font.medium, fontSize: 12, color: color.textMuted },
-  v: { fontFamily: font.regular, fontSize: 16, color: color.text, marginTop: 2 },
+  k: { fontFamily: font.medium, fontSize: fs(12), color: color.textMuted },
+  v: { fontFamily: font.regular, fontSize: fs(16), color: color.text, marginTop: 2 },
 });

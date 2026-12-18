@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
-import { color, font, space } from '@/theme/tokens';
+import { color, font, fs, space } from '@/theme/tokens';
 
 export function RecordingIndicator({ label = 'Recording in progress' }: { label?: string }) {
   const pulse = useRef(new Animated.Value(1)).current;
@@ -25,5 +25,5 @@ export function RecordingIndicator({ label = 'Recording in progress' }: { label?
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.md },
   dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: color.danger },
-  text: { fontFamily: font.semibold, fontSize: 12, color: color.text },
+  text: { fontFamily: font.semibold, fontSize: fs(12), color: color.text },
 });

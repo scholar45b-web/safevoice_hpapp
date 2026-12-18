@@ -3,7 +3,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { listClients } from '@/db/repo';
 import type { Client } from '@/db/types';
 import { useQuery } from '@/lib/useQuery';
-import { color, font, space, touch } from '@/theme/tokens';
+import { color, font, fs, space, touch } from '@/theme/tokens';
 import { Sheet } from './Sheet';
 import { TextField } from './TextField';
 
@@ -52,6 +52,6 @@ export function ClientPicker({ visible, onClose, onPick, title = 'Choose a clien
 
 const styles = StyleSheet.create({
   row: { minHeight: touch.min + 8, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: color.divider, paddingVertical: space.sm },
-  name: { fontFamily: font.semibold, fontSize: 16, color: color.text },
-  meta: { fontFamily: font.regular, fontSize: 12, color: color.textMuted },
+  name: { fontFamily: font.semibold, fontSize: fs(16), color: color.text },
+  meta: { fontFamily: font.regular, fontSize: fs(12), color: color.textMuted },
 });

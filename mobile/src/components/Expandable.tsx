@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, font, radius, space, touch } from '@/theme/tokens';
+import { color, font, fs, radius, space, touch } from '@/theme/tokens';
 
 interface Props {
   label: string;
@@ -49,8 +49,8 @@ const styles = StyleSheet.create({
   row: { minHeight: touch.min + 8, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, gap: space.sm },
   nestedRow: { minHeight: touch.min, paddingHorizontal: space.md },
   texts: { flex: 1, paddingVertical: space.sm },
-  label: { fontFamily: font.medium, fontSize: 12, color: color.textMuted },
-  value: { fontFamily: font.semibold, fontSize: 15, color: color.text },
-  chev: { fontFamily: font.bold, fontSize: 18, color: color.primary },
+  label: { fontFamily: font.medium, fontSize: fs(12), color: color.textMuted },
+  value: { fontFamily: font.semibold, fontSize: fs(15), color: color.text },
+  chev: { fontFamily: font.bold, fontSize: fs(18), color: color.primary },
   body: { paddingHorizontal: space.md, paddingBottom: space.md },
 });

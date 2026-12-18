@@ -5,7 +5,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { Button, ConfirmDialog, Screen, Subtitle, TextField, Title } from '@/components';
 import { apiConfigured } from '@/api/client';
 import { needsFirstSetup } from '@/features/decode/modelSetup';
-import { color, font, space, touch } from '@/theme/tokens';
+import { color, font, fs, space, touch } from '@/theme/tokens';
 
 /** The first sign-in on a phone opens the setup steps; every later sign-in goes straight in. */
 async function afterLogin() {
@@ -108,13 +108,13 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  brand: { fontFamily: font.semibold, fontSize: 16, color: color.primary },
+  brand: { fontFamily: font.semibold, fontSize: fs(16), color: color.primary },
   logo: { width: 96, height: 96, borderRadius: 48, backgroundColor: color.primary, alignSelf: 'center', marginVertical: space.xl },
   show: { minHeight: touch.min, justifyContent: 'center', paddingLeft: space.md },
-  link: { fontFamily: font.semibold, fontSize: 13, color: color.primary },
-  small: { fontFamily: font.regular, fontSize: 13, color: color.text },
+  link: { fontFamily: font.semibold, fontSize: fs(13), color: color.primary },
+  small: { fontFamily: font.regular, fontSize: fs(13), color: color.text },
   center: { alignItems: 'center', minHeight: touch.min, justifyContent: 'center' },
   note: { borderTopWidth: 1, borderTopColor: color.divider, marginTop: space.xl, paddingTop: space.lg },
-  noteTitle: { fontFamily: font.semibold, fontSize: 13, color: color.text },
-  noteText: { fontFamily: font.regular, fontSize: 13, color: color.textMuted, marginTop: 4 },
+  noteTitle: { fontFamily: font.semibold, fontSize: fs(13), color: color.text },
+  noteText: { fontFamily: font.regular, fontSize: fs(13), color: color.textMuted, marginTop: 4 },
 });

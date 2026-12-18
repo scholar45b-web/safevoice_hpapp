@@ -2,7 +2,7 @@ import * as Location from 'expo-location';
 import { useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { formatPin, googleMapsUrl, parsePin, pinWarning, type Pin } from '@/lib/maps';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 import { Button } from './Button';
 import { TextField } from './TextField';
 
@@ -80,9 +80,9 @@ export function LocationField({ pin, address, onChange }: Props) {
 
 const styles = StyleSheet.create({
   box: { backgroundColor: color.surface, borderRadius: radius.sm, borderWidth: 1, borderColor: color.border, padding: space.lg, gap: space.sm, marginBottom: space.lg },
-  k: { fontFamily: font.medium, fontSize: 12, color: color.textMuted },
-  v: { fontFamily: font.semibold, fontSize: 16, color: color.text },
-  warn: { fontFamily: font.medium, fontSize: 12, color: color.bannerText },
-  error: { fontFamily: font.medium, fontSize: 12, color: color.danger },
+  k: { fontFamily: font.medium, fontSize: fs(12), color: color.textMuted },
+  v: { fontFamily: font.semibold, fontSize: fs(16), color: color.text },
+  warn: { fontFamily: font.medium, fontSize: fs(12), color: color.bannerText },
+  error: { fontFamily: font.medium, fontSize: fs(12), color: color.danger },
   typed: { marginBottom: 0, marginTop: space.sm },
 });

@@ -7,7 +7,7 @@ import type { Mood } from '@/db/types';
 import { parseJson } from '@/lib/json';
 import { toolByKey } from '@/lib/tools';
 import { useQuery } from '@/lib/useQuery';
-import { color, font, space } from '@/theme/tokens';
+import { color, font, fs, space } from '@/theme/tokens';
 import { savedMessage } from '@/features/decode/autoTranslate';
 
 /**
@@ -121,9 +121,9 @@ export default function ToolSession() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: font.story, fontSize: 30, color: color.text },
-  progress: { fontFamily: font.medium, fontSize: 12, color: color.textMuted, marginBottom: space.lg },
+  title: { fontFamily: font.story, fontSize: fs(30), color: color.text },
+  progress: { fontFamily: font.medium, fontSize: fs(12), color: color.textMuted, marginBottom: space.lg },
   row: { flexDirection: 'row', gap: space.md },
   flex: { flex: 1 },
-  moodLabel: { fontFamily: font.story, fontSize: 18, color: color.text, marginBottom: space.sm },
+  moodLabel: { fontFamily: font.story, fontSize: fs(18), color: color.text, marginBottom: space.sm },
 });

@@ -5,7 +5,7 @@ import type { Client, VisitWithClient } from '@/db/types';
 import { CASE_STATUS_LABEL } from '@/lib/caseStatus';
 import { formatIc } from '@/lib/ic';
 import { fullAddress, pinOf } from '@/lib/maps';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 
 /** Section 1. Prefilled and read-only, except the map pin, which is easiest to drop while standing at the house. */
 export function ClientInfoSection({ visit, client }: { visit: VisitWithClient; client: Client | null | undefined }) {
@@ -42,6 +42,6 @@ export function ClientInfoSection({ visit, client }: { visit: VisitWithClient; c
 
 const styles = StyleSheet.create({
   box: { backgroundColor: color.primaryTint, borderRadius: radius.sm, padding: space.lg, gap: space.sm, marginBottom: space.md },
-  k: { fontFamily: font.medium, fontSize: 12, color: color.primary },
-  v: { fontFamily: font.regular, fontSize: 15, color: color.text },
+  k: { fontFamily: font.medium, fontSize: fs(12), color: color.primary },
+  v: { fontFamily: font.regular, fontSize: fs(15), color: color.text },
 });

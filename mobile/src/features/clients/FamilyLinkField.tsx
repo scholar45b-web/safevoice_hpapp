@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Button, ChipSelect, ClientPicker, TextField } from '@/components';
 import type { Client } from '@/db/types';
 import { RELATIONSHIPS } from '@/lib/relationships';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 
 export interface FamilyLink {
   client: Pick<Client, 'id' | 'full_name' | 'client_no'>;
@@ -57,6 +57,6 @@ export function FamilyLinkField({ value, onChange }: { value: FamilyLink | null;
 
 const styles = StyleSheet.create({
   box: { backgroundColor: color.surface, borderRadius: radius.sm, borderWidth: 1, borderColor: color.border, padding: space.lg, gap: space.sm, marginBottom: space.lg },
-  k: { fontFamily: font.medium, fontSize: 12, color: color.textMuted },
-  v: { fontFamily: font.semibold, fontSize: 16, color: color.text },
+  k: { fontFamily: font.medium, fontSize: fs(12), color: color.textMuted },
+  v: { fontFamily: font.semibold, fontSize: fs(16), color: color.text },
 });

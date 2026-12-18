@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, font, radius, space, touch } from '@/theme/tokens';
+import { color, font, fs, radius, space, touch } from '@/theme/tokens';
 
 /** One answer in a pick-one list: a title, a line of detail and an optional badge such as "Recommended". */
 export function ChoiceCard({
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
   on: { borderColor: color.primary, borderWidth: 2, backgroundColor: color.primaryTint },
   off: { opacity: 0.6 },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
-  title: { fontFamily: font.semibold, fontSize: 15, color: color.text, flexShrink: 1 },
-  badge: { fontFamily: font.semibold, fontSize: 11, color: color.primary, backgroundColor: color.primaryTint, paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.sm, overflow: 'hidden' },
-  detail: { fontFamily: font.regular, fontSize: 13, color: color.textMuted, marginTop: 4 },
+  title: { fontFamily: font.semibold, fontSize: fs(15), color: color.text, flexShrink: 1 },
+  badge: { fontFamily: font.semibold, fontSize: fs(11), color: color.primary, backgroundColor: color.primaryTint, paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.sm, overflow: 'hidden' },
+  detail: { fontFamily: font.regular, fontSize: fs(13), color: color.textMuted, marginTop: 4 },
 });

@@ -28,7 +28,7 @@ import { VisitPlaceFields } from '@/features/schedule/VisitPlaceFields';
 import { pinOf, type Pin } from '@/lib/maps';
 import { SLOTS } from '@/lib/slots';
 import { useQuery } from '@/lib/useQuery';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 
 
 interface Slot {
@@ -189,11 +189,11 @@ export default function ScheduleVisit() {
 }
 
 const styles = StyleSheet.create({
-  label: { fontFamily: font.medium, fontSize: 13, color: color.text, marginBottom: 6 },
+  label: { fontFamily: font.medium, fontSize: fs(13), color: color.text, marginBottom: 6 },
   field: { minHeight: 52, borderRadius: radius.sm, borderWidth: 1, borderColor: color.border, backgroundColor: color.surface, justifyContent: 'center', paddingHorizontal: space.lg, marginBottom: space.lg },
-  fieldText: { fontFamily: font.regular, fontSize: 16, color: color.text },
+  fieldText: { fontFamily: font.regular, fontSize: fs(16), color: color.text },
   slot: { borderTopWidth: 1, borderTopColor: color.divider, paddingTop: space.md, marginBottom: space.sm },
   clientRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44, marginBottom: space.sm },
-  clientName: { fontFamily: font.semibold, fontSize: 18, color: color.text, flex: 1 },
-  remove: { fontSize: 18, color: color.danger, paddingHorizontal: space.sm },
+  clientName: { fontFamily: font.semibold, fontSize: fs(18), color: color.text, flex: 1 },
+  remove: { fontSize: fs(18), color: color.danger, paddingHorizontal: space.sm },
 });

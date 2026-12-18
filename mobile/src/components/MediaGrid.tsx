@@ -4,7 +4,7 @@ import type { Media } from '@/db/types';
 import { blurMode, parseRegions } from '@/lib/blurRegions';
 import { BlurredPhoto } from './BlurredPhoto';
 import { Button } from './Button';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 
 const ICON = { PHOTO: '📷', VIDEO: '🎬', DOCUMENT: '📄' } as const;
 const LABEL = { PHOTO: 'Photo', VIDEO: 'Video', DOCUMENT: 'Document' } as const;
@@ -81,16 +81,16 @@ export function MediaGrid({ items, onMarkFaces }: { items: Media[]; onMarkFaces?
 }
 
 const styles = StyleSheet.create({
-  empty: { fontFamily: font.regular, fontSize: 13, color: color.textMuted, marginBottom: space.md },
+  empty: { fontFamily: font.regular, fontSize: fs(13), color: color.textMuted, marginBottom: space.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md, marginBottom: space.md },
   cell: { width: '30%', minHeight: 48 },
   thumb: { width: '100%', aspectRatio: 1, borderRadius: radius.sm, backgroundColor: color.toolCard },
   placeholder: { alignItems: 'center', justifyContent: 'center' },
-  icon: { fontSize: 30 },
-  badge: { position: 'absolute', top: 4, left: 4, backgroundColor: color.overlay, color: color.textOnPrimary, fontFamily: font.medium, fontSize: 10, paddingHorizontal: 4, borderRadius: 4 },
+  icon: { fontSize: fs(30) },
+  badge: { position: 'absolute', top: 4, left: 4, backgroundColor: color.overlay, color: color.textOnPrimary, fontFamily: font.medium, fontSize: fs(10), paddingHorizontal: 4, borderRadius: 4 },
   viewer: { flex: 1, backgroundColor: color.text, alignItems: 'center', justifyContent: 'center', padding: space.lg },
   full: { width: '100%', maxHeight: '75%', justifyContent: 'center', marginBottom: space.md },
-  close: { color: color.textOnPrimary, fontFamily: font.medium, fontSize: 14, marginTop: space.md },
-  caption: { fontFamily: font.medium, fontSize: 12, color: color.text, marginTop: 4 },
-  status: { fontFamily: font.regular, fontSize: 11, color: color.textMuted },
+  close: { color: color.textOnPrimary, fontFamily: font.medium, fontSize: fs(14), marginTop: space.md },
+  caption: { fontFamily: font.medium, fontSize: fs(12), color: color.text, marginTop: 4 },
+  status: { fontFamily: font.regular, fontSize: fs(11), color: color.textMuted },
 });

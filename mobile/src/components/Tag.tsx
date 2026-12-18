@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { communityTag, defaultTag, font, radius, tagStyle } from '@/theme/tokens';
+import { communityTag, defaultTag, font, fs, radius, tagStyle } from '@/theme/tokens';
 
 export function Tag({ label }: { label: string }) {
   const c = tagStyle[label] ?? (label.startsWith('Community:') ? communityTag : defaultTag);
@@ -24,5 +24,5 @@ export function TagRow({ tags }: { tags: string[] }) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 4 },
   tag: { borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 3 },
-  text: { fontFamily: font.medium, fontSize: 12 },
+  text: { fontFamily: font.medium, fontSize: fs(12) },
 });

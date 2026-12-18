@@ -4,7 +4,7 @@ import { findClientByIc, findFamilyByIc, saveRow } from '@/db/repo';
 import type { FamilyMember } from '@/db/types';
 import { describeIc, icWarnings, isIcError, parseIc, type IcInfo } from '@/lib/ic';
 import { RELATIONSHIPS, relationshipError, relationshipWarnings, storedRelationship } from '@/lib/relationships';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 import { Button } from './Button';
 import { ChipSelect } from './ChipSelect';
 import { Sheet } from './Sheet';
@@ -127,11 +127,11 @@ export function FamilyMemberSheet({ visible, clientId, clientIc, member, onClose
 
 const styles = StyleSheet.create({
   card: { backgroundColor: color.surface, borderRadius: radius.sm, borderWidth: 1, borderColor: color.border, padding: space.lg, gap: 4, marginBottom: space.md },
-  name: { fontFamily: font.semibold, fontSize: 20, color: color.text },
-  line: { fontFamily: font.regular, fontSize: 15, color: color.text },
-  warn: { fontFamily: font.medium, fontSize: 13, color: color.bannerText, backgroundColor: color.bannerBg, padding: space.sm, borderRadius: radius.sm, marginBottom: space.sm },
-  label: { fontFamily: font.medium, fontSize: 13, color: color.text, marginBottom: 6 },
-  error: { color: color.danger, fontFamily: font.medium, fontSize: 12, marginTop: -space.sm, marginBottom: space.md },
+  name: { fontFamily: font.semibold, fontSize: fs(20), color: color.text },
+  line: { fontFamily: font.regular, fontSize: fs(15), color: color.text },
+  warn: { fontFamily: font.medium, fontSize: fs(13), color: color.bannerText, backgroundColor: color.bannerBg, padding: space.sm, borderRadius: radius.sm, marginBottom: space.sm },
+  label: { fontFamily: font.medium, fontSize: fs(13), color: color.text, marginBottom: 6 },
+  error: { color: color.danger, fontFamily: font.medium, fontSize: fs(12), marginTop: -space.sm, marginBottom: space.md },
   row: { flexDirection: 'row', gap: space.md, marginTop: space.sm },
   flex: { flex: 1 },
 });

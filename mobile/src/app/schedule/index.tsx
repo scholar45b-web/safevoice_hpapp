@@ -8,7 +8,7 @@ import type { VisitWithClient } from '@/db/types';
 import { dayShort, fromDateKey, todayKey } from '@/lib/dates';
 import { dayRows, dayToneFor, SLOTS_PER_DAY } from '@/lib/slots';
 import { useQuery } from '@/lib/useQuery';
-import { color, font, space, touch } from '@/theme/tokens';
+import { color, font, fs, space, touch } from '@/theme/tokens';
 
 const ALL_AREAS = 'All areas';
 const MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
@@ -116,11 +116,11 @@ export default function Schedule() {
 const styles = StyleSheet.create({
   content: { paddingTop: space.lg, paddingBottom: HOME_NAV_SPACE },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.sm },
-  title: { fontFamily: font.bold, fontSize: 24, color: color.text, flex: 1 },
+  title: { fontFamily: font.bold, fontSize: fs(24), color: color.text, flex: 1 },
   back: { minHeight: touch.min, minWidth: touch.min, justifyContent: 'center', alignItems: 'flex-end' },
-  backText: { fontFamily: font.semibold, fontSize: 16, color: color.primary },
+  backText: { fontFamily: font.semibold, fontSize: fs(16), color: color.primary },
   add: { marginBottom: space.md },
   dayRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', borderTopWidth: 1, borderTopColor: color.divider, paddingTop: space.md, marginBottom: space.md },
-  day: { fontFamily: font.bold, fontSize: 20, color: color.text },
-  count: { fontFamily: font.regular, fontSize: 15, color: color.textMuted },
+  day: { fontFamily: font.bold, fontSize: fs(20), color: color.text },
+  count: { fontFamily: font.regular, fontSize: fs(15), color: color.textMuted },
 });

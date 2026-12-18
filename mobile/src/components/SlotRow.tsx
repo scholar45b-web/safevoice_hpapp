@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { VisitWithClient } from '@/db/types';
-import { color, font, radius, space, touch, visitTone } from '@/theme/tokens';
+import { color, font, fs, radius, space, touch, visitTone } from '@/theme/tokens';
 import { visitTypeLabel } from './VisitCard';
 
 /** Mockup 2: one row of the selected day. A free slot books; a visit opens; ⋯ holds reschedule and cancel. */
@@ -62,14 +62,14 @@ const styles = StyleSheet.create({
     paddingRight: space.lg,
     marginBottom: space.xs + 2,
   },
-  freeTime: { width: 76, fontFamily: font.medium, fontSize: 14, color: visitTone.free },
-  freeText: { flex: 1, fontFamily: font.medium, fontSize: 14, color: visitTone.free },
-  time: { width: 76, fontFamily: font.semibold, fontSize: 17, color: color.primary },
+  freeTime: { width: 76, fontFamily: font.medium, fontSize: fs(14), color: visitTone.free },
+  freeText: { flex: 1, fontFamily: font.medium, fontSize: fs(14), color: visitTone.free },
+  time: { width: 76, fontFamily: font.semibold, fontSize: fs(17), color: color.primary },
   body: { flex: 1, paddingVertical: space.sm },
-  name: { fontFamily: font.semibold, fontSize: 18, color: color.text },
-  sub: { fontFamily: font.regular, fontSize: 14, color: color.textMuted, marginTop: 2 },
+  name: { fontFamily: font.semibold, fontSize: fs(18), color: color.text },
+  sub: { fontFamily: font.regular, fontSize: fs(14), color: color.textMuted, marginTop: 2 },
   faded: { color: visitTone.doneText },
-  plus: { fontSize: 22, color: visitTone.free, fontFamily: font.semibold },
+  plus: { fontSize: fs(22), color: visitTone.free, fontFamily: font.semibold },
   more: { width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center', marginRight: space.xs },
-  moreText: { fontSize: 22, color: color.textMuted },
+  moreText: { fontSize: fs(22), color: color.textMuted },
 });

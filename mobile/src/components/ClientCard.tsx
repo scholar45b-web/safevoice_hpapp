@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Client } from '@/db/types';
 import { CASE_STATUS_LABEL } from '@/lib/caseStatus';
 import { parseJson } from '@/lib/json';
-import { color, font, space, text } from '@/theme/tokens';
+import { color, font, fs, space, text } from '@/theme/tokens';
 import { Avatar } from './Avatar';
 import { CallButton } from './CallButton';
 import { TagRow } from './Tag';
@@ -48,8 +48,8 @@ export function ClientCard({ client, onPress, showOverline = true, large, callBu
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', paddingVertical: space.md, borderBottomWidth: 1, borderBottomColor: color.divider },
   main: { flex: 1, paddingRight: space.md },
-  name: { fontFamily: font.semibold, fontSize: 22, color: color.text, marginTop: 4 },
-  nameLarge: { fontSize: 26 },
-  meta: { fontFamily: font.medium, fontSize: 13, color: color.text, marginTop: 2 },
-  sub: { fontFamily: font.regular, fontSize: 13, color: color.textMuted, marginTop: 2 },
+  name: { fontFamily: font.semibold, fontSize: fs(22), color: color.text, marginTop: 4 },
+  nameLarge: { fontSize: fs(26) },
+  meta: { fontFamily: font.medium, fontSize: fs(13), color: color.text, marginTop: 2 },
+  sub: { fontFamily: font.regular, fontSize: fs(13), color: color.textMuted, marginTop: 2 },
 });

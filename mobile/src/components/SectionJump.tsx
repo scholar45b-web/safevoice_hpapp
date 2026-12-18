@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, font, progress, radius, space, touch, type Progress } from '@/theme/tokens';
+import { color, font, fs, progress, radius, space, touch, type Progress } from '@/theme/tokens';
 
 export interface JumpSection {
   key: string;
@@ -156,13 +156,13 @@ const styles = StyleSheet.create({
     position: 'absolute', right: space.xs, top: space.lg, width: touch.min, height: HANDLE_H, borderRadius: radius.pill,
     backgroundColor: color.text, alignItems: 'center', justifyContent: 'center', elevation: 4,
   },
-  chevrons: { fontFamily: font.bold, fontSize: 20, color: color.textOnPrimary, transform: [{ rotate: '90deg' }] },
+  chevrons: { fontFamily: font.bold, fontSize: fs(20), color: color.textOnPrimary, transform: [{ rotate: '90deg' }] },
   count: { position: 'absolute', top: -6, left: -6, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: color.danger, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  countText: { fontFamily: font.bold, fontSize: 11, color: color.textOnPrimary },
+  countText: { fontFamily: font.bold, fontSize: fs(11), color: color.textOnPrimary },
   list: { position: 'absolute', right: touch.min + space.md, top: space.lg, gap: space.xs, maxWidth: 220 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch.min, borderRadius: radius.md, paddingHorizontal: space.md, elevation: 3 },
   rowNow: { borderWidth: 2, borderColor: color.text },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  rowTitle: { flexShrink: 1, fontFamily: font.medium, fontSize: 14, color: color.text },
+  rowTitle: { flexShrink: 1, fontFamily: font.medium, fontSize: fs(14), color: color.text },
   rowTitleNow: { fontFamily: font.bold },
 });

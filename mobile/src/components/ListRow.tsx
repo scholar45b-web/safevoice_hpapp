@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, font, space, touch } from '@/theme/tokens';
+import { color, font, fs, space, touch } from '@/theme/tokens';
 
 interface Props {
   title: string;
@@ -25,10 +25,10 @@ export function ListRow({ title, subtitle, right, icon, onPress }: Props) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', minHeight: touch.min + 8, borderBottomWidth: 1, borderBottomColor: color.divider, gap: space.md },
-  icon: { fontSize: 16, color: color.textMuted, width: 20, textAlign: 'center' },
+  icon: { fontSize: fs(16), color: color.textMuted, width: 20, textAlign: 'center' },
   main: { flex: 1, paddingVertical: space.sm },
-  title: { fontFamily: font.medium, fontSize: 15, color: color.text },
-  subtitle: { fontFamily: font.regular, fontSize: 12, color: color.textMuted, marginTop: 2 },
-  right: { fontFamily: font.regular, fontSize: 13, color: color.textMuted },
-  chev: { fontSize: 22, color: color.textMuted },
+  title: { fontFamily: font.medium, fontSize: fs(15), color: color.text },
+  subtitle: { fontFamily: font.regular, fontSize: fs(12), color: color.textMuted, marginTop: 2 },
+  right: { fontFamily: font.regular, fontSize: fs(13), color: color.textMuted },
+  chev: { fontSize: fs(22), color: color.textMuted },
 });

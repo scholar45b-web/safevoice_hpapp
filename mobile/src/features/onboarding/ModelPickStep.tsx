@@ -3,7 +3,7 @@ import { ChoiceCard, Helper, Subtitle, Title } from '@/components';
 import { BIG_MODEL_RAM, bundleSize, canDownload, MODELS } from '@/features/decode/models';
 import { onDeviceSupported } from '@/features/decode/onDevice';
 import { phoneMemory, phoneMemoryLabel } from '@/features/decode/phone';
-import { color, font } from '@/theme/tokens';
+import { color, font, fs } from '@/theme/tokens';
 
 export const SKIP = 'none';
 
@@ -17,7 +17,7 @@ export function ModelPickStep({ value, onChange }: { value: string | null; onCha
     return (
       <>
         <Title>Phone AI</Title>
-        <Text style={{ fontFamily: font.regular, fontSize: 14, color: color.text }}>
+        <Text style={{ fontFamily: font.regular, fontSize: fs(14), color: color.text }}>
           This copy of the app can’t run AI on the phone. Install the SafeVoice APK to use it; everything else works here.
         </Text>
       </>

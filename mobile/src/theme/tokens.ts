@@ -1,3 +1,5 @@
+import { PixelRatio } from 'react-native';
+
 /**
  * SafeVoice design tokens, from the Task 2 style guide and Task 3 wireframes.
  * Screens never use raw hex codes or font names: import from here.
@@ -71,14 +73,23 @@ export const font = {
   story: 'FjordOne_400Regular',
 } as const;
 
+/**
+ * Text size. Phones set to large text made screens crowded (labels wrapping mid-word), so the phone's text
+ * size setting is followed only up to 1.1x. Every font size and line height goes through this.
+ */
+const MAX_TEXT_SCALE = 1.1;
+const systemScale = PixelRatio.getFontScale();
+const textFactor = systemScale > MAX_TEXT_SCALE ? MAX_TEXT_SCALE / systemScale : 1;
+export const fs = (size: number) => Math.round(size * textFactor * 10) / 10;
+
 export const text = {
-  title: { fontFamily: font.semibold, fontSize: 28, color: color.text },
-  heading: { fontFamily: font.semibold, fontSize: 18, color: color.text },
-  body: { fontFamily: font.regular, fontSize: 16, color: color.text },
-  label: { fontFamily: font.medium, fontSize: 13, color: color.text },
-  helper: { fontFamily: font.regular, fontSize: 12, color: color.textMuted },
-  overline: { fontFamily: font.semibold, fontSize: 11, letterSpacing: 2, color: color.primary },
-  story: { fontFamily: font.story, fontSize: 20, color: color.text, lineHeight: 28 },
+  title: { fontFamily: font.semibold, fontSize: fs(28), color: color.text },
+  heading: { fontFamily: font.semibold, fontSize: fs(18), color: color.text },
+  body: { fontFamily: font.regular, fontSize: fs(16), color: color.text },
+  label: { fontFamily: font.medium, fontSize: fs(13), color: color.text },
+  helper: { fontFamily: font.regular, fontSize: fs(12), color: color.textMuted },
+  overline: { fontFamily: font.semibold, fontSize: fs(11), letterSpacing: 2, color: color.primary },
+  story: { fontFamily: font.story, fontSize: fs(20), color: color.text, lineHeight: fs(28) },
 } as const;
 
 /** Client category tags. Colours live here so cards never style tags inline. */

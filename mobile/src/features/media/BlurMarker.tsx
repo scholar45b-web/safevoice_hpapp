@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurredPhoto, Button } from '@/components';
 import type { BlurRegion } from '@/db/types';
 import { boxFromDrag, fitPhoto } from '@/lib/blurRegions';
-import { color, font, space } from '@/theme/tokens';
+import { color, font, fs, space } from '@/theme/tokens';
 
 interface Props {
   /** The photo to mark, or null when closed. */
@@ -105,11 +105,11 @@ export function BlurMarker({ uri, initial = [], onSave, onLater }: Props) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg, paddingHorizontal: space.lg, gap: space.sm },
-  title: { fontFamily: font.semibold, fontSize: 22, color: color.text },
-  help: { fontFamily: font.regular, fontSize: 14, color: color.textMuted },
+  title: { fontFamily: font.semibold, fontSize: fs(22), color: color.text },
+  help: { fontFamily: font.regular, fontSize: fs(14), color: color.textMuted },
   area: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  count: { fontFamily: font.medium, fontSize: 14, color: color.text },
+  count: { fontFamily: font.medium, fontSize: fs(14), color: color.text },
   row: { flexDirection: 'row', gap: space.sm },
   half: { flex: 1 },
-  note: { fontFamily: font.regular, fontSize: 12, color: color.textMuted },
+  note: { fontFamily: font.regular, fontSize: fs(12), color: color.textMuted },
 });

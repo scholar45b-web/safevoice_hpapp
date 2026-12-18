@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/auth/AuthContext';
-import { color, font, radius, space, touch } from '@/theme/tokens';
+import { color, font, fs, radius, space, touch } from '@/theme/tokens';
 import { Avatar } from './Avatar';
 
 /** Big SafeVoice title with a caps line under it ("TODAY · FRI 18 DEC") and the caseworker's initials. */
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
   },
-  brand: { fontFamily: font.bold, fontSize: 30, color: color.primary },
-  line: { fontFamily: font.semibold, fontSize: 13, letterSpacing: 2, color: color.textMuted, marginTop: 2 },
+  brand: { fontFamily: font.bold, fontSize: fs(30), color: color.primary },
+  line: { fontFamily: font.semibold, fontSize: fs(13), letterSpacing: 2, color: color.textMuted, marginTop: 2 },
   avatar: { minWidth: touch.min, minHeight: touch.min, alignItems: 'center', justifyContent: 'center' },
 });

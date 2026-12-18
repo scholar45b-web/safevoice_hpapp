@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { Animated, StyleSheet, Text } from 'react-native';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 
 const ToastContext = createContext<(message: string) => void>(() => {});
 
@@ -44,5 +44,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     alignItems: 'center',
   },
-  text: { color: color.textOnPrimary, fontFamily: font.medium, fontSize: 15 },
+  text: { color: color.textOnPrimary, fontFamily: font.medium, fontSize: fs(15) },
 });

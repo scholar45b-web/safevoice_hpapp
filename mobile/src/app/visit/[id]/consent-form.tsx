@@ -5,7 +5,7 @@ import { AppHeader, Button, Checkbox, FloatingNav, Screen, Subtitle, Title, useT
 import { saveRow } from '@/db/repo';
 import { CONSENT_FORM_PAGES, CONSENT_FORM_VERSION, isPlaceholderForm } from '@/lib/consentForm';
 import { nowIso } from '@/lib/ids';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 
 /**
  * The full consent form, one page at a time, for the client to read (or have read to them) and confirm.
@@ -77,9 +77,9 @@ const styles = StyleSheet.create({
   nav: { flexDirection: 'row', gap: space.sm },
   half: { flex: 1 },
   placeholder: { backgroundColor: color.bannerBg, borderRadius: radius.sm, padding: space.md, marginBottom: space.lg },
-  placeholderText: { fontFamily: font.medium, fontSize: 13, color: color.bannerText },
-  heading: { fontFamily: font.semibold, fontSize: 22, color: color.text, marginBottom: space.md },
-  body: { fontFamily: font.regular, fontSize: 18, lineHeight: 28, color: color.text },
+  placeholderText: { fontFamily: font.medium, fontSize: fs(13), color: color.bannerText },
+  heading: { fontFamily: font.semibold, fontSize: fs(22), color: color.text, marginBottom: space.md },
+  body: { fontFamily: font.regular, fontSize: fs(18), lineHeight: fs(28), color: color.text },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, marginVertical: space.xl },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.border },
   dotOn: { backgroundColor: color.primary },

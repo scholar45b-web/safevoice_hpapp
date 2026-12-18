@@ -5,7 +5,7 @@ import { saveRow } from '@/db/repo';
 import type { CaseStatus, Client } from '@/db/types';
 import { CASE_STATUSES, CASE_STATUS_LABEL, suggestsArchive } from '@/lib/caseStatus';
 import { nowIso } from '@/lib/ids';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 
 /**
  * Case outcome (Approved / Rejected / One-off / Closed …) and archive. Hope Place never deletes a client:
@@ -68,5 +68,5 @@ export function CaseStatusPanel({ client }: { client: Client }) {
 
 const styles = StyleSheet.create({
   box: { backgroundColor: color.surface, borderRadius: radius.sm, borderWidth: 1, borderColor: color.border, padding: space.lg, gap: space.sm, marginTop: space.md },
-  k: { fontFamily: font.medium, fontSize: 12, color: color.textMuted },
+  k: { fontFamily: font.medium, fontSize: fs(12), color: color.textMuted },
 });

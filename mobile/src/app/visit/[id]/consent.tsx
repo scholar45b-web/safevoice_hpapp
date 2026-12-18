@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { AppHeader, Button, Checkbox, FloatingNav, Screen, Subtitle, Title } from '@/components';
 import { saveRow } from '@/db/repo';
 import { nowIso } from '@/lib/ids';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 
 /**
  * Wireframe p10: interview consent. Hope Place asks twice (interview finding): once that the purpose was
@@ -49,5 +49,5 @@ export default function Consent() {
 
 const styles = StyleSheet.create({
   script: { backgroundColor: color.toolCard, borderRadius: radius.sm, padding: space.lg, marginBottom: space.lg },
-  scriptText: { fontFamily: font.story, fontSize: 18, lineHeight: 26, color: color.text },
+  scriptText: { fontFamily: font.story, fontSize: fs(18), lineHeight: fs(26), color: color.text },
 });

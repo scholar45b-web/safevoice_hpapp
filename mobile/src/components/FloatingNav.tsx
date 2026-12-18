@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/auth/AuthContext';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 import { ConfirmDialog } from './ConfirmDialog';
 
 /**
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', right: space.lg, bottom: space.xl + 72, alignItems: 'flex-end' },
   pills: { gap: space.sm, marginBottom: space.md, alignItems: 'flex-end' },
   pill: { minHeight: 44, minWidth: 120, borderRadius: radius.pill, justifyContent: 'center', paddingHorizontal: space.lg },
-  pillText: { fontFamily: font.semibold, fontSize: 15 },
+  pillText: { fontFamily: font.semibold, fontSize: fs(15) },
   fab: {
     width: 56,
     height: 56,
@@ -114,5 +114,5 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 3 },
   },
-  fabText: { color: color.textOnPrimary, fontSize: 24, fontFamily: font.bold, marginTop: -2 },
+  fabText: { color: color.textOnPrimary, fontSize: fs(24), fontFamily: font.bold, marginTop: -2 },
 });

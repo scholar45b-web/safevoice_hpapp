@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
-import { color, font, radius } from '@/theme/tokens';
+import { color, font, fs, radius } from '@/theme/tokens';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'soft';
 
@@ -47,6 +47,6 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
 
 const styles = StyleSheet.create({
   base: { height: 52, borderRadius: radius.sm, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
-  label: { fontFamily: font.semibold, fontSize: 16 },
+  label: { fontFamily: font.semibold, fontSize: fs(16) },
   disabled: { opacity: 0.45 },
 });

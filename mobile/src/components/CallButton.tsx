@@ -1,7 +1,7 @@
 import { Linking, Pressable, StyleSheet, Text } from 'react-native';
 import { showCallNotesPrompt } from '@/features/calls/callNotes';
 import { telUrl } from '@/lib/tel';
-import { color, font, touch } from '@/theme/tokens';
+import { color, font, fs, touch } from '@/theme/tokens';
 
 /**
  * Round phone button: opens the phone's dialer with the number typed in, where Android also shows the matching
@@ -44,6 +44,6 @@ export function CallButton({
 const styles = StyleSheet.create({
   btn: { width: touch.min, height: touch.min, borderRadius: touch.min / 2, backgroundColor: color.primaryTint, alignItems: 'center', justifyContent: 'center' },
   off: { backgroundColor: color.surface, borderWidth: 1, borderColor: color.border },
-  icon: { fontSize: 20 },
+  icon: { fontSize: fs(20) },
   iconOff: { fontFamily: font.semibold, color: color.textMuted },
 });

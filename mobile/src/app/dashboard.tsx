@@ -5,7 +5,7 @@ import { EmptyState, HOME_NAV_SPACE, HomeHeader, HomeNav, Screen, VisitCard } fr
 import { listVisitsByDate } from '@/db/repo';
 import { dayCaps, todayKey } from '@/lib/dates';
 import { useQuery } from '@/lib/useQuery';
-import { color, font, space } from '@/theme/tokens';
+import { color, font, fs, space } from '@/theme/tokens';
 
 /** Mockup 1, the main menu: today's visits first, each card opens that visit. */
 export default function Today() {
@@ -30,5 +30,5 @@ export default function Today() {
 
 const styles = StyleSheet.create({
   content: { paddingTop: space.xl, paddingBottom: HOME_NAV_SPACE },
-  overline: { fontFamily: font.semibold, fontSize: 14, letterSpacing: 2.5, color: color.primary, marginBottom: space.md },
+  overline: { fontFamily: font.semibold, fontSize: fs(14), letterSpacing: 2.5, color: color.primary, marginBottom: space.md },
 });

@@ -11,7 +11,7 @@ import { formatDuration, shortDate } from '@/lib/dates';
 import { useQuery } from '@/lib/useQuery';
 import { syncNow } from '@/sync/engine';
 import { useSyncStatus } from '@/sync/useSyncStatus';
-import { color, font, radius, space, touch } from '@/theme/tokens';
+import { color, font, fs, radius, space, touch } from '@/theme/tokens';
 
 function sourceFor(r: RecordingWithVisit): AudioSource {
   if (r.local_uri) return { uri: r.local_uri };
@@ -87,12 +87,12 @@ function Player({ rec }: { rec: RecordingWithVisit }) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', minHeight: touch.min + 16, paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: color.divider },
   rowOn: { backgroundColor: color.primaryTint },
-  name: { fontFamily: font.semibold, fontSize: 16, color: color.text },
-  meta: { fontFamily: font.regular, fontSize: 13, color: color.textMuted, marginTop: 2 },
-  state: { fontFamily: font.medium, fontSize: 12, marginTop: 2 },
+  name: { fontFamily: font.semibold, fontSize: fs(16), color: color.text },
+  meta: { fontFamily: font.regular, fontSize: fs(13), color: color.textMuted, marginTop: 2 },
+  state: { fontFamily: font.medium, fontSize: fs(12), marginTop: 2 },
   ok: { color: color.primary },
   wait: { color: color.bannerText },
-  play: { fontSize: 20, color: color.primary, paddingHorizontal: space.md },
+  play: { fontSize: fs(20), color: color.primary, paddingHorizontal: space.md },
   player: { backgroundColor: color.surface, borderRadius: radius.md, borderWidth: 1, borderColor: color.border, padding: space.lg, gap: space.sm, marginBottom: space.lg },
-  transcriptLabel: { fontFamily: font.medium, fontSize: 12, color: color.textMuted, marginTop: space.sm },
+  transcriptLabel: { fontFamily: font.medium, fontSize: fs(12), color: color.textMuted, marginTop: space.sm },
 });

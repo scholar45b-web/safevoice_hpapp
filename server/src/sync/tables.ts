@@ -84,7 +84,19 @@ export const SYNC_TABLES: Record<string, SyncTable> = {
     dateTimes: [...commonDateTimes, 'blurred_at'],
     booleans: ['blur_faces'],
   },
+  reports: {
+    name: 'reports',
+    writable: [
+      ...common,
+      'visit_id', 'client_id', 'staff_id', 'recording_id', 'report_date', 'worker_agency', 'purpose_sources', 'background',
+      'wishes_feelings', 'facts_observations', 'analysis', 'next_steps', 'review_date', 'status', 'sent_at', 'read_at', 'read_by',
+    ],
+    serverOnly: [],
+    dateOnly: ['report_date', 'review_date'],
+    dateTimes: [...commonDateTimes, 'sent_at', 'read_at'],
+    booleans: [],
+  },
 };
 
 /** Push order matters: parents before children so foreign references exist. */
-export const TABLE_ORDER = ['clients', 'family_members', 'visits', 'visit_notes', 'consents', 'recordings', 'media'] as const;
+export const TABLE_ORDER = ['clients', 'family_members', 'visits', 'visit_notes', 'consents', 'recordings', 'media', 'reports'] as const;

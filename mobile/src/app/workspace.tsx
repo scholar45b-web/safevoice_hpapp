@@ -75,6 +75,13 @@ export default function Workspace() {
       <Heading>Display</Heading>
       <NightModeSwitch />
 
+      {staff?.role === 'ADMIN' && (
+        <>
+          <Heading>Admin</Heading>
+          <ListRow icon="📋" title="Visit reports" subtitle="Reports caseworkers have sent" onPress={() => router.push('/report/inbox')} />
+        </>
+      )}
+
       <Heading>Settings</Heading>
       <ListRow icon="⚙️" title="Profile and settings" subtitle="Your details, app lock, translator, credits" onPress={() => router.push('/profile')} />
       <ListRow icon="📖" title="Credits" subtitle="Who built SafeVoice and who helped" onPress={() => router.push('/credits')} />

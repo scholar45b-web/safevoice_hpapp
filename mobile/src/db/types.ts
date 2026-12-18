@@ -148,3 +148,31 @@ export interface BlurRegion {
   w: number;
   h: number;
 }
+
+export type ReportStatus = 'DRAFT' | 'SENT' | 'READ';
+/** A short Social Work Report for one visit, drafted from the transcript and sent to the admin. */
+export interface Report extends Synced {
+  visit_id: string;
+  client_id: string;
+  staff_id: string | null;
+  recording_id: string | null;
+  report_date: string;
+  worker_agency: string | null;
+  purpose_sources: string | null;
+  background: string | null;
+  wishes_feelings: string | null;
+  facts_observations: string | null;
+  analysis: string | null;
+  /** One step per line. */
+  next_steps: string | null;
+  review_date: string | null;
+  status: ReportStatus;
+  sent_at: string | null;
+  read_at: string | null;
+  read_by: string | null;
+}
+export interface ReportWithClient extends Report {
+  client_name: string;
+  client_no: string | null;
+  staff_name: string | null;
+}

@@ -57,6 +57,25 @@ async function load(m: ModelInfo): Promise<LlamaContext> {
 
 const STOP = ['<|im_end|>', '<|endoftext|>', '</s>', '<end_of_turn>'];
 
+/** One plain request to the phone's language model, for jobs other than the translator (e.g. visit reports). */
+export async function completeOnDevice(system: string, user: string, modelId: string | null, maxTokens = 900): Promise<string> {
+  if (!onDeviceSupported()) throw new Error('This build has no on-device engine.');
+  const m = modelById(modelId, phoneMemory());
+  if (!modelDownloaded(m)) throw new Error(`Download ${m.label} first (Profile › Translator).`);
+  const context = await load(m);
+  const res = await context.completion({
+    messages: [
+      { role: 'system', content: system },
+      { role: 'user', content: user },
+    ],
+    n_predict: maxTokens,
+    temperature: 0.2,
+    stop: STOP,
+    response_format: { type: 'json_object' },
+  });
+  return res.text;
+}
+
 export async function decodeOnDevice(text: string, modelId: string | null): Promise<Decoded & { model: string }> {
   if (!onDeviceSupported()) throw new Error('This build has no on-device engine. Install the preview APK (not Expo Go).');
   const m = modelById(modelId, phoneMemory());

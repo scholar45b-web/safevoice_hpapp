@@ -7,6 +7,7 @@ import type {
   FamilyMember,
   Media,
   Recording,
+  ReportWithClient,
   RecordingWithVisit,
   Staff,
   Visit,
@@ -336,3 +337,29 @@ export async function failedCount(): Promise<number> {
 }
 
 export type { Visit };
+
+// ---------- Visit reports ----------
+const reportSelect = `SELECT r.*, c.full_name AS client_name, c.client_no, s.name AS staff_name
+  FROM reports r JOIN clients c ON c.id = r.client_id LEFT JOIN staff s ON s.id = r.staff_id`;
+export async function getReportForVisit(visitId: string): Promise<ReportWithClient | null> {
+  return (await getDb()).getFirstAsync<ReportWithClient>(
+    `${reportSelect} WHERE r.visit_id = ? AND r.deleted_at IS NULL ORDER BY r.updated_at DESC`,
+    visitId,
+  );
+}
+export async function getReport(id: string): Promise<ReportWithClient | null> {
+  return (await getDb()).getFirstAsync<ReportWithClient>(`${reportSelect} WHERE r.id = ?`, id);
+}
+/** Reports caseworkers have sent, newest first: the admin's inbox. */
+export async function listSentReports(): Promise<ReportWithClient[]> {
+  return (await getDb()).getAllAsync<ReportWithClient>(
+    `${reportSelect} WHERE r.status <> 'DRAFT' AND r.deleted_at IS NULL ORDER BY COALESCE(r.sent_at, r.updated_at) DESC LIMIT 200`,
+  );
+}
+/** The newest recording for a visit, whose transcript the report is drafted from. */
+export async function latestRecordingForVisit(visitId: string): Promise<Recording | null> {
+  return (await getDb()).getFirstAsync<Recording>(
+    `SELECT * FROM recordings WHERE visit_id = ? AND deleted_at IS NULL ORDER BY created_at DESC`,
+    visitId,
+  );
+}

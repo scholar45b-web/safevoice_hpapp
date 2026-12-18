@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useAudioPlayer, useAudioPlayerStatus, type AudioSource } from 'expo-audio';
+import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, type AudioSource } from 'expo-audio';
 import { File } from 'expo-file-system';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { apiConfigured, apiUrl, getApiToken } from '@/api/client';
 import { AppHeader, Button, EmptyState, FloatingNav, Screen, Subtitle, TextField, Title } from '@/components';
@@ -88,11 +88,23 @@ function Player({ rec }: { rec: RecordingWithVisit }) {
   const source = missing ? null : sourceFor(rec);
   const player = useAudioPlayer(source);
   const status = useAudioPlayerStatus(player);
-  const toggle = () => {
+  const [tried, setTried] = useState(0);
+  const [stuck, setStuck] = useState(false);
+  // If Play was pressed but nothing started, say so instead of leaving a silent button.
+  useEffect(() => {
+    if (!tried) return;
+    const t = setTimeout(() => setStuck(!player.playing), 1500);
+    return () => clearTimeout(t);
+  }, [tried, player]);
+  const toggle = async () => {
     if (status.playing) return player.pause();
+    setStuck(false);
+    // Recording leaves the phone in microphone mode; switch back to normal playback first.
+    await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true, interruptionMode: 'doNotMix' }).catch(() => undefined);
     // At the end the player stays at the last second; start again from the top.
-    if (status.didJustFinish || (status.duration > 0 && status.currentTime >= status.duration - 0.25)) void player.seekTo(0);
+    if (status.didJustFinish || (status.duration > 0 && status.currentTime >= status.duration - 0.25)) await player.seekTo(0);
     player.play();
+    setTried((n) => n + 1);
   };
   const note = !source
     ? missing
@@ -111,7 +123,10 @@ function Player({ rec }: { rec: RecordingWithVisit }) {
           <Text style={styles.meta}>
             {status.isLoaded ? `${formatDuration(Math.round(status.currentTime))} / ${formatDuration(Math.round(status.duration) || rec.duration_s)}` : 'Loading the sound file…'}
           </Text>
-          <Button label={status.playing ? 'Pause' : 'Play'} onPress={toggle} disabled={!status.isLoaded} />
+          <Button label={status.playing ? 'Pause' : 'Play'} onPress={() => void toggle()} disabled={!status.isLoaded} />
+          {stuck && !status.playing && (
+            <Text style={styles.meta}>It didn't start. Turn up the media volume, and end any call or other app playing sound, then try again.</Text>
+          )}
         </>
       )}
       <Text style={styles.transcriptLabel}>Transcript</Text>

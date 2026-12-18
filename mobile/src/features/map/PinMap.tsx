@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { WebView, type WebViewMessageEvent } from 'react-native-webview';
+import { StyleSheet, Text, TurboModuleRegistry, View } from 'react-native';
+import type { WebView as WebViewType, WebViewMessageEvent } from 'react-native-webview';
 import type { Pin } from '@/lib/maps';
 import { color, font, fs, radius, space } from '@/theme/tokens';
 import { pinMapHtml } from './pinMapHtml';
@@ -12,8 +12,12 @@ interface Props {
 }
 
 /** OpenStreetMap tiles identify the app, as the tile servers' usage policy asks. */
-// The package's class defaults its extra props to undefined, which React 19's types read as no props at all.
-const Web = WebView<object>;
+// Loaded only when the app was built with the map package; an older build shows a note instead of crashing.
+const hasWebView = !!TurboModuleRegistry.get('RNCWebViewModule');
+type ObjWebView = WebViewType<object>; // the class defaults extra props to undefined, which React 19 reads as none
+const Web: typeof WebViewType<object> | null = hasWebView
+  ? (require('react-native-webview') as typeof import('react-native-webview')).WebView
+  : null;
 
 const USER_AGENT = 'SafeVoice/1.0 (Hope Place caseworker prototype)';
 
@@ -22,7 +26,7 @@ const USER_AGENT = 'SafeVoice/1.0 (Hope Place caseworker prototype)';
  * Needs internet for the map tiles; the pin itself still works offline from GPS or typed numbers.
  */
 export function PinMap({ pin, onChange }: Props) {
-  const ref = useRef<WebView<object>>(null);
+  const ref = useRef<ObjWebView>(null);
   const [failed, setFailed] = useState(false);
   // Build the page once; later pin changes are pushed in, so the map doesn't reload and lose its zoom.
   const html = useMemo(() => pinMapHtml(pin, color.primary), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -45,6 +49,8 @@ export function PinMap({ pin, onChange }: Props) {
       // Ignore anything that isn't a pin.
     }
   };
+
+  if (!Web) return <Text style={styles.hint}>This copy of the app has no map yet. Install the newest SafeVoice Dev to see it.</Text>;
 
   return (
     <View>

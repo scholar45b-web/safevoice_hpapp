@@ -113,6 +113,11 @@ async function applyChange(
       delete change.row.reviewed_at;
       delete change.row.review_note;
     }
+    // A photo with no client belongs to a donation or an event: only an admin adds those.
+    if (table.name === 'media' && !existing[0] && !change.row.client_id && user.role !== 'ADMIN') {
+      result.rejected.push({ id, reason: 'admin_only' });
+      return;
+    }
     // A reject always needs a reason, so the caseworker can answer the client (the database checks this too).
     const rejecting =
       (table.name === 'reports' && change.row.status === 'REJECTED' && !String(change.row.review_note ?? '').trim()) ||

@@ -2,7 +2,7 @@
 -- SafeVoice: the whole MySQL model in one file (caseworker app + admin side), December 2026.
 -- MySQL 8 / MariaDB 10.6+, utf8mb4.
 --
--- This is the same database that server/migrations/001 to 005 build step by step. Use it to read the model, draw the ERD,
+-- This is the same database that server/migrations/001 to 006 build step by step. Use it to read the model, draw the ERD,
 -- or create a fresh empty database in one go:   mysql -u root -p < server/schema/safevoice_full_schema.sql
 -- The running server still uses the migrations (npm run migrate), so don't run both on the same database.
 --
@@ -217,11 +217,15 @@ CREATE TABLE recordings (
   KEY ix_recordings_server_updated (server_updated_at)
 );
 
--- Photos, videos and observation documents. client_id -> clients.id ; visit_id -> visits.id ; consent_id -> consents.id
+-- Photos, videos and observation documents. Each belongs to a client (caseworker photos), or to an event or a donation
+-- (admin photos of drives and gifts, which never reach caseworker phones).
+-- client_id -> clients.id ; visit_id -> visits.id ; event_id -> events.id ; donation_id -> donations.id ; consent_id -> consents.id
 CREATE TABLE media (
   id                CHAR(36)     NOT NULL PRIMARY KEY,
-  client_id         CHAR(36)     NOT NULL,
+  client_id         CHAR(36)     NULL,
   visit_id          CHAR(36)     NULL,
+  event_id          CHAR(36)     NULL,
+  donation_id       CHAR(36)     NULL,
   kind              ENUM('PHOTO','VIDEO','DOCUMENT') NOT NULL,
   caption           VARCHAR(255) NULL,
   mime_type         VARCHAR(100) NULL,
@@ -239,6 +243,8 @@ CREATE TABLE media (
   server_updated_at DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   KEY ix_media_client (client_id),
   KEY ix_media_visit (visit_id),
+  KEY ix_media_event (event_id),
+  KEY ix_media_donation (donation_id),
   KEY ix_media_updated (updated_at),
   KEY ix_media_server_updated (server_updated_at)
 );
@@ -445,6 +451,8 @@ CREATE TABLE event_volunteers (
 -- ALTER TABLE media            ADD CONSTRAINT fk_media_client    FOREIGN KEY (client_id)    REFERENCES clients(id);
 -- ALTER TABLE media            ADD CONSTRAINT fk_media_visit     FOREIGN KEY (visit_id)     REFERENCES visits(id);
 -- ALTER TABLE media            ADD CONSTRAINT fk_media_consent   FOREIGN KEY (consent_id)   REFERENCES consents(id);
+-- ALTER TABLE media            ADD CONSTRAINT fk_media_event     FOREIGN KEY (event_id)     REFERENCES events(id);
+-- ALTER TABLE media            ADD CONSTRAINT fk_media_donation  FOREIGN KEY (donation_id)  REFERENCES donations(id);
 -- ALTER TABLE reports          ADD CONSTRAINT fk_reports_visit   FOREIGN KEY (visit_id)     REFERENCES visits(id);
 -- ALTER TABLE reports          ADD CONSTRAINT fk_reports_client  FOREIGN KEY (client_id)    REFERENCES clients(id);
 -- ALTER TABLE reports          ADD CONSTRAINT fk_reports_staff   FOREIGN KEY (staff_id)     REFERENCES staff(id);

@@ -8,6 +8,7 @@ import type {
   EventWithHelp,
   FamilyMember,
   HelpStatus,
+  Media,
   ReportReview,
   ReportWithClient,
   Staff,
@@ -39,9 +40,10 @@ export async function listReviews(reportId: string): Promise<(ReportReview & { a
 }
 
 // ---------- Donations ----------
-export async function donationsOn(day: string): Promise<(Donation & { display_name: string })[]> {
-  return (await getDb()).getAllAsync<Donation & { display_name: string }>(
-    `SELECT d.*, COALESCE(o.name, d.donor_name, 'Unknown donor') AS display_name
+export async function donationsOn(day: string): Promise<(Donation & { display_name: string; photos: number })[]> {
+  return (await getDb()).getAllAsync<Donation & { display_name: string; photos: number }>(
+    `SELECT d.*, COALESCE(o.name, d.donor_name, 'Unknown donor') AS display_name,
+       (SELECT COUNT(*) FROM media m WHERE m.donation_id = d.id AND m.deleted_at IS NULL) AS photos
      FROM donations d LEFT JOIN donors o ON o.id = d.donor_id
      WHERE d.received_on = ? AND d.deleted_at IS NULL ORDER BY d.created_at DESC`,
     day,
@@ -235,4 +237,13 @@ export async function updateLocalStaff(s: Partial<Staff> & { id: string }): Prom
     await db.runAsync(`INSERT INTO staff (id, ${cols.join(', ')}) VALUES (?, ${cols.map(() => '?').join(', ')})`, [s.id, ...cols.map(value)]);
   }
   emitDataChanged();
+}
+
+// ---------- Admin photos (donations and drives) ----------
+export async function photosFor(owner: { eventId?: string; donationId?: string }): Promise<Media[]> {
+  const col = owner.eventId ? 'event_id' : 'donation_id';
+  return (await getDb()).getAllAsync<Media>(
+    `SELECT * FROM media WHERE ${col} = ? AND deleted_at IS NULL ORDER BY created_at`,
+    owner.eventId ?? owner.donationId ?? '',
+  );
 }

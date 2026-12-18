@@ -108,8 +108,11 @@ export interface Consent extends Synced {
 
 export type MediaKind = 'PHOTO' | 'VIDEO' | 'DOCUMENT';
 export interface Media extends Synced {
+  /** Empty for an admin photo of a donation or an event. */
   client_id: string;
   visit_id: string | null;
+  event_id?: string | null;
+  donation_id?: string | null;
   kind: MediaKind;
   caption: string | null;
   mime_type: string | null;

@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { AppHeader, Button, ChipSelect, ClientPicker, ConfirmDialog, Heading, Helper, ListRow, Screen, TextField, Title, useToast } from '@/components';
 import { getEvent } from '@/db/adminRepo';
+import { PhotoStrip } from '@/features/admin/PhotoStrip';
 import { getDb } from '@/db/database';
 import { listStaff, saveRow, softDelete } from '@/db/repo';
 import type { EventType } from '@/db/types';
@@ -111,6 +112,7 @@ export default function EventForm() {
           <Helper>Invited caseworkers see it on their phone after sync.</Helper>
         </>
       )}
+      {existing ? <PhotoStrip eventId={existing.id} /> : <Helper>Save first, then open it again to add photos.</Helper>}
       {existing && existing.status !== 'CANCELLED' && <Button label={`Cancel this ${TYPE_LABEL[type].toLowerCase()}`} variant="secondary" onPress={() => setCancelling(true)} />}
       <ClientPicker visible={picking} onClose={() => setPicking(false)} onPick={(c) => (setClient({ id: c.id, name: c.full_name }), setPicking(false))} />
       <ConfirmDialog

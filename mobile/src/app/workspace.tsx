@@ -19,6 +19,8 @@ function ago(iso: string | null): string {
 /** Wireframe p27: staff workspace. Today at a glance plus the sync state in plain words. */
 export default function Workspace() {
   const { staff, mode } = useAuth();
+  // The admin's page keeps only Display and Settings; their tools live on the admin home and the middle icon.
+  const admin = staff?.role === 'ADMIN';
   const sync = useSyncStatus();
   const { data: counts } = useQuery(() => dayCounts(todayKey(), staff?.id), [staff?.id, sync.pending]);
   const [failed, setFailed] = useState<{ table_name: string; record_id: string; last_error: string }[] | null>(null);
@@ -47,45 +49,37 @@ export default function Workspace() {
         </View>
       </View>
 
-      <View style={styles.stats}>
-        <Stat value={counts?.visits ?? 0} label="Visits today" />
-        <Stat value={counts?.followUps ?? 0} label="Follow-ups" />
-        <Stat value={sync.pending} label="Waiting to sync" />
-      </View>
+      {!admin && (
+        <>
+          <View style={styles.stats}>
+            <Stat value={counts?.visits ?? 0} label="Visits today" />
+            <Stat value={counts?.followUps ?? 0} label="Follow-ups" />
+            <Stat value={sync.pending} label="Waiting to sync" />
+          </View>
 
-      <Heading>Sync</Heading>
-      <View style={[styles.syncBox, sync.failed ? styles.syncBad : null]}>
-        <Text style={styles.syncText}>{syncText}</Text>
-        {mode === 'server' && <Text style={styles.meta}>Last synced: {ago(sync.lastSyncedAt)}</Text>}
-        {!!sync.error && <Text style={styles.err}>{sync.error}</Text>}
-      </View>
-      {mode === 'server' && (
-        <View style={{ gap: space.sm, marginTop: space.md }}>
-          <Button label="Sync now" onPress={() => void syncNow()} disabled={!sync.online || sync.syncing} />
-          {sync.failed > 0 && (
-            <>
-              <Button label="Retry failed items" variant="secondary" onPress={() => void retryFailed()} />
-              <Button label="Show what failed" variant="soft" onPress={async () => setFailed(await listFailed())} />
-            </>
+          <Heading>Sync</Heading>
+          <View style={[styles.syncBox, sync.failed ? styles.syncBad : null]}>
+            <Text style={styles.syncText}>{syncText}</Text>
+            {mode === 'server' && <Text style={styles.meta}>Last synced: {ago(sync.lastSyncedAt)}</Text>}
+            {!!sync.error && <Text style={styles.err}>{sync.error}</Text>}
+          </View>
+          {mode === 'server' && (
+            <View style={{ gap: space.sm, marginTop: space.md }}>
+              <Button label="Sync now" onPress={() => void syncNow()} disabled={!sync.online || sync.syncing} />
+              {sync.failed > 0 && (
+                <>
+                  <Button label="Retry failed items" variant="secondary" onPress={() => void retryFailed()} />
+                  <Button label="Show what failed" variant="soft" onPress={async () => setFailed(await listFailed())} />
+                </>
+              )}
+              {failed?.map((f) => <ListRow key={f.record_id} icon="⚠️" title={f.table_name.replace('_', ' ')} subtitle={f.last_error} />)}
+            </View>
           )}
-          {failed?.map((f) => <ListRow key={f.record_id} icon="⚠️" title={f.table_name.replace('_', ' ')} subtitle={f.last_error} />)}
-        </View>
+        </>
       )}
 
       <Heading>Display</Heading>
       <NightModeSwitch />
-
-      {staff?.role === 'ADMIN' && (
-        <>
-          <Heading>Admin</Heading>
-          <ListRow icon="📋" title="Visit reports" subtitle="Reports caseworkers have sent" onPress={() => router.push('/report/inbox')} />
-          <ListRow icon="📅" title="Admin schedule" subtitle="Meetings, events and deliveries" onPress={() => router.push('/admin/schedule')} />
-          <ListRow icon="📊" title="Funds and donations" subtitle="What came in, day by day" onPress={() => router.push('/admin/donations')} />
-          <ListRow icon="🤝" title="Volunteers" subtitle="Who to call for deliveries and events" onPress={() => router.push('/admin/volunteers')} />
-          <ListRow icon="👤" title="Social workers" subtitle="Accounts, sign-in email and password" onPress={() => router.push('/admin/staff')} />
-          <ListRow icon="🔍" title="History check" subtitle="Find earlier records by IC or name" onPress={() => router.push('/admin/history')} />
-        </>
-      )}
 
       <Heading>Settings</Heading>
       <ListRow icon="⚙️" title="Profile and settings" subtitle="Your details, app lock, translator, credits" onPress={() => router.push('/profile')} />

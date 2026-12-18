@@ -5,6 +5,7 @@ import { useAppLock } from '@/auth/AppLock';
 import { useAuth } from '@/auth/AuthContext';
 import { AppHeader, Button, ConfirmDialog, FloatingNav, Heading, Helper, ListRow, NightModeSwitch, Screen, Title, useToast } from '@/components';
 import { TranslatorSettings } from '@/features/decode/TranslatorSettings';
+import { ChangePasswordSheet } from '@/features/profile/ChangePasswordSheet';
 import { getWorkFocus, workFocusLabel } from '@/features/onboarding/WorkFocusStep';
 import { useQuery } from '@/lib/useQuery';
 import { useSyncStatus } from '@/sync/useSyncStatus';
@@ -17,6 +18,7 @@ export default function Profile() {
   const sync = useSyncStatus();
   const toast = useToast();
   const [confirm, setConfirm] = useState(false);
+  const [pw, setPw] = useState(false);
   const { data: focus } = useQuery(getWorkFocus, []);
 
   const logoutMessage =
@@ -40,6 +42,10 @@ export default function Profile() {
       <NightModeSwitch />
 
       <Heading>Security</Heading>
+      <ListRow icon="⚙️" title="Change my password" subtitle="Needs signal" onPress={() => setPw(true)} />
+      {staff?.role === 'ADMIN' && (
+        <ListRow icon="👤" title="Reset a social worker's password" subtitle="Pick the person, then Reset password" onPress={() => router.push('/admin/staff')} />
+      )}
       <View style={styles.switchRow}>
         <View style={{ flex: 1 }}>
           <Text style={styles.switchTitle}>App lock</Text>
@@ -67,6 +73,7 @@ export default function Profile() {
       <Heading>About</Heading>
       <ListRow icon="📖" title="Credits" subtitle="Who built SafeVoice and who helped" onPress={() => router.push('/credits')} />
 
+      <ChangePasswordSheet visible={pw} onClose={() => setPw(false)} />
       <ConfirmDialog
         visible={confirm}
         title="Log out?"

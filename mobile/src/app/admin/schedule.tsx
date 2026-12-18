@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Button, EmptyState, HOME_NAV_SPACE, HomeNav, Screen } from '@/components';
+import { Button, EmptyState, HOME_NAV_SPACE, HomeNav, MonthCalendar, Screen } from '@/components';
 import { eventCounts, eventsOn } from '@/db/adminRepo';
 import type { EventType } from '@/db/types';
 import { EventCard } from '@/features/admin/EventCard';
@@ -22,6 +22,13 @@ export default function AdminSchedule() {
   const [type, setType] = useState<EventType>('DELIVERY');
   const [weekStart, setWeekStart] = useState(todayKey());
   const [day, setDay] = useState(todayKey());
+  const [view, setView] = useState<'week' | 'month'>('week');
+  const [month, setMonth] = useState(() => todayKey().slice(0, 7));
+  const { data: monthCounts = {} } = useQuery(() => eventCounts(`${month}-01`, `${month}-31`, type), [month, type]);
+  const pickDay = (d: string) => {
+    setDay(d);
+    setWeekStart(d);
+  };
   const { data: counts = {} } = useQuery(() => eventCounts(weekStart, shiftDay(weekStart, 6), type), [weekStart, type]);
   const { data: events = [] } = useQuery(() => eventsOn(day, type), [day, type]);
   const [, , one, many] = TABS.find((t) => t[0] === type)!;
@@ -40,14 +47,37 @@ export default function AdminSchedule() {
         ))}
       </View>
       <View style={styles.weekNav}>
-        <Pressable onPress={() => setWeekStart(shiftDay(weekStart, -7))} hitSlop={8} accessibilityRole="button">
-          <Text style={styles.link}>‹ Week before</Text>
-        </Pressable>
-        <Pressable onPress={() => setWeekStart(shiftDay(weekStart, 7))} hitSlop={8} accessibilityRole="button">
-          <Text style={styles.link}>Next week ›</Text>
+        {view === 'week' ? (
+          <>
+            <Pressable onPress={() => setWeekStart(shiftDay(weekStart, -7))} hitSlop={8} accessibilityRole="button">
+              <Text style={styles.link}>‹ Week before</Text>
+            </Pressable>
+            <Pressable onPress={() => setWeekStart(shiftDay(weekStart, 7))} hitSlop={8} accessibilityRole="button">
+              <Text style={styles.link}>Next week ›</Text>
+            </Pressable>
+          </>
+        ) : (
+          <View />
+        )}
+        <Pressable
+          onPress={() => (setView(view === 'week' ? 'month' : 'week'), setMonth(day.slice(0, 7)))}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={view === 'week' ? 'Show the whole month' : 'Show one week'}
+        >
+          <Text style={styles.link}>{view === 'week' ? 'Month view' : 'Week view'}</Text>
         </Pressable>
       </View>
-      <WeekStrip start={weekStart} value={day} counts={counts} onChange={setDay} />
+      {view === 'week' ? (
+        <WeekStrip start={weekStart} value={day} counts={counts} onChange={setDay} />
+      ) : (
+        <MonthCalendar
+          selected={day}
+          onSelect={pickDay}
+          marked={Object.keys(monthCounts)}
+          onMonthChange={(y, m) => setMonth(`${y}-${String(m + 1).padStart(2, '0')}`)}
+        />
+      )}
       <Text style={styles.overline}>{`${dayCaps(day)} · ${n === 1 ? `1 ${one}` : `${n} ${many}`}`}</Text>
       {n === 0 && <EmptyState title={`No ${many.toLowerCase()} this day`} />}
       {events.map((e) => (
@@ -71,7 +101,7 @@ const styles = StyleSheet.create({
   segOn: { backgroundColor: color.primary },
   segText: { fontFamily: font.medium, fontSize: fs(14), color: color.text },
   segTextOn: { fontFamily: font.semibold, color: color.textOnPrimary },
-  weekNav: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: space.sm },
+  weekNav: { flexDirection: 'row', justifyContent: 'space-between', gap: space.lg, marginBottom: space.sm, minHeight: touch.min, alignItems: 'center' },
   link: { fontFamily: font.semibold, fontSize: fs(14), color: color.primary },
   overline: { fontFamily: font.semibold, fontSize: fs(14), letterSpacing: 2, color: color.primary, marginBottom: space.md },
 });

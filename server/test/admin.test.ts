@@ -69,6 +69,15 @@ describe('report review', () => {
   });
 });
 
+describe('own password', () => {
+  it('needs the current password, then works', async () => {
+    const auth = { Authorization: `Bearer ${mary}` };
+    expect((await request(app).post('/auth/password').set(auth).send({ current_password: 'wrong', new_password: 'mary-new-1' })).status).toBe(400);
+    expect((await request(app).post('/auth/password').set(auth).send({ current_password: 'demo1234', new_password: 'mary-new-1' })).status).toBe(200);
+    expect((await login('mary@hopeplace.test', 'mary-new-1')).status).toBe(200);
+  });
+});
+
 describe('staff accounts', () => {
   it('only an admin may change them', async () => {
     const res = await request(app).post(`/staff/${NIA_ID}/password`).set('Authorization', `Bearer ${nia}`).send({ password: 'new-pass-1' });

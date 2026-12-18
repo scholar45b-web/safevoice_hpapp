@@ -36,7 +36,7 @@ export default function VisitTools() {
           key={t.key}
           title={t.title}
           prompt={t.prompt}
-          note={answered[t.key] ? `${Object.values(answered[t.key]).filter(Boolean).length} of ${t.questions.length} answered` : undefined}
+          note={answered[t.key] && Object.values(answered[t.key]).some(Boolean) ? 'Notes saved' : undefined}
           onPress={() => router.push({ pathname: '/visit/[id]/tool/[tool]', params: { id, tool: t.key } })}
         />
       ))}

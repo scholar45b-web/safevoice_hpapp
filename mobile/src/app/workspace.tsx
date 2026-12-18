@@ -74,6 +74,10 @@ export default function Workspace() {
 
       <Heading>Display</Heading>
       <NightModeSwitch />
+
+      <Heading>Settings</Heading>
+      <ListRow icon="⚙️" title="Profile and settings" subtitle="Your details, app lock, translator, credits" onPress={() => router.push('/profile')} />
+      <ListRow icon="📖" title="Credits" subtitle="Who built SafeVoice and who helped" onPress={() => router.push('/credits')} />
     </Screen>
   );
 }

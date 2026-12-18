@@ -5,6 +5,7 @@ import { nowSql, toSqlDateTime } from '../lib/time.js';
 import type { AuthUser } from '../lib/auth.js';
 import { ADMIN_ONLY, SYNC_TABLES, type SyncTable } from './tables.js';
 import { blurStoredPhoto } from '../lib/mediaBlur.js';
+import { mayWrite } from '../lib/access.js';
 
 export const pushSchema = z.object({
   changes: z
@@ -80,6 +81,21 @@ async function applyChange(
       return;
     }
 
+    // A caseworker writes only to clients and visits they can see (admin photos are checked further down).
+    const adminPhotoRow = table.name === 'media' && (existing[0] ? !existing[0].client_id : !change.row.client_id);
+    if (adminPhotoRow && user.role !== 'ADMIN') {
+      // A photo with no client belongs to a donation or an event: only an admin adds or changes those.
+      result.rejected.push({ id, reason: 'admin_only' });
+      return;
+    }
+    if (!adminPhotoRow) {
+      const q = async (sql: string, params: unknown[]) => (await conn.query<RowDataPacket[]>(sql, params))[0];
+      if (!(await mayWrite(q, user, table.name, id, change.row, !!existing[0]))) {
+        result.rejected.push({ id, reason: 'not_yours' });
+        return;
+      }
+    }
+
     if (change.op === 'delete') {
       if (existing[0]) {
         await conn.query(
@@ -112,12 +128,6 @@ async function applyChange(
       delete change.row.reviewed_by;
       delete change.row.reviewed_at;
       delete change.row.review_note;
-    }
-    // A photo with no client belongs to a donation or an event: only an admin adds those.
-    const adminPhoto = existing[0] ? !existing[0].client_id : !change.row.client_id;
-    if (table.name === 'media' && adminPhoto && user.role !== 'ADMIN') {
-      result.rejected.push({ id, reason: 'admin_only' });
-      return;
     }
     // A reject always needs a reason, so the caseworker can answer the client (the database checks this too).
     const rejecting =

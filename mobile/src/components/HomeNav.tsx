@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/auth/AuthContext';
 import { color, font, fs, radius, space, touch } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
@@ -37,6 +38,8 @@ export const HOME_NAV_SPACE = 150;
 export function HomeNav({ active }: { active: Tab }) {
   const { staff } = useAuth();
   const admin = staff?.role === 'ADMIN';
+  // The bar sits at the very bottom of the screen, so it grows by the phone's own button bar instead of hiding under it.
+  const { bottom } = useSafeAreaInsets();
   const helpers = admin ? ADMIN_HELPERS : HELPERS;
   const schedulePath = admin ? '/admin/schedule' : '/schedule';
   const [open, setOpen] = useState(false);
@@ -89,12 +92,12 @@ export function HomeNav({ active }: { active: Tab }) {
             ))}
           </View>
         )}
-        <View style={styles.bar}>
+        <View style={[styles.bar, { paddingBottom: space.lg + bottom }]}>
           <TabButton label="Today" icon="☰" active={active === 'today'} onPress={() => goTab('today')} />
           <View style={styles.gap} />
           <TabButton label="Schedule" icon="📅" active={active === 'schedule'} onPress={() => goTab('schedule')} />
         </View>
-        <View style={styles.handRing} pointerEvents="box-none">
+        <View style={[styles.handRing, { bottom: space.lg + 30 + bottom }]} pointerEvents="box-none">
           <Pressable
             onPress={() => toggle(!open)}
             style={[styles.hand, open && styles.handOpen]}

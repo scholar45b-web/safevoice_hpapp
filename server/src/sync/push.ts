@@ -153,16 +153,27 @@ async function applyChange(
     columns.push('server_updated_at');
     values.push(nowSql());
 
-    const placeholders = columns.map(() => '?').join(', ');
-    const updates = columns
-      .filter((c) => c !== 'id' && c !== 'created_by' && c !== 'created_at')
-      .map((c) => `\`${c}\` = VALUES(\`${c}\`)`)
-      .join(', ');
-    await conn.query(
-      `INSERT INTO \`${table.name}\` (${columns.map((c) => `\`${c}\``).join(', ')}) VALUES (${placeholders})
-       ON DUPLICATE KEY UPDATE ${updates}`,
-      values,
-    );
+    const keep = (c: string) => c !== 'id' && c !== 'created_by' && c !== 'created_at';
+    if (existing[0]) {
+      // A row the server already has is updated in place, so a change that sends only some columns works in
+      // strict mode too: an INSERT would first need every required column, even ones that are not changing.
+      const sets = columns.filter(keep);
+      await conn.query(
+        `UPDATE \`${table.name}\` SET ${sets.map((c) => `\`${c}\` = ?`).join(', ')} WHERE id = ?`,
+        [...sets.map((c) => values[columns.indexOf(c)]), id],
+      );
+    } else {
+      const placeholders = columns.map(() => '?').join(', ');
+      const updates = columns
+        .filter(keep)
+        .map((c) => `\`${c}\` = VALUES(\`${c}\`)`)
+        .join(', ');
+      await conn.query(
+        `INSERT INTO \`${table.name}\` (${columns.map((c) => `\`${c}\``).join(', ')}) VALUES (${placeholders})
+         ON DUPLICATE KEY UPDATE ${updates}`,
+        values,
+      );
+    }
 
     // Boxes marked after the photo was already uploaded: blur those too once this change is saved.
     if (

@@ -17,7 +17,7 @@ export function VisitCard({ visit, onPress }: { visit: VisitWithClient; onPress:
       style={({ pressed }) => [styles.card, intake && styles.intakeCard, done && styles.doneCard, pressed && { opacity: 0.8 }]}
       accessibilityRole="button"
       accessibilityLabel={`${visit.time_slot ?? 'Any time'}, ${visit.client_name}, ${label}`}
-      accessibilityHint="Opens this visit"
+      accessibilityHint="Opens the house visit"
     >
       <View style={styles.top}>
         <Text style={[styles.time, intake && styles.intakeTime, done && styles.doneTime]}>{visit.time_slot ?? 'Any time'}</Text>

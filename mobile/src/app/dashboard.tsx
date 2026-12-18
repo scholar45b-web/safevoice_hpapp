@@ -22,7 +22,7 @@ export default function Today() {
       </Text>
       {count === 0 && <EmptyState title="No visits today" hint="Tap Schedule to book one." />}
       {visits.map((v) => (
-        <VisitCard key={v.id} visit={v} onPress={() => router.push({ pathname: '/visit/[id]', params: { id: v.id } })} />
+        <VisitCard key={v.id} visit={v} onPress={() => router.push({ pathname: '/visit/[id]/tools', params: { id: v.id } })} />
       ))}
     </Screen>
   );

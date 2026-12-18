@@ -34,7 +34,7 @@ export default function Schedule() {
   const booked = counts[date] ?? 0;
 
   const book = (slot: string) => router.push({ pathname: '/schedule/new', params: { date, time: slot } });
-  const open = (v: VisitWithClient) => router.push({ pathname: '/visit/[id]', params: { id: v.id } });
+  const open = (v: VisitWithClient) => router.push({ pathname: '/visit/[id]/tools', params: { id: v.id } });
 
   return (
     <Screen header={<HomeHeader line={`SCHEDULE · ${MONTHS[month[1]]}`} />} overlay={<HomeNav active="schedule" />} contentStyle={styles.content}>

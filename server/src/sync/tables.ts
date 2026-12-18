@@ -78,7 +78,7 @@ export const SYNC_TABLES: Record<string, SyncTable> = {
   },
   media: {
     name: 'media',
-    writable: [...common, 'client_id', 'visit_id', 'kind', 'caption', 'mime_type', 'size_bytes', 'blur_faces', 'blur_regions', 'consent_id'],
+    writable: [...common, 'client_id', 'visit_id', 'event_id', 'donation_id', 'kind', 'caption', 'mime_type', 'size_bytes', 'blur_faces', 'blur_regions', 'consent_id'],
     serverOnly: ['file_path', 'blurred_at'],
     dateOnly: [],
     dateTimes: [...commonDateTimes, 'blurred_at'],

@@ -28,6 +28,14 @@ export async function openCamera(mode: 'photo' | 'video'): Promise<CapturedFile 
   return { uri: a.uri, mimeType: a.mimeType ?? null, size: a.fileSize ?? null, name: a.fileName ?? null };
 }
 
+/** Pick a photo already on the phone (gallery), for admin photos of donations and drives. */
+export async function pickPhoto(): Promise<CapturedFile | null> {
+  const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7, exif: false });
+  if (res.canceled || !res.assets[0]) return null;
+  const a = res.assets[0];
+  return { uri: a.uri, mimeType: a.mimeType ?? null, size: a.fileSize ?? null, name: a.fileName ?? null };
+}
+
 /** Attach an existing observation document: a PDF, Word file or a picture already on the phone. */
 export async function pickDocument(): Promise<CapturedFile | null> {
   const res = await DocumentPicker.getDocumentAsync({
@@ -53,7 +61,10 @@ export function extensionFor(file: CapturedFile, kind: MediaKind): string {
 }
 
 export interface SaveMediaInput {
-  clientId: string;
+  /** Null for an admin photo, which belongs to an event or a donation instead. */
+  clientId: string | null;
+  eventId?: string | null;
+  donationId?: string | null;
   visitId: string | null;
   kind: MediaKind;
   file: CapturedFile;
@@ -72,6 +83,8 @@ export async function saveMedia(input: SaveMediaInput): Promise<{ id: string; ur
   const id = await saveRow('media', {
     client_id: input.clientId,
     visit_id: input.visitId,
+    event_id: input.eventId ?? null,
+    donation_id: input.donationId ?? null,
     kind: input.kind,
     caption: input.caption,
     mime_type: input.file.mimeType,

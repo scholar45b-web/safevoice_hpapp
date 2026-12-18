@@ -145,6 +145,25 @@ export const MIGRATIONS: string[] = [
   CREATE INDEX IF NOT EXISTS ix_ev_event ON event_volunteers(event_id);
   DELETE FROM meta WHERE key = 'lastPulledAt';
   `,
+  // v6: admin photos (mirrors server migration 006). A photo may belong to a donation or an event instead of a client,
+  // so client_id may be empty. SQLite can't drop a NOT NULL, so the table is rebuilt with every row copied across.
+  `
+  CREATE TABLE media_v6 (
+    id TEXT PRIMARY KEY NOT NULL, client_id TEXT, visit_id TEXT, event_id TEXT, donation_id TEXT, kind TEXT NOT NULL,
+    caption TEXT, mime_type TEXT, size_bytes INTEGER, blur_faces INTEGER NOT NULL DEFAULT 0, blur_regions TEXT,
+    blurred_at TEXT, consent_id TEXT, file_path TEXT, local_uri TEXT, uploaded INTEGER NOT NULL DEFAULT 0, ${common}
+  );
+  INSERT INTO media_v6 (id, client_id, visit_id, kind, caption, mime_type, size_bytes, blur_faces, blur_regions, blurred_at,
+    consent_id, file_path, local_uri, uploaded, created_at, updated_at, deleted_at, created_by, updated_by, synced)
+  SELECT id, client_id, visit_id, kind, caption, mime_type, size_bytes, blur_faces, blur_regions, blurred_at,
+    consent_id, file_path, local_uri, uploaded, created_at, updated_at, deleted_at, created_by, updated_by, synced FROM media;
+  DROP TABLE media;
+  ALTER TABLE media_v6 RENAME TO media;
+  CREATE INDEX IF NOT EXISTS ix_media_client ON media(client_id);
+  CREATE INDEX IF NOT EXISTS ix_media_visit ON media(visit_id);
+  CREATE INDEX IF NOT EXISTS ix_media_event ON media(event_id);
+  CREATE INDEX IF NOT EXISTS ix_media_donation ON media(donation_id);
+  `,
 ];
 
 /** Columns the phone may send for each synced table (mirrors server/src/sync/tables.ts). */
@@ -164,7 +183,7 @@ export const SYNC_COLUMNS = {
   ],
   consents: [...base, 'visit_id', 'type', 'agreed', 'agreed_at', 'blur_faces', 'form_version'],
   recordings: [...base, 'visit_id', 'duration_s'],
-  media: [...base, 'client_id', 'visit_id', 'kind', 'caption', 'mime_type', 'size_bytes', 'blur_faces', 'blur_regions', 'consent_id'],
+  media: [...base, 'client_id', 'visit_id', 'event_id', 'donation_id', 'kind', 'caption', 'mime_type', 'size_bytes', 'blur_faces', 'blur_regions', 'consent_id'],
   reports: [
     ...base,
     'visit_id', 'client_id', 'staff_id', 'recording_id', 'report_date', 'worker_agency', 'purpose_sources', 'background',

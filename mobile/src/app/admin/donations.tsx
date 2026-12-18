@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { AppHeader, Button, EmptyState, Screen, Title } from '@/components';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppHeader, Button, EmptyState, Screen, Sheet, Title } from '@/components';
 import { donationsOn, donationTotal } from '@/db/adminRepo';
 import { DayPager } from '@/features/admin/DayPager';
 import { DonationSheet } from '@/features/admin/DonationSheet';
 import { METHOD_LABEL, rm } from '@/features/admin/format';
+import { PhotoStrip } from '@/features/admin/PhotoStrip';
 import { todayKey } from '@/lib/dates';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, fs, radius, space } from '@/theme/tokens';
@@ -13,6 +14,7 @@ import { color, font, fs, radius, space } from '@/theme/tokens';
 export default function Donations() {
   const [day, setDay] = useState(todayKey());
   const [adding, setAdding] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
   const { data: total } = useQuery(() => donationTotal(day), [day]);
   const { data: gifts = [] } = useQuery(() => donationsOn(day), [day]);
 
@@ -30,17 +32,22 @@ export default function Donations() {
       </View>
       {gifts.length === 0 && <EmptyState title="Nothing recorded for this day" />}
       {gifts.map((g) => (
-        <View key={g.id} style={styles.row}>
+        <Pressable key={g.id} style={styles.row} onPress={() => setOpenId(g.id)} accessibilityRole="button" accessibilityHint="Opens the photos of this donation">
           <View style={{ flex: 1 }}>
             <Text style={styles.name}>{g.display_name}</Text>
             <Text style={styles.meta}>
-              {[g.type === 'GOODS' ? g.goods_description : METHOD_LABEL[g.method ?? ''] ?? null, g.purpose, g.reference_no].filter(Boolean).join(' · ')}
+              {[g.type === 'GOODS' ? g.goods_description : METHOD_LABEL[g.method ?? ''] ?? null, g.purpose, g.reference_no, g.photos ? `${g.photos} photo${g.photos > 1 ? 's' : ''}` : null]
+                .filter(Boolean)
+                .join(' · ')}
             </Text>
           </View>
           <Text style={[styles.amount, g.type === 'GOODS' && styles.goods]}>{g.type === 'GOODS' ? (g.amount ? `~${rm(g.amount)}` : 'Goods') : rm(g.amount)}</Text>
-        </View>
+        </Pressable>
       ))}
-      <DonationSheet visible={adding} day={day} onClose={() => setAdding(false)} />
+      <DonationSheet visible={adding} day={day} onClose={() => setAdding(false)} onSaved={setOpenId} />
+      <Sheet visible={!!openId} title={gifts.find((g) => g.id === openId)?.display_name ?? 'Donation'} onClose={() => setOpenId(null)} scroll>
+        {openId && <PhotoStrip donationId={openId} />}
+      </Sheet>
     </Screen>
   );
 }

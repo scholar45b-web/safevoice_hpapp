@@ -48,7 +48,8 @@ uploadsRouter.post('/media/:id', upload.single('file'), async (req, res) => {
   if (!rows[0]) throw new HttpError(404, 'Push the media row before uploading its file');
   const ext = path.extname(req.file.originalname).toLowerCase();
   if (!MEDIA_EXT[rows[0].kind as string]?.has(ext)) throw new HttpError(400, `Unsupported ${String(rows[0].kind).toLowerCase()} type ${ext || '(none)'}`);
-  const key = await storage.save(req.file.path, `media/${rows[0].client_id}/${id}${ext}`);
+  // Admin photos (a donation or an event) have no client: they go under media/admin.
+  const key = await storage.save(req.file.path, `media/${rows[0].client_id ?? 'admin'}/${id}${ext}`);
   await db().query(`UPDATE media SET file_path = ?, size_bytes = ?, blurred_at = NULL, server_updated_at = ? WHERE id = ?`, [key, req.file.size, nowSql(), id]);
   // A photo the client wants faces blurred in is blurred before anyone can open it from the server.
   let blur = null;

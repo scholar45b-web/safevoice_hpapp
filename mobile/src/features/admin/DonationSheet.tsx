@@ -7,7 +7,7 @@ import { METHOD_LABEL } from './format';
 const METHODS: DonationMethod[] = ['CASH', 'BANK_TRANSFER', 'ONLINE', 'CHEQUE'];
 
 /** Record one gift of money or goods for a day. Typed in by the admin; nothing links to a bank. */
-export function DonationSheet({ visible, day, onClose }: { visible: boolean; day: string; onClose: () => void }) {
+export function DonationSheet({ visible, day, onClose, onSaved }: { visible: boolean; day: string; onClose: () => void; onSaved?: (id: string) => void }) {
   const toast = useToast();
   const [type, setType] = useState<DonationType>('MONEY');
   const [name, setName] = useState('');
@@ -36,7 +36,7 @@ export function DonationSheet({ visible, day, onClose }: { visible: boolean; day
     if (!ok) return;
     setBusy(true);
     try {
-      await saveRow('donations', {
+      const id = await saveRow('donations', {
         donor_id: null,
         donor_name: name.trim() || 'Walk-in donor',
         received_on: day,
@@ -47,8 +47,9 @@ export function DonationSheet({ visible, day, onClose }: { visible: boolean; day
         purpose: purpose.trim() || null,
         reference_no: reference.trim() || null,
       });
-      toast('Donation recorded');
+      toast('Donation recorded. You can add photos now.');
       onClose();
+      onSaved?.(id);
     } finally {
       setBusy(false);
     }

@@ -42,8 +42,8 @@ describe('overview statements', () => {
 });
 
 describe('model catalog', () => {
-  it('defaults to the smallest model', () => {
-    expect(modelById(null)).toBe(MODELS[0]);
+  it('defaults to the smallest model that can be downloaded', () => {
+    expect(modelById(null).id).toBe('qwen2.5-0.5b');
     expect(MODELS.every((m) => m.url.endsWith(m.file))).toBe(true);
   });
 });

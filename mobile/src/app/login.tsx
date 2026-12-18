@@ -4,12 +4,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/auth/AuthContext';
 import { Button, ConfirmDialog, Screen, Subtitle, TextField, Title } from '@/components';
 import { apiConfigured } from '@/api/client';
-import { needsFirstLoginSetup } from '@/features/decode/modelSetup';
+import { needsFirstSetup } from '@/features/decode/modelSetup';
 import { color, font, space, touch } from '@/theme/tokens';
 
-/** The first login on a phone sets up the phone translator; every later login goes straight in. */
+/** The first sign-in on a phone opens the setup steps; every later sign-in goes straight in. */
 async function afterLogin() {
-  router.replace((await needsFirstLoginSetup().catch(() => false)) ? '/model-setup' : '/dashboard');
+  router.replace((await needsFirstSetup().catch(() => false)) ? '/first-setup' : '/dashboard');
 }
 
 /** Wireframe p1. */

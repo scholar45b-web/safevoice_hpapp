@@ -5,7 +5,7 @@ import { useQuery } from '@/lib/useQuery';
 import { color, font, radius, space } from '@/theme/tokens';
 import { ENGINE_LABEL, getEngine, getModelId, setEngine, setModelId, type Engine } from './decode';
 import { cancelSetup, startSetup, useModelSetup } from './modelSetup';
-import { MODELS, SPEECH_MODEL, defaultModelId, modelById } from './models';
+import { MODELS, SPEECH_MODEL, canDownload, defaultModelId, modelById } from './models';
 import { phoneMemory, phoneMemoryLabel } from './phone';
 import { deleteModel, modelDownloaded, onDeviceSupported, releaseModel } from './onDevice';
 import { releaseSpeech, speechSupported } from './speech';
@@ -46,7 +46,7 @@ export function TranslatorSettings() {
         ) : (
           <>
             <ChipSelect
-              options={MODELS.map((m) => m.id)}
+              options={MODELS.filter(canDownload).map((m) => m.id)}
               labels={Object.fromEntries(MODELS.map((m) => [m.id, m.label]))}
               value={model.id}
               onChange={(id) => {

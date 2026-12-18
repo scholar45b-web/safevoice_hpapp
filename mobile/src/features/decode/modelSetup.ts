@@ -8,9 +8,9 @@ import { phoneMemory } from './phone';
 import { speechSupported } from './speech';
 
 /**
- * First-login setup: fetch the phone translator and the speech-to-text model once, over Wi-Fi, so recordings
- * can be turned into an English overview with no signal. One download runs at a time for the whole app, so the
- * caseworker can leave the setup screen and Profile › Translator shows the same progress.
+ * Fetches the chosen phone translator and the speech-to-text model over Wi-Fi, so recordings can be turned into
+ * an English overview with no signal. Started from the first sign-in setup or Profile › Translator; one download
+ * runs at a time for the whole app, and both screens show the same progress.
  */
 export type SetupStatus = 'idle' | 'waitingWifi' | 'downloading' | 'done' | 'failed';
 export interface SetupState {
@@ -23,7 +23,7 @@ export interface SetupState {
 }
 
 // Kept outside the local database, which is wiped when a different person logs in or the demo restarts.
-const SHOWN_KEY = 'sv.modelSetupShown';
+const SHOWN_KEY = 'sv.firstSetupDone';
 let state: SetupState = { status: 'idle', current: null, progress: 0, error: null };
 const listeners = new Set<() => void>();
 let abort: AbortController | null = null;
@@ -54,12 +54,11 @@ export async function setupModels(): Promise<ModelInfo[]> {
   return out;
 }
 
-/** True only on the first login on this phone, and only when something is left to download. */
-export async function needsFirstLoginSetup(): Promise<boolean> {
-  if ((await SecureStore.getItemAsync(SHOWN_KEY)) != null) return false;
-  return (await setupModels()).some((m) => !modelDownloaded(m));
+/** True until the first sign-in setup on this phone is finished (work focus, phone AI, camera and microphone). */
+export async function needsFirstSetup(): Promise<boolean> {
+  return (await SecureStore.getItemAsync(SHOWN_KEY)) == null;
 }
-export const markSetupShown = () => SecureStore.setItemAsync(SHOWN_KEY, new Date().toISOString());
+export const markFirstSetupDone = () => SecureStore.setItemAsync(SHOWN_KEY, new Date().toISOString());
 
 function waitForWifi(signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {

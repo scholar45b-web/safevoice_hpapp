@@ -6,7 +6,7 @@ import { getClient, getConsent, listMediaForClient, saveRow } from '@/db/repo';
 import type { BlurRegion, Media, MediaKind } from '@/db/types';
 import { BlurMarker } from '@/features/media/BlurMarker';
 import { parseRegions } from '@/lib/blurRegions';
-import { CaptureError, pickDocument, saveMedia, openCamera, type CapturedFile } from '@/features/media/capture';
+import { CaptureError, saveMedia, openCamera, type CapturedFile } from '@/features/media/capture';
 import { nowIso } from '@/lib/ids';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, radius, space } from '@/theme/tokens';
@@ -87,7 +87,7 @@ export default function Capture() {
     <Screen overlay={<FloatingNav />}>
       <BlurMarker key={marking?.id ?? 'closed'} uri={marking?.uri ?? null} initial={marking?.regions} onSave={saveBoxes} onLater={blurLater} />
       <AppHeader action="Back" />
-      <Title>Add to client file</Title>
+      <Title>{visitId ? 'House Visit' : 'Add to client file'}</Title>
       <Subtitle>{client ? `${client.full_name} · ${client.client_no ?? 'Pending ID'}` : ''}</Subtitle>
 
       <Heading>Photo and video consent</Heading>
@@ -131,7 +131,12 @@ export default function Capture() {
         <Button label="📷 Take photo" onPress={() => add('PHOTO', 'Photo', () => openCamera('photo'))} disabled={!photoConsent?.agreed} loading={busy === 'Photo'} />
         <Button label="🎬 Record video" onPress={() => add('VIDEO', 'Video', () => openCamera('video'))} disabled={!videoConsent?.agreed} loading={busy === 'Video'} />
         <Button label="📄 Photograph a paper form" variant="secondary" onPress={() => add('DOCUMENT', 'Document', () => openCamera('photo'))} loading={busy === 'Document'} />
-        <Button label="📎 Attach a file (PDF, Word, picture)" variant="secondary" onPress={() => add('DOCUMENT', 'File', pickDocument)} loading={busy === 'File'} />
+        <Button
+          label="📝 Interview forms"
+          variant="secondary"
+          onPress={() => (visitId ? router.push({ pathname: '/visit/[id]', params: { id: visitId } }) : router.push({ pathname: '/visits/pick', params: { next: 'form' } }))}
+          accessibilityHint="Opens the home visit form with the SOP checklist"
+        />
       </View>
       {!!error && <Text style={styles.error}>{error}</Text>}
       <Helper style={{ marginTop: space.sm }}>Saved on this phone first. Files upload when there is signal.</Helper>

@@ -7,6 +7,13 @@ type Tab = 'today' | 'schedule';
 const HELPERS = [
   { key: 'schedule', label: 'Schedule', icon: '📅', go: () => router.push('/schedule'), hint: 'Home visit schedule' },
   { key: 'clients', label: 'Clients', icon: '👥', go: () => router.push('/clients'), hint: 'Client database' },
+  {
+    key: 'visit',
+    label: 'House visit',
+    icon: '🏠',
+    go: () => router.push({ pathname: '/visits/pick', params: { next: 'photos' } }),
+    hint: 'Photo and video consent, photos and interview forms',
+  },
   { key: 'reports', label: 'Reports', icon: '📊', go: () => router.push('/voice-notes'), hint: 'Visit notes and voice transcripts' },
 ] as const;
 
@@ -15,7 +22,7 @@ export const HOME_NAV_SPACE = 150;
 
 /**
  * Mockups 1 to 3: Today and Schedule at the bottom, with the helper hand in the middle.
- * The hand dims the screen and fans out Schedule, Clients and Reports; it turns into ✕ to close.
+ * The hand dims the screen and fans out Schedule, Clients, House visit and Reports; it turns into ✕ to close.
  */
 export function HomeNav({ active }: { active: Tab }) {
   const [open, setOpen] = useState(false);
@@ -47,7 +54,7 @@ export function HomeNav({ active }: { active: Tab }) {
             {HELPERS.map((h, i) => (
               <Animated.View
                 key={h.key}
-                style={{ opacity: anim, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [40 + 10 * Math.abs(i - 1), 0] }) }] }}
+                style={{ opacity: anim, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [40 + 10 * Math.abs(i - 1.5), 0] }) }] }}
               >
                 <Pressable
                   onPress={() => {
@@ -79,7 +86,7 @@ export function HomeNav({ active }: { active: Tab }) {
             style={[styles.hand, open && styles.handOpen]}
             accessibilityRole="button"
             accessibilityState={{ expanded: open }}
-            accessibilityLabel={open ? 'Close the helper menu' : 'Helper: schedule, clients and reports'}
+            accessibilityLabel={open ? 'Close the helper menu' : 'Helper: schedule, clients, house visit and reports'}
           >
             <Text style={open ? styles.close : styles.handIcon}>{open ? '✕' : '🤝'}</Text>
           </Pressable>
@@ -103,10 +110,10 @@ const styles = StyleSheet.create({
   dim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: color.overlayStrong },
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   fan: { flexDirection: 'row', justifyContent: 'space-evenly', marginBottom: space.xl + HAND / 2 },
-  helper: { alignItems: 'center', gap: space.sm, minWidth: touch.min },
-  helperCircle: { width: 80, height: 80, borderRadius: 40, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center', elevation: 4 },
-  helperIcon: { fontSize: 32 },
-  helperLabel: { fontFamily: font.semibold, fontSize: 17, color: color.textOnPrimary },
+  helper: { alignItems: 'center', gap: space.sm, width: 84 },
+  helperCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center', elevation: 4 },
+  helperIcon: { fontSize: 30 },
+  helperLabel: { fontFamily: font.semibold, fontSize: 15, color: color.textOnPrimary, textAlign: 'center' },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',

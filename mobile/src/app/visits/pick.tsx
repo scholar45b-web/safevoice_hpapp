@@ -6,26 +6,29 @@ import { listVisitsByDate, saveRow } from '@/db/repo';
 import { longDate, todayKey } from '@/lib/dates';
 import { useQuery } from '@/lib/useQuery';
 
-/** Dashboard "House visit" / "Forms" both need a visit first: pick one of today's, or start an unplanned one. */
+/** House visit (helper menu) and the forms need a visit first: pick one of today's, or start an unplanned one. */
 export default function PickVisit() {
-  const { next } = useLocalSearchParams<{ next?: 'tools' | 'form' }>();
+  const { next } = useLocalSearchParams<{ next?: 'tools' | 'form' | 'photos' }>();
   const { staff } = useAuth();
   const today = todayKey();
   const { data: visits = [] } = useQuery(() => listVisitsByDate(today, staff?.id), [today, staff?.id]);
   const [picking, setPicking] = useState(false);
 
-  const open = (id: string) =>
-    router.replace(next === 'tools' ? { pathname: '/visit/[id]/tools', params: { id } } : { pathname: '/visit/[id]', params: { id } });
+  const open = (id: string, clientId: string) => {
+    if (next === 'photos') router.replace({ pathname: '/capture', params: { clientId, visitId: id } });
+    else if (next === 'tools') router.replace({ pathname: '/visit/[id]/tools', params: { id } });
+    else router.replace({ pathname: '/visit/[id]', params: { id } });
+  };
 
   return (
     <Screen overlay={<FloatingNav />} footer={<Button label="Unplanned visit" variant="secondary" onPress={() => setPicking(true)} />}>
       <AppHeader action="Back" />
-      <Title>{next === 'tools' ? 'House Visit' : 'Visit Forms'}</Title>
+      <Title>{next === 'form' ? 'Interview Forms' : 'House Visit'}</Title>
       <Subtitle>Which visit is this for?</Subtitle>
       <Heading>Today · {longDate(today)}</Heading>
       {visits.length === 0 && <EmptyState title="No visits booked today" hint="Use Unplanned visit for a walk-in or drop-by." />}
       {visits.map((v) => (
-        <ListRow key={v.id} icon="🏠" title={v.client_name} subtitle={[v.time_slot, v.address].filter(Boolean).join(' · ')} onPress={() => open(v.id)} />
+        <ListRow key={v.id} icon="🏠" title={v.client_name} subtitle={[v.time_slot, v.address].filter(Boolean).join(' · ')} onPress={() => open(v.id, v.client_id)} />
       ))}
       <ClientPicker
         visible={picking}
@@ -41,7 +44,7 @@ export default function PickVisit() {
             status: 'CONFIRMED',
             phone_confirmed: 0,
           });
-          open(id);
+          open(id, c.id);
         }}
       />
     </Screen>

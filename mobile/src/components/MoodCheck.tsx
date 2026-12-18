@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Mood } from '@/db/types';
-import { color, font, radius, space, touch } from '@/theme/tokens';
+import { color, font, fs, radius, space, touch } from '@/theme/tokens';
 
 export const MOODS: { key: Mood; face: string; label: string }[] = [
   { key: 'HAPPY', face: '😊', label: 'Happy' },
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   mood: { flex: 1, minHeight: touch.min + 24, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, backgroundColor: 'rgba(255,255,255,0.6)' },
   moodLarge: { minHeight: 132 },
   on: { backgroundColor: color.surface, borderWidth: 2, borderColor: color.text },
-  face: { fontSize: 30 },
-  faceLarge: { fontSize: 56 },
-  label: { fontFamily: font.medium, fontSize: 13, color: color.text, marginTop: 4 },
+  face: { fontSize: fs(30) },
+  faceLarge: { fontSize: fs(56) },
+  label: { fontFamily: font.medium, fontSize: fs(13), color: color.text, marginTop: 4 },
 });

@@ -41,9 +41,10 @@ export async function seedDemoData(): Promise<void> {
     ];
     for (const [id, no, name, ic, address, area, tags, status] of clients) {
       await db.runAsync(
-        `INSERT OR IGNORE INTO clients (id, client_no, full_name, ic_no, address, area, tags, case_status, created_at, updated_at, synced)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
-        [id, no, name, ic, address, area, tags, status, now, now],
+        `INSERT OR IGNORE INTO clients (id, client_no, full_name, ic_no, address, area, tags, case_status, phone, created_at, updated_at, synced)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+        // Made-up demo numbers, so the call button can be tried. The dialer opens; nothing is called.
+        [id, no, name, ic, address, area, tags, status, `+60 12-000 ${no.slice(-4)}`, now, now],
       );
     }
     await db.runAsync(

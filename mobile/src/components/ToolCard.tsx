@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 
 interface Props {
   title: string;
@@ -43,19 +43,19 @@ const styles = StyleSheet.create({
     padding: space.lg,
     marginBottom: space.md,
     borderWidth: 1,
-    borderColor: '#C4C4C4',
+    borderColor: color.toolCardBorder,
     shadowColor: '#000',
     shadowOpacity: 0.15,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
     elevation: 2,
   },
-  title: { fontFamily: font.story, fontSize: 22, color: color.toolCardText },
-  prompt: { fontFamily: font.story, fontSize: 15, color: '#4A5558', marginTop: 4 },
-  link: { fontFamily: font.semibold, fontSize: 13, color: color.primary, marginTop: space.md },
-  note: { fontFamily: font.story, fontSize: 15, color: color.text, marginTop: space.md },
+  title: { fontFamily: font.story, fontSize: fs(22), color: color.toolCardText },
+  prompt: { fontFamily: font.story, fontSize: fs(15), color: color.textMuted, marginTop: 4 },
+  link: { fontFamily: font.semibold, fontSize: fs(13), color: color.primary, marginTop: space.md },
+  note: { fontFamily: font.story, fontSize: fs(15), color: color.text, marginTop: space.md },
   bubble: { borderRadius: radius.md, padding: space.lg, marginBottom: space.lg, maxWidth: '88%' },
-  bubbleActive: { backgroundColor: color.primary, borderWidth: 1, borderColor: '#174B49' },
-  bubbleNext: { backgroundColor: color.toolCard, borderWidth: 1, borderColor: '#C4C4C4', marginLeft: space.xl },
-  bubbleText: { fontFamily: font.story, fontSize: 22, lineHeight: 30, color: color.text },
+  bubbleActive: { backgroundColor: color.primary, borderWidth: 1, borderColor: color.primaryPressed },
+  bubbleNext: { backgroundColor: color.toolCard, borderWidth: 1, borderColor: color.toolCardBorder, marginLeft: space.xl },
+  bubbleText: { fontFamily: font.story, fontSize: fs(22), lineHeight: fs(30), color: color.text },
 });

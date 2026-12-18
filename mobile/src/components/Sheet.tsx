@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 
 interface Props {
   visible: boolean;
@@ -41,5 +41,5 @@ const styles = StyleSheet.create({
   sheet: { backgroundColor: color.bg, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: space.xl, paddingTop: space.md },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: color.border, marginBottom: space.md },
   scroll: { maxHeight: 520 },
-  title: { fontFamily: font.semibold, fontSize: 18, color: color.text, marginBottom: space.lg },
+  title: { fontFamily: font.semibold, fontSize: fs(18), color: color.text, marginBottom: space.lg },
 });

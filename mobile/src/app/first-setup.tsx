@@ -10,7 +10,7 @@ import { phoneMemory } from '@/features/decode/phone';
 import { ModelPickStep, SKIP } from '@/features/onboarding/ModelPickStep';
 import { PermissionsStep } from '@/features/onboarding/PermissionsStep';
 import { setWorkFocus, WorkFocusStep, type WorkFocus } from '@/features/onboarding/WorkFocusStep';
-import { color, font, space } from '@/theme/tokens';
+import { color, font, fs, space } from '@/theme/tokens';
 
 const STEPS = ['focus', 'ai', 'permissions'] as const;
 
@@ -59,5 +59,5 @@ export default function FirstSetup() {
 }
 
 const styles = StyleSheet.create({
-  step: { fontFamily: font.medium, fontSize: 12, color: color.textMuted, marginBottom: space.sm },
+  step: { fontFamily: font.medium, fontSize: fs(12), color: color.textMuted, marginBottom: space.sm },
 });

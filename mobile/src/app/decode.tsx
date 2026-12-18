@@ -8,7 +8,7 @@ import { readRecordingText, savedOutcome } from '@/features/decode/autoTranslate
 import { decode, type DecodeOutcome } from '@/features/decode/decode';
 import { OverviewList, TranscriptBlocks } from '@/features/decode/InterviewOverview';
 import { parseJson } from '@/lib/json';
-import { color, font, space } from '@/theme/tokens';
+import { color, font, fs, space } from '@/theme/tokens';
 
 /**
  * Translate mixed-language notes (Malay / English / Chinese / Iban) into plain English, on the phone or via the
@@ -125,7 +125,7 @@ export default function Decode() {
 }
 
 const styles = StyleSheet.create({
-  english: { fontFamily: font.regular, fontSize: 15, lineHeight: 22, color: color.text },
-  meta: { fontFamily: font.regular, fontSize: 12, color: color.textMuted, marginTop: space.sm },
-  error: { fontFamily: font.medium, fontSize: 13, color: color.danger, marginBottom: space.md },
+  english: { fontFamily: font.regular, fontSize: fs(15), lineHeight: fs(22), color: color.text },
+  meta: { fontFamily: font.regular, fontSize: fs(12), color: color.textMuted, marginTop: space.sm },
+  error: { fontFamily: font.medium, fontSize: fs(13), color: color.danger, marginBottom: space.md },
 });

@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, font, radius, space, touch } from '@/theme/tokens';
+import { color, font, fs, radius, space, touch } from '@/theme/tokens';
+import { Icon, type IconName } from './Icon';
 
 type Tab = 'today' | 'schedule';
 const HELPERS = [
@@ -67,7 +68,7 @@ export function HomeNav({ active }: { active: Tab }) {
                   accessibilityHint={h.hint}
                 >
                   <View style={styles.helperCircle}>
-                    <Text style={styles.helperIcon}>{h.icon}</Text>
+                    <Icon name={h.icon as IconName} size={30} />
                   </View>
                   <Text style={styles.helperLabel}>{h.label}</Text>
                 </Pressable>
@@ -88,7 +89,7 @@ export function HomeNav({ active }: { active: Tab }) {
             accessibilityState={{ expanded: open }}
             accessibilityLabel={open ? 'Close the helper menu' : 'Helper: schedule, clients, house visit and reports'}
           >
-            <Text style={open ? styles.close : styles.handIcon}>{open ? '✕' : '🤝'}</Text>
+            {open ? <Text style={styles.close}>✕</Text> : <Icon name="🤝" size={34} tint={color.textOnPrimary} />}
           </Pressable>
         </View>
       </View>
@@ -99,7 +100,7 @@ export function HomeNav({ active }: { active: Tab }) {
 function TabButton({ label, icon, active, onPress }: { label: string; icon: string; active: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[styles.tab, active && styles.tabActive]} accessibilityRole="tab" accessibilityState={{ selected: active }} accessibilityLabel={label}>
-      <Text style={[styles.tabIcon, active && styles.onActive]}>{icon}</Text>
+      <Icon name={icon as IconName} size={22} tint={active ? color.textOnPrimary : color.primary} />
       <Text style={[styles.tabLabel, active && styles.onActive]}>{label.toUpperCase()}</Text>
     </Pressable>
   );
@@ -112,8 +113,8 @@ const styles = StyleSheet.create({
   fan: { flexDirection: 'row', justifyContent: 'space-evenly', marginBottom: space.xl + HAND / 2 },
   helper: { alignItems: 'center', gap: space.sm, width: 84 },
   helperCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center', elevation: 4 },
-  helperIcon: { fontSize: 30 },
-  helperLabel: { fontFamily: font.semibold, fontSize: 15, color: color.textOnPrimary, textAlign: 'center' },
+  helperIcon: { fontSize: fs(30) },
+  helperLabel: { fontFamily: font.semibold, fontSize: fs(15), color: color.textOnPrimary, textAlign: 'center' },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -132,12 +133,12 @@ const styles = StyleSheet.create({
   gap: { flex: 1 },
   tab: { minWidth: 120, minHeight: 64, borderRadius: radius.md + 4, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg, gap: 2 },
   tabActive: { backgroundColor: color.primary },
-  tabIcon: { fontSize: 22, color: color.primary },
-  tabLabel: { fontFamily: font.semibold, fontSize: 13, letterSpacing: 1.5, color: color.primary },
+  tabIcon: { fontSize: fs(22), color: color.primary },
+  tabLabel: { fontFamily: font.semibold, fontSize: fs(13), letterSpacing: 1.5, color: color.primary },
   onActive: { color: color.textOnPrimary },
   handRing: { position: 'absolute', left: 0, right: 0, bottom: space.lg + 30, alignItems: 'center' },
   hand: { width: HAND, height: HAND, borderRadius: HAND / 2, backgroundColor: color.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 6, borderColor: color.surface, elevation: 10 },
   handOpen: { backgroundColor: color.text },
-  handIcon: { fontSize: 34 },
-  close: { fontSize: 30, color: color.textOnPrimary, fontFamily: font.bold },
+  handIcon: { fontSize: fs(34) },
+  close: { fontSize: fs(30), color: color.textOnPrimary, fontFamily: font.bold },
 });

@@ -1,5 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useAudioPlayer, useAudioPlayerStatus, type AudioSource } from 'expo-audio';
+import { File } from 'expo-file-system';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { apiConfigured, apiUrl, getApiToken } from '@/api/client';
@@ -11,7 +12,7 @@ import { formatDuration, shortDate } from '@/lib/dates';
 import { useQuery } from '@/lib/useQuery';
 import { syncNow } from '@/sync/engine';
 import { useSyncStatus } from '@/sync/useSyncStatus';
-import { color, font, radius, space, touch } from '@/theme/tokens';
+import { color, font, fs, radius, space, touch } from '@/theme/tokens';
 
 function sourceFor(r: RecordingWithVisit): AudioSource {
   if (r.local_uri) return { uri: r.local_uri };
@@ -20,6 +21,22 @@ function sourceFor(r: RecordingWithVisit): AudioSource {
     return { uri: apiUrl(`/uploads/recording/${r.id}`), headers: token ? { Authorization: `Bearer ${token}` } : undefined };
   }
   return null;
+}
+
+function stateFor(r: RecordingWithVisit): string {
+  if (!r.local_uri && !r.file_path) return 'Demo entry · no sound file';
+  if (r.uploaded || !r.local_uri) return 'Synced';
+  return 'Saved on phone · waiting to upload';
+}
+
+/** The file can be gone if the app was reinstalled; say so rather than showing a dead Play button. */
+function fileMissing(r: RecordingWithVisit): boolean {
+  if (!r.local_uri) return false;
+  try {
+    return !new File(r.local_uri).exists;
+  } catch {
+    return false;
+  }
 }
 
 /** Wireframes p25-p26: every recording with a clear saved / waiting / synced / failed state (Task 3 fix). */
@@ -44,7 +61,7 @@ export default function VoiceNotes() {
       {playing && <Player key={playing.id} rec={playing} />}
       {shown.length === 0 && <EmptyState title="No recordings yet" hint="Record from a visit, after the client gives consent." />}
       {shown.map((r) => {
-        const state = r.uploaded || (!r.local_uri && r.file_path) ? 'Synced' : r.local_uri ? 'Saved on phone · waiting to upload' : 'Not on this phone';
+        const state = stateFor(r);
         return (
           <Pressable
             key={r.id}
@@ -67,17 +84,36 @@ export default function VoiceNotes() {
 }
 
 function Player({ rec }: { rec: RecordingWithVisit }) {
-  const source = sourceFor(rec);
+  const missing = fileMissing(rec);
+  const source = missing ? null : sourceFor(rec);
   const player = useAudioPlayer(source);
   const status = useAudioPlayerStatus(player);
-  if (!source) return <EmptyState title="This recording is on another phone" hint="It can be played once it has synced." />;
+  const toggle = () => {
+    if (status.playing) return player.pause();
+    // At the end the player stays at the last second; start again from the top.
+    if (status.didJustFinish || (status.duration > 0 && status.currentTime >= status.duration - 0.25)) void player.seekTo(0);
+    player.play();
+  };
+  const note = !source
+    ? missing
+      ? 'The sound file is no longer on this phone. It may have been removed when the app was reinstalled.'
+      : !rec.file_path
+        ? 'This is a demo entry with no sound file. Record a session to hear one.'
+        : 'This recording is on another phone. It can be played once it has synced.'
+    : null;
   return (
     <View style={styles.player}>
       <Text style={styles.name}>{rec.client_name}</Text>
-      <Text style={styles.meta}>
-        {formatDuration(Math.round(status.currentTime))} / {formatDuration(rec.duration_s)}
-      </Text>
-      <Button label={status.playing ? 'Pause' : 'Play'} onPress={() => (status.playing ? player.pause() : player.play())} />
+      {note ? (
+        <Text style={styles.meta}>{note}</Text>
+      ) : (
+        <>
+          <Text style={styles.meta}>
+            {status.isLoaded ? `${formatDuration(Math.round(status.currentTime))} / ${formatDuration(Math.round(status.duration) || rec.duration_s)}` : 'Loading the sound file…'}
+          </Text>
+          <Button label={status.playing ? 'Pause' : 'Play'} onPress={toggle} disabled={!status.isLoaded} />
+        </>
+      )}
       <Text style={styles.transcriptLabel}>Transcript</Text>
       <RecordingText rec={rec} />
     </View>
@@ -87,12 +123,12 @@ function Player({ rec }: { rec: RecordingWithVisit }) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', minHeight: touch.min + 16, paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: color.divider },
   rowOn: { backgroundColor: color.primaryTint },
-  name: { fontFamily: font.semibold, fontSize: 16, color: color.text },
-  meta: { fontFamily: font.regular, fontSize: 13, color: color.textMuted, marginTop: 2 },
-  state: { fontFamily: font.medium, fontSize: 12, marginTop: 2 },
+  name: { fontFamily: font.semibold, fontSize: fs(16), color: color.text },
+  meta: { fontFamily: font.regular, fontSize: fs(13), color: color.textMuted, marginTop: 2 },
+  state: { fontFamily: font.medium, fontSize: fs(12), marginTop: 2 },
   ok: { color: color.primary },
   wait: { color: color.bannerText },
-  play: { fontSize: 20, color: color.primary, paddingHorizontal: space.md },
+  play: { fontSize: fs(20), color: color.primary, paddingHorizontal: space.md },
   player: { backgroundColor: color.surface, borderRadius: radius.md, borderWidth: 1, borderColor: color.border, padding: space.lg, gap: space.sm, marginBottom: space.lg },
-  transcriptLabel: { fontFamily: font.medium, fontSize: 12, color: color.textMuted, marginTop: space.sm },
+  transcriptLabel: { fontFamily: font.medium, fontSize: fs(12), color: color.textMuted, marginTop: space.sm },
 });

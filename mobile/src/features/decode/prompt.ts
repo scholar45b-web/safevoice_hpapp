@@ -5,6 +5,11 @@ It may be split into parts marked [Block 1], [Block 2] and so on, each about one
 Translate it into plain, simple English. Keep names, places and numbers exactly as written.
 Then sum it up as short statements, one fact each, such as "Client's name is ..." or "Two children live at home",
 and give for each the number of the block it came from (0 if there are no blocks).
+Common Sarawak Malay words: kamek = I, kitak = you, sidak = they, kamek orang = we, mok = want, sik = not,
+nang = really, polah = do or make, nyaman = nice or tasty, nangga = look, kinek = now, dolok = before, kenak = get,
+madah = say or tell, pegi = go, bini = wife, laki = husband, anak = child, duit = money, rumah = house.
+Every line of "english" and every statement must be in English, never in Malay.
+Example: "kamek mok makan ayam" -> {"english": "I want to eat chicken.", "statements": [{"text": "The client wants to eat chicken.", "block": 0}], "languages": ["Sarawak Malay"], "unclear": []}
 Do not add facts, advice or diagnoses. If a word is unclear (often Iban), keep the original word in [brackets].
 Answer only with JSON: {"english": string, "statements": [{"text": string, "block": number}], "languages": string[], "unclear": string[]}`;
 
@@ -19,6 +24,30 @@ export interface Decoded {
   statements: Statement[];
   languages: string[];
   unclear: string[];
+  /** Set when the phone model's answer still looks like Malay rather than English. */
+  warning?: string;
+}
+
+/** A second, simpler ask used when a small model echoes the Malay back instead of translating it. */
+export const RETRY_PROMPT = `Translate the user's text into simple English. It is Malaysian or Sarawak Malay, maybe mixed with English.
+kamek = I, kitak = you, sidak = they, mok = want, sik = not, polah = do, madah = say, pegi = go.
+Answer with the English translation only, nothing else.`;
+
+const ENGLISH = new Set('the a an is are was were to of and i you he she they we it want wants not no eat go have has my your their this that with for in on at be do does said says'.split(' '));
+const MALAY = new Set(
+  'saya aku kamek kitak sidak dia kita kami nak mok makan tak sik tidak ada dan yang ke di dengan ini itu sudah dah mau mahu pergi pegi rumah anak duit nang polah madah bah juak'.split(' '),
+);
+const words = (t: string) => t.toLowerCase().match(/[a-z']+/g) ?? [];
+
+/** True when an "English" answer is really Malay: more Malay than English words, or a copy of the input. */
+export function looksUntranslated(input: string, english: string): boolean {
+  const w = words(english);
+  if (!w.length) return true;
+  const inWords = new Set(words(input));
+  if (w.every((x) => inWords.has(x))) return true;
+  const en = w.filter((x) => ENGLISH.has(x)).length;
+  const ms = w.filter((x) => MALAY.has(x)).length;
+  return ms > en;
 }
 
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);

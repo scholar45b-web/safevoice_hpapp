@@ -31,7 +31,7 @@ import { formatDuration, shortDate, todayKey } from '@/lib/dates';
 import { formatIc } from '@/lib/ic';
 import { fullAddress, pinOf } from '@/lib/maps';
 import { useQuery } from '@/lib/useQuery';
-import { color, font, space } from '@/theme/tokens';
+import { color, font, fs, space } from '@/theme/tokens';
 
 const TYPE_LABEL = { INITIAL: 'Initial assessment', FOLLOW_UP: 'Follow-up', REASSESSMENT: 'Reassessment' } as const;
 const STATUS_LABEL = { PLANNED: 'Planned', CONFIRMED: 'Confirmed', DONE: 'Done', CANCELLED: 'Cancelled' } as const;
@@ -141,5 +141,5 @@ export default function ClientProfile() {
 
 const styles = StyleSheet.create({
   details: { paddingVertical: space.sm, gap: 4 },
-  detail: { fontFamily: font.regular, fontSize: 14, color: color.text },
+  detail: { fontFamily: font.regular, fontSize: fs(14), color: color.text },
 });

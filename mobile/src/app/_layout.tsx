@@ -16,7 +16,7 @@ import { AuthProvider } from '@/auth/AuthContext';
 import { ToastProvider } from '@/components/Toast';
 import { useCallNoteTaps } from '@/features/calls/callNotes';
 import { useSyncOnLocalChanges } from '@/sync/useSyncStatus';
-import { color } from '@/theme/tokens';
+import { color, scheme } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 startupStep('loading fonts');
@@ -45,7 +45,7 @@ export default function RootLayout() {
         <AppLockProvider>
           <ToastProvider>
             <SyncWiring />
-            <StatusBar style="dark" />
+            <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg }, animation: 'slide_from_right' }} />
           </ToastProvider>
         </AppLockProvider>

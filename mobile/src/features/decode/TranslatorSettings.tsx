@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button, ChipSelect, Heading, Helper } from '@/components';
 import { useQuery } from '@/lib/useQuery';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 import { ENGINE_LABEL, getEngine, getModelId, setEngine, setModelId, type Engine } from './decode';
 import { cancelSetup, startSetup, useModelSetup } from './modelSetup';
 import { MODELS, SPEECH_MODEL, canDownload, defaultModelId, modelById } from './models';
@@ -92,8 +92,8 @@ export function TranslatorSettings() {
 
 const styles = StyleSheet.create({
   box: { backgroundColor: color.surface, borderRadius: radius.sm, borderWidth: 1, borderColor: color.border, padding: space.lg, gap: space.sm },
-  k: { fontFamily: font.medium, fontSize: 12, color: color.textMuted },
-  v: { fontFamily: font.regular, fontSize: 14, color: color.text },
-  warn: { fontFamily: font.medium, fontSize: 12, color: color.bannerText, backgroundColor: color.bannerBg, padding: space.sm, borderRadius: radius.sm, marginBottom: space.md },
-  error: { fontFamily: font.medium, fontSize: 12, color: color.danger },
+  k: { fontFamily: font.medium, fontSize: fs(12), color: color.textMuted },
+  v: { fontFamily: font.regular, fontSize: fs(14), color: color.text },
+  warn: { fontFamily: font.medium, fontSize: fs(12), color: color.bannerText, backgroundColor: color.bannerBg, padding: space.sm, borderRadius: radius.sm, marginBottom: space.md },
+  error: { fontFamily: font.medium, fontSize: fs(12), color: color.danger },
 });

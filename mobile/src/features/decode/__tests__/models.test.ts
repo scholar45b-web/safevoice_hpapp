@@ -25,7 +25,7 @@ describe('model pick', () => {
     }
   });
   it('adds the speech model to each size', () => {
-    expect(bundleSize(modelById('mesolitica-0.5b'))).toBe('about 640 MB');
-    expect(bundleSize(modelById('qwen2.5-1.5b'))).toBe('about 1.25 GB');
+    expect(bundleSize(modelById('mesolitica-0.5b'))).toBe('about 680 MB');
+    expect(bundleSize(modelById('qwen2.5-1.5b'))).toBe('about 1.29 GB');
   });
 });

@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { color, font, radius, space, touch } from '@/theme/tokens';
+import { color, font, fs, radius, space, touch } from '@/theme/tokens';
 
 interface Props {
   title: string;
@@ -84,13 +84,13 @@ const styles = StyleSheet.create({
   },
   open: { borderLeftColor: color.primary },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, marginBottom: space.sm },
-  title: { flex: 1, fontFamily: font.medium, fontSize: 15, color: color.text, paddingTop: space.sm },
+  title: { flex: 1, fontFamily: font.medium, fontSize: fs(15), color: color.text, paddingTop: space.sm },
   req: { color: color.danger },
   more: { width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center', marginTop: -space.sm, marginRight: -space.sm },
-  moreText: { fontFamily: font.bold, fontSize: 20, color: color.textMuted },
-  comment: { fontFamily: font.regular, fontSize: 13, color: color.textMuted, fontStyle: 'italic', marginTop: space.sm },
+  moreText: { fontFamily: font.bold, fontSize: fs(20), color: color.textMuted },
+  comment: { fontFamily: font.regular, fontSize: fs(13), color: color.textMuted, fontStyle: 'italic', marginTop: space.sm },
   editor: { borderTopWidth: 1, borderTopColor: color.divider, marginTop: space.md, paddingTop: space.md },
-  label: { fontFamily: font.medium, fontSize: 13, color: color.text, marginBottom: 6 },
+  label: { fontFamily: font.medium, fontSize: fs(13), color: color.text, marginBottom: 6 },
   input: {
     minHeight: 72,
     borderRadius: radius.sm,
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     borderColor: color.border,
     padding: space.md,
     fontFamily: font.regular,
-    fontSize: 15,
+    fontSize: fs(15),
     color: color.text,
     textAlignVertical: 'top',
   },

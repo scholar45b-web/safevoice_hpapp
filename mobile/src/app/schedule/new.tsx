@@ -6,6 +6,7 @@ import {
   AppHeader,
   Button,
   Checkbox,
+  Expandable,
   ChipSelect,
   ClientPicker,
   FloatingNav,
@@ -27,7 +28,7 @@ import { VisitPlaceFields } from '@/features/schedule/VisitPlaceFields';
 import { pinOf, type Pin } from '@/lib/maps';
 import { SLOTS } from '@/lib/slots';
 import { useQuery } from '@/lib/useQuery';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 
 
 interface Slot {
@@ -109,6 +110,7 @@ export default function ScheduleVisit() {
     }
   };
 
+  const [timeOpen, setTimeOpen] = useState<number | null>(null);
   const update = (i: number, patch: Partial<Slot>) => setSlots(slots.map((s, j) => (j === i ? { ...s, ...patch } : s)));
 
   return (
@@ -154,8 +156,17 @@ export default function ScheduleVisit() {
               </Pressable>
             )}
           </Pressable>
-          <TextField label="Visit time" value={s.time} onChangeText={(t) => update(i, { time: t })} containerStyle={{ marginBottom: space.sm }} />
-          <ChipSelect options={SLOTS} value={s.time as (typeof SLOTS)[number]} onChange={(t) => update(i, { time: t })} />
+          <Expandable label="Visit time" value={s.time || 'Not set yet'} open={timeOpen === i} onToggle={(o) => setTimeOpen(o ? i : null)}>
+            <ChipSelect
+              options={SLOTS}
+              value={s.time as (typeof SLOTS)[number]}
+              onChange={(t) => {
+                update(i, { time: t });
+                setTimeOpen(null);
+              }}
+            />
+            <TextField label="Or type a time" value={s.time} onChangeText={(t) => update(i, { time: t })} containerStyle={{ marginBottom: 0 }} />
+          </Expandable>
         </View>
       ))}
       {!rescheduling && <Button label="+ Add another client at this address" variant="soft" onPress={() => setSlots([...slots, { client: null, time: '14:00 - 15:00' }])} />}
@@ -178,11 +189,11 @@ export default function ScheduleVisit() {
 }
 
 const styles = StyleSheet.create({
-  label: { fontFamily: font.medium, fontSize: 13, color: color.text, marginBottom: 6 },
+  label: { fontFamily: font.medium, fontSize: fs(13), color: color.text, marginBottom: 6 },
   field: { minHeight: 52, borderRadius: radius.sm, borderWidth: 1, borderColor: color.border, backgroundColor: color.surface, justifyContent: 'center', paddingHorizontal: space.lg, marginBottom: space.lg },
-  fieldText: { fontFamily: font.regular, fontSize: 16, color: color.text },
+  fieldText: { fontFamily: font.regular, fontSize: fs(16), color: color.text },
   slot: { borderTopWidth: 1, borderTopColor: color.divider, paddingTop: space.md, marginBottom: space.sm },
   clientRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44, marginBottom: space.sm },
-  clientName: { fontFamily: font.semibold, fontSize: 18, color: color.text, flex: 1 },
-  remove: { fontSize: 18, color: color.danger, paddingHorizontal: space.sm },
+  clientName: { fontFamily: font.semibold, fontSize: fs(18), color: color.text, flex: 1 },
+  remove: { fontSize: fs(18), color: color.danger, paddingHorizontal: space.sm },
 });

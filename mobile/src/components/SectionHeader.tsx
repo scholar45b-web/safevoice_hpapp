@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { color, font, progress, radius, space, type Progress } from '@/theme/tokens';
+import { color, font, fs, progress, radius, space, type Progress } from '@/theme/tokens';
 
 interface Props {
   index: number;
@@ -40,8 +40,8 @@ const styles = StyleSheet.create({
   },
   badge: { width: 28, height: 28, borderRadius: radius.pill, backgroundColor: color.primary, alignItems: 'center', justifyContent: 'center' },
   badgeDone: { backgroundColor: color.primaryPressed },
-  badgeText: { color: color.textOnPrimary, fontFamily: font.semibold, fontSize: 13 },
+  badgeText: { color: color.textOnPrimary, fontFamily: font.semibold, fontSize: fs(13) },
   main: { flex: 1 },
-  title: { fontFamily: font.semibold, fontSize: 18, color: color.text },
-  hint: { fontFamily: font.regular, fontSize: 12, color: color.textMuted, marginTop: 2 },
+  title: { fontFamily: font.semibold, fontSize: fs(18), color: color.text },
+  hint: { fontFamily: font.regular, fontSize: fs(12), color: color.textMuted, marginTop: 2 },
 });

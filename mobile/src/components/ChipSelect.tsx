@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 
 interface Props<T extends string> {
   options: readonly T[];
@@ -31,6 +31,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.lg },
   chip: { minHeight: 40, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, borderColor: color.border, backgroundColor: color.surface, justifyContent: 'center' },
   on: { backgroundColor: color.primary, borderColor: color.primary },
-  text: { fontFamily: font.medium, fontSize: 13, color: color.text },
+  text: { fontFamily: font.medium, fontSize: fs(13), color: color.text },
   onText: { color: color.textOnPrimary },
 });

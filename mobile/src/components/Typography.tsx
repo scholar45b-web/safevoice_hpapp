@@ -1,5 +1,5 @@
 import { StyleSheet, Text, type TextStyle } from 'react-native';
-import { color, space, text } from '@/theme/tokens';
+import { color, fs, space, text } from '@/theme/tokens';
 
 export const Title = ({ children, style }: { children: React.ReactNode; style?: TextStyle }) => (
   <Text style={[text.title, styles.title, style]} accessibilityRole="header">
@@ -19,6 +19,6 @@ export const Body = ({ children, style }: { children: React.ReactNode; style?: T
 
 const styles = StyleSheet.create({
   title: { marginBottom: space.xs },
-  subtitle: { ...text.body, fontSize: 14, color: color.textMuted, marginBottom: space.lg },
+  subtitle: { ...text.body, fontSize: fs(14), color: color.textMuted, marginBottom: space.lg },
   heading: { marginTop: space.lg, marginBottom: space.md },
 });

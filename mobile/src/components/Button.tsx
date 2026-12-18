@@ -1,5 +1,6 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
-import { color, font, radius } from '@/theme/tokens';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Icon, splitIcon } from './Icon';
+import { color, font, fs, radius } from '@/theme/tokens';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'soft';
 
@@ -23,6 +24,7 @@ const palette: Record<Variant, { bg: string; fg: string; border: string }> = {
 /** Full-width action button. Primary actions sit at the bottom of the screen (thumb zone). */
 export function Button({ label, onPress, variant = 'primary', disabled, loading, style, accessibilityHint }: Props) {
   const p = palette[variant];
+  const { icon, text } = splitIcon(label);
   const inactive = disabled || loading;
   return (
     <Pressable
@@ -40,13 +42,21 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
         style,
       ]}
     >
-      {loading ? <ActivityIndicator color={p.fg} /> : <Text style={[styles.label, { color: p.fg }]}>{label}</Text>}
+      {loading ? (
+        <ActivityIndicator color={p.fg} />
+      ) : (
+        <View style={styles.inner}>
+          {icon && <Icon name={icon} size={20} tint={p.fg} />}
+          <Text style={[styles.label, { color: p.fg }]}>{text}</Text>
+        </View>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   base: { height: 52, borderRadius: radius.sm, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
-  label: { fontFamily: font.semibold, fontSize: 16 },
+  label: { fontFamily: font.semibold, fontSize: fs(16) },
   disabled: { opacity: 0.45 },
+  inner: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

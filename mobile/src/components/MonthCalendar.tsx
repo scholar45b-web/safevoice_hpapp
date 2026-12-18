@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { fromDateKey, monthLabel, toDateKey, todayKey } from '@/lib/dates';
-import { color, dayTone, type DayTone, font, radius, space } from '@/theme/tokens';
+import { color, dayTone, font, fs, radius, space, type DayTone } from '@/theme/tokens';
 
 interface Props {
   selected: string;
@@ -102,18 +102,18 @@ const styles = StyleSheet.create({
   card: { backgroundColor: color.surface, borderRadius: radius.md, padding: space.md, borderWidth: 1, borderColor: color.border, marginBottom: space.lg },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.sm },
   nav: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  navText: { fontSize: 24, color: color.text },
-  month: { fontFamily: font.semibold, fontSize: 15, color: color.text },
+  navText: { fontSize: fs(24), color: color.text },
+  month: { fontFamily: font.semibold, fontSize: fs(15), color: color.text },
   row: { flexDirection: 'row' },
-  week: { flex: 1, textAlign: 'center', fontFamily: font.medium, fontSize: 11, color: color.textMuted, paddingVertical: 4 },
+  week: { flex: 1, textAlign: 'center', fontFamily: font.medium, fontSize: fs(11), color: color.textMuted, paddingVertical: 4 },
   cell: { flex: 1, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, margin: 1 },
   sel: { backgroundColor: color.text },
   today: { borderWidth: 1.5, borderColor: color.primary },
-  day: { fontFamily: font.regular, fontSize: 14, color: color.text },
+  day: { fontFamily: font.regular, fontSize: fs(14), color: color.text },
   bare: { marginBottom: space.md },
   toneCell: { flex: 1, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm + 2, borderWidth: 1.5, margin: 3 },
   toneSel: { borderWidth: 3, borderColor: color.text },
-  toneDay: { fontFamily: font.medium, fontSize: 15 },
+  toneDay: { fontFamily: font.medium, fontSize: fs(15) },
   dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: color.primary, marginTop: 2 },
 });
 
@@ -135,5 +135,5 @@ const legend = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: space.lg, marginBottom: space.md },
   item: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   swatch: { width: 18, height: 18, borderRadius: 4, borderWidth: 1.5 },
-  text: { fontFamily: font.regular, fontSize: 14, color: color.text },
+  text: { fontFamily: font.regular, fontSize: fs(14), color: color.text },
 });

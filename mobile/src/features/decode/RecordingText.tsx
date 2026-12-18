@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components';
 import type { RecordingWithVisit } from '@/db/types';
-import { color, font, space } from '@/theme/tokens';
+import { color, font, fs, space } from '@/theme/tokens';
 import { enqueueRecording, readRecordingText, useAutoTranslate } from './autoTranslate';
 import { speechReady } from './speech';
 
@@ -23,6 +23,7 @@ export function RecordingText({ rec }: { rec: RecordingWithVisit }) {
   return (
     <View style={styles.box}>
       {status?.step === 'failed' && <Text style={styles.error}>{status.error}</Text>}
+      {saved?.warning && <Text style={styles.error}>{saved.warning}</Text>}
       {saved?.statements?.length ? (
         <>
           {saved.statements.slice(0, 4).map((s, i) => (
@@ -54,8 +55,8 @@ export function RecordingText({ rec }: { rec: RecordingWithVisit }) {
 
 const styles = StyleSheet.create({
   box: { gap: space.sm },
-  line: { fontFamily: font.regular, fontSize: 14, color: color.text },
-  muted: { fontFamily: font.regular, fontSize: 13, color: color.textMuted },
-  wait: { fontFamily: font.medium, fontSize: 13, color: color.primary },
-  error: { fontFamily: font.medium, fontSize: 13, color: color.danger },
+  line: { fontFamily: font.regular, fontSize: fs(14), color: color.text },
+  muted: { fontFamily: font.regular, fontSize: fs(13), color: color.textMuted },
+  wait: { fontFamily: font.medium, fontSize: fs(13), color: color.primary },
+  error: { fontFamily: font.medium, fontSize: fs(13), color: color.danger },
 });

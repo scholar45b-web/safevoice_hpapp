@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { color, font } from '@/theme/tokens';
+import { color, font, fs } from '@/theme/tokens';
 
 export function Stat({ value, label, light }: { value: number | string; label: string; light?: boolean }) {
   return (
@@ -12,6 +12,6 @@ export function Stat({ value, label, light }: { value: number | string; label: s
 
 const styles = StyleSheet.create({
   wrap: { flex: 1 },
-  value: { fontFamily: font.semibold, fontSize: 28, color: color.text },
-  label: { fontFamily: font.regular, fontSize: 12, color: color.textMuted, marginTop: 2 },
+  value: { fontFamily: font.semibold, fontSize: fs(28), color: color.text },
+  label: { fontFamily: font.regular, fontSize: fs(12), color: color.textMuted, marginTop: 2 },
 });

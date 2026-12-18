@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { color, font, space } from '@/theme/tokens';
+import { color, font, fs, space } from '@/theme/tokens';
 
 export function EmptyState({ title, hint }: { title: string; hint?: string }) {
   return (
@@ -12,6 +12,6 @@ export function EmptyState({ title, hint }: { title: string; hint?: string }) {
 
 const styles = StyleSheet.create({
   wrap: { paddingVertical: space.xxl, alignItems: 'center' },
-  title: { fontFamily: font.medium, fontSize: 15, color: color.text },
-  hint: { fontFamily: font.regular, fontSize: 13, color: color.textMuted, marginTop: 4, textAlign: 'center' },
+  title: { fontFamily: font.medium, fontSize: fs(15), color: color.text },
+  hint: { fontFamily: font.regular, fontSize: fs(13), color: color.textMuted, marginTop: 4, textAlign: 'center' },
 });

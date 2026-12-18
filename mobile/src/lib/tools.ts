@@ -61,3 +61,6 @@ export const TOOLS: ToolConfig[] = [
 ];
 
 export const toolByKey = (k: string | undefined): ToolConfig | undefined => TOOLS.find((t) => t.key === k);
+
+/** The tools offered on a visit. Three Houses and Elderly stay defined so notes saved with them still open. */
+export const VISIT_TOOLS = TOOLS.filter((t) => t.key === 'STANDARD' || t.key === 'SPECIAL');

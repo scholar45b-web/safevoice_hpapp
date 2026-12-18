@@ -2,13 +2,13 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/auth/AuthContext';
-import { AppHeader, Avatar, Button, FloatingNav, Heading, ListRow, Screen, Stat, Title } from '@/components';
+import { AppHeader, Avatar, Button, FloatingNav, Heading, ListRow, NightModeSwitch, Screen, Stat, Title } from '@/components';
 import { dayCounts } from '@/db/repo';
 import { todayKey } from '@/lib/dates';
 import { useQuery } from '@/lib/useQuery';
 import { listFailed, retryFailed, syncNow } from '@/sync/engine';
 import { useSyncStatus } from '@/sync/useSyncStatus';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 
 function ago(iso: string | null): string {
   if (!iso) return 'Never';
@@ -72,21 +72,18 @@ export default function Workspace() {
         </View>
       )}
 
-      <Heading>Shortcuts</Heading>
-      <ListRow icon="📅" title="Today’s schedule" onPress={() => router.push('/schedule')} />
-      <ListRow icon="👥" title="Client database" onPress={() => router.push('/clients')} />
-      <ListRow icon="🌐" title="Translate mixed-language notes" onPress={() => router.push('/decode')} />
-      <ListRow icon="⚙️" title="Profile and settings" onPress={() => router.push('/profile')} />
+      <Heading>Display</Heading>
+      <NightModeSwitch />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space.lg, marginBottom: space.lg },
-  meta: { fontFamily: font.regular, fontSize: 13, color: color.textMuted },
+  meta: { fontFamily: font.regular, fontSize: fs(13), color: color.textMuted },
   stats: { flexDirection: 'row', gap: space.md, backgroundColor: color.surface, borderRadius: radius.md, borderWidth: 1, borderColor: color.border, padding: space.lg },
   syncBox: { backgroundColor: color.primaryTint, borderRadius: radius.sm, padding: space.lg, gap: 4 },
   syncBad: { backgroundColor: color.bannerBg },
-  syncText: { fontFamily: font.semibold, fontSize: 15, color: color.text },
-  err: { fontFamily: font.regular, fontSize: 12, color: color.danger },
+  syncText: { fontFamily: font.semibold, fontSize: fs(15), color: color.text },
+  err: { fontFamily: font.regular, fontSize: fs(12), color: color.danger },
 });

@@ -118,6 +118,7 @@ export function savedOutcome(t: RecordingText | null): DecodeOutcome | null {
     statements: t.statements,
     languages: t.languages ?? [],
     unclear: t.unclear ?? [],
+    ...(t.warning ? { warning: t.warning } : {}),
     engine: 'device',
     model: t.model ?? 'phone model',
     ms: t.ms ?? 0,

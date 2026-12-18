@@ -1,5 +1,5 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, font, radius, space, touch } from '@/theme/tokens';
+import { color, font, fs, radius, space, touch } from '@/theme/tokens';
 
 interface Props {
   visible: boolean;
@@ -41,10 +41,10 @@ export function ConfirmDialog({ visible, title, message, confirmLabel, cancelLab
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: color.overlay, justifyContent: 'center', padding: space.xl },
   card: { backgroundColor: color.surface, borderRadius: radius.md, padding: space.xl },
-  title: { fontFamily: font.semibold, fontSize: 18, color: color.text },
-  message: { fontFamily: font.regular, fontSize: 15, color: color.textMuted, marginTop: space.sm, marginBottom: space.xl },
+  title: { fontFamily: font.semibold, fontSize: fs(18), color: color.text },
+  message: { fontFamily: font.regular, fontSize: fs(15), color: color.textMuted, marginTop: space.sm, marginBottom: space.xl },
   row: { flexDirection: 'row', gap: space.md, justifyContent: 'flex-end' },
   btn: { minHeight: touch.min, minWidth: 110, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
   cancel: { borderWidth: 1.5, borderColor: color.primary },
-  btnText: { fontFamily: font.semibold, fontSize: 15 },
+  btnText: { fontFamily: font.semibold, fontSize: fs(15) },
 });

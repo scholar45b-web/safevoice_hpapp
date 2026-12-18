@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, font, progress, radius, space, touch, type Progress } from '@/theme/tokens';
+import { color, font, fs, progress, radius, space, touch, type Progress } from '@/theme/tokens';
 
 export interface JumpSection {
   key: string;
@@ -23,6 +23,9 @@ interface Props {
 
 const HANDLE_H = 64;
 const HIDE_AFTER = 1500;
+/** While scrolling, the section names show faintly (75% see-through) and only briefly. */
+const LIST_PASSING = 0.25;
+const LIST_HIDE_AFTER = 800;
 
 /**
  * The vertical ‹ › handle that stands in for the scroll bar on long forms. It shows only while the form scrolls,
@@ -31,6 +34,8 @@ const HIDE_AFTER = 1500;
  */
 export function SectionJump({ sections, onJump, scrollY, contentH, viewH, offsets, onDrag }: Props) {
   const opacity = useRef(new Animated.Value(0)).current;
+  const listOpacity = useRef(new Animated.Value(0)).current;
+  const listTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const yNow = useRef(0);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [shown, setShown] = useState(false);
@@ -42,10 +47,15 @@ export function SectionJump({ sections, onJump, scrollY, contentH, viewH, offset
   state.current.reader = reader;
 
   const fade = (to: number) => Animated.timing(opacity, { toValue: to, duration: 180, useNativeDriver: true }).start();
+  const fadeList = (to: number) => Animated.timing(listOpacity, { toValue: to, duration: 150, useNativeDriver: true }).start();
   const show = () => {
     clearTimeout(hideTimer.current);
+    clearTimeout(listTimer.current);
     setShown(true);
     fade(1);
+    const held = state.current.pinned || state.current.reader;
+    fadeList(held ? 1 : LIST_PASSING);
+    if (!held) listTimer.current = setTimeout(() => !state.current.pinned && !state.current.reader && fadeList(0), LIST_HIDE_AFTER);
     hideTimer.current = setTimeout(() => {
       if (state.current.pinned || state.current.dragging || state.current.reader) return;
       fade(0);
@@ -65,9 +75,17 @@ export function SectionJump({ sections, onJump, scrollY, contentH, viewH, offset
     return () => {
       scrollY.removeListener(id);
       clearTimeout(hideTimer.current);
+      clearTimeout(listTimer.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scrollY, viewH, sections.map((s) => s.key).join()]);
+
+  // A tap on the handle holds the names open at full strength; tapping again lets them fade.
+  useEffect(() => {
+    clearTimeout(listTimer.current);
+    fadeList(pinned || reader ? 1 : 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pinned, reader]);
 
   const maxScroll = Math.max(1, contentH - viewH);
   const track = Math.max(0, viewH - HANDLE_H - space.lg * 2);
@@ -98,7 +116,7 @@ export function SectionJump({ sections, onJump, scrollY, contentH, viewH, offset
 
   return (
     <View style={styles.fill} pointerEvents="box-none">
-      <Animated.View style={[styles.list, { opacity }]} pointerEvents={open ? 'box-none' : 'none'}>
+      <Animated.View style={[styles.list, { opacity: listOpacity }]} pointerEvents={pinned || reader ? 'box-none' : 'none'}>
         {sections.map((s, i) => (
           <Pressable
             key={s.key}
@@ -138,13 +156,13 @@ const styles = StyleSheet.create({
     position: 'absolute', right: space.xs, top: space.lg, width: touch.min, height: HANDLE_H, borderRadius: radius.pill,
     backgroundColor: color.text, alignItems: 'center', justifyContent: 'center', elevation: 4,
   },
-  chevrons: { fontFamily: font.bold, fontSize: 20, color: color.textOnPrimary, transform: [{ rotate: '90deg' }] },
+  chevrons: { fontFamily: font.bold, fontSize: fs(20), color: color.textOnPrimary, transform: [{ rotate: '90deg' }] },
   count: { position: 'absolute', top: -6, left: -6, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: color.danger, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  countText: { fontFamily: font.bold, fontSize: 11, color: color.textOnPrimary },
+  countText: { fontFamily: font.bold, fontSize: fs(11), color: color.textOnPrimary },
   list: { position: 'absolute', right: touch.min + space.md, top: space.lg, gap: space.xs, maxWidth: 220 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch.min, borderRadius: radius.md, paddingHorizontal: space.md, elevation: 3 },
   rowNow: { borderWidth: 2, borderColor: color.text },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  rowTitle: { flexShrink: 1, fontFamily: font.medium, fontSize: 14, color: color.text },
+  rowTitle: { flexShrink: 1, fontFamily: font.medium, fontSize: fs(14), color: color.text },
   rowTitleNow: { fontFamily: font.bold },
 });

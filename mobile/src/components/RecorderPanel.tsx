@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { saveRow, setRecordingLocal } from '@/db/repo';
 import { formatDuration } from '@/lib/dates';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 import { Button } from './Button';
 import { RecordingIndicator } from './RecordingIndicator';
 
@@ -89,7 +89,7 @@ export function RecorderPanel({ visitId, onSaved }: { visitId: string; onSaved?:
 
 const styles = StyleSheet.create({
   panel: { backgroundColor: color.surface, borderRadius: radius.md, borderWidth: 1, borderColor: color.border, padding: space.lg, gap: space.sm },
-  idle: { fontFamily: font.medium, fontSize: 12, color: color.textMuted },
-  time: { fontFamily: font.semibold, fontSize: 40, color: color.text, textAlign: 'center', marginVertical: space.sm },
-  error: { fontFamily: font.medium, fontSize: 13, color: color.danger },
+  idle: { fontFamily: font.medium, fontSize: fs(12), color: color.textMuted },
+  time: { fontFamily: font.semibold, fontSize: fs(40), color: color.text, textAlign: 'center', marginVertical: space.sm },
+  error: { fontFamily: font.medium, fontSize: fs(13), color: color.danger },
 });

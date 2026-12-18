@@ -9,7 +9,7 @@ import { parseRegions } from '@/lib/blurRegions';
 import { CaptureError, saveMedia, openCamera, type CapturedFile } from '@/features/media/capture';
 import { nowIso } from '@/lib/ids';
 import { useQuery } from '@/lib/useQuery';
-import { color, font, radius, space } from '@/theme/tokens';
+import { color, font, fs, radius, space } from '@/theme/tokens';
 
 /**
  * Add photos, videos and observation documents straight into the client's file. Everything is saved on the
@@ -149,12 +149,12 @@ export default function Capture() {
 
 const styles = StyleSheet.create({
   card: { backgroundColor: color.primaryTint, borderRadius: radius.md, padding: space.lg, gap: space.sm },
-  script: { fontFamily: font.story, fontSize: 17, lineHeight: 24, color: color.text, marginBottom: space.sm },
+  script: { fontFamily: font.story, fontSize: fs(17), lineHeight: fs(24), color: color.text, marginBottom: space.sm },
   ok: { backgroundColor: color.primaryTint, borderRadius: radius.sm, padding: space.md },
-  okText: { fontFamily: font.medium, fontSize: 14, color: color.primary },
+  okText: { fontFamily: font.medium, fontSize: fs(14), color: color.primary },
   form: { backgroundColor: color.surface, borderRadius: radius.sm, padding: space.md, gap: space.xs, marginBottom: space.sm },
-  formTitle: { fontFamily: font.semibold, fontSize: 15, color: color.text },
-  formState: { fontFamily: font.regular, fontSize: 13, color: color.textMuted, marginBottom: space.xs },
+  formTitle: { fontFamily: font.semibold, fontSize: fs(15), color: color.text },
+  formState: { fontFamily: font.regular, fontSize: fs(13), color: color.textMuted, marginBottom: space.xs },
   actions: { gap: space.sm },
-  error: { fontFamily: font.medium, fontSize: 13, color: color.danger, marginTop: space.sm },
+  error: { fontFamily: font.medium, fontSize: fs(13), color: color.danger, marginTop: space.sm },
 });

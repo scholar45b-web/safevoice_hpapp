@@ -36,3 +36,6 @@ export { HomeHeader } from './HomeHeader';
 export { HomeNav, HOME_NAV_SPACE } from './HomeNav';
 export { VisitCard, visitTypeLabel } from './VisitCard';
 export { SlotRow } from './SlotRow';
+export { Expandable } from './Expandable';
+export { Icon, hasIcon, splitIcon, type IconName } from './Icon';
+export { NightModeSwitch } from './NightModeSwitch';

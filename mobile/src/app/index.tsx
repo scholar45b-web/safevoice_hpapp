@@ -2,7 +2,7 @@ import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/auth/AuthContext';
-import { color, font } from '@/theme/tokens';
+import { color, font, fs } from '@/theme/tokens';
 
 /** Splash (wireframe p30): brand for a moment, then login or the dashboard. Task 3 fix: missing splash screen. */
 export default function Splash() {
@@ -25,6 +25,6 @@ export default function Splash() {
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: color.primaryTint, alignItems: 'center', justifyContent: 'center' },
   logo: { width: 96, height: 96, marginBottom: 16 },
-  brand: { fontFamily: font.bold, fontSize: 32, color: color.primary },
-  sub: { fontFamily: font.regular, fontSize: 14, color: color.textMuted, marginTop: 4 },
+  brand: { fontFamily: font.bold, fontSize: fs(32), color: color.primary },
+  sub: { fontFamily: font.regular, fontSize: fs(14), color: color.textMuted, marginTop: 4 },
 });

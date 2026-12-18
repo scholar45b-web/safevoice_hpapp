@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { useAuth } from '@/auth/AuthContext';
 import { useSyncStatus } from '@/sync/useSyncStatus';
 import { syncNow } from '@/sync/engine';
-import { color, font, space } from '@/theme/tokens';
+import { color, font, fs, space } from '@/theme/tokens';
 
 /** Always tells the caseworker where their data is. Task 2 DRM: visibility of system status. */
 export function OfflineBanner() {
@@ -33,5 +33,5 @@ export function OfflineBanner() {
 
 const styles = StyleSheet.create({
   banner: { backgroundColor: color.bannerBg, paddingHorizontal: space.lg, paddingVertical: 10, minHeight: 36 },
-  text: { color: color.bannerText, fontFamily: font.medium, fontSize: 12 },
+  text: { color: color.bannerText, fontFamily: font.medium, fontSize: fs(12) },
 });

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Media } from '@/db/types';
 import { blurMode, parseRegions } from '@/lib/blurRegions';
+import { pictureSource } from '@/lib/mediaSource';
 import { BlurredPhoto } from './BlurredPhoto';
 import { Button } from './Button';
 import { color, font, fs, radius, space } from '@/theme/tokens';
@@ -13,6 +14,7 @@ const LABEL = { PHOTO: 'Photo', VIDEO: 'Video', DOCUMENT: 'Document' } as const;
 function status(m: Media): string {
   if (m.uploaded) return 'Synced';
   if (m.local_uri) return 'Waiting to upload';
+  if (m.file_path) return m.kind === 'PHOTO' && m.blur_faces && !m.blurred_at ? 'On the server · blurring' : 'On the server';
   return 'On another phone';
 }
 
@@ -34,11 +36,14 @@ export function MediaGrid({ items, onMarkFaces }: { items: Media[]; onMarkFaces?
     <View style={styles.grid}>
       <Modal visible={!!open} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
         <Pressable style={styles.viewer} onPress={() => setOpen(null)} accessibilityLabel="Close picture">
-          {open?.local_uri && (
+          {open?.local_uri ? (
             <View style={styles.full}>
               <BlurredPhoto uri={open.local_uri} regions={parseRegions(open.blur_regions)} whole={blurMode(open) === 'whole'} />
             </View>
-          )}
+          ) : open && pictureSource(open) ? (
+            // The server's copy: any face blur is already burned into it.
+            <Image source={pictureSource(open)!} style={styles.remoteFull} resizeMode="contain" />
+          ) : null}
           {!!open && onMarkFaces && blurMode(open) !== 'none' && !open.blurred_at && (
             <Button
               label={blurMode(open) === 'regions' ? 'Change face boxes' : 'Mark faces to blur'}
@@ -53,7 +58,8 @@ export function MediaGrid({ items, onMarkFaces }: { items: Media[]; onMarkFaces?
         </Pressable>
       </Modal>
       {items.map((m) => {
-        const canPreview = m.kind !== 'VIDEO' && !!m.local_uri && (m.kind === 'PHOTO' || /\.(jpg|png|heic|webp)$/i.test(m.local_uri));
+        const source = pictureSource(m);
+        const canPreview = !!source;
         return (
           <Pressable
             key={m.id}
@@ -63,7 +69,7 @@ export function MediaGrid({ items, onMarkFaces }: { items: Media[]; onMarkFaces?
             accessibilityLabel={`${LABEL[m.kind]}${m.caption ? `: ${m.caption}` : ''}. ${status(m)}${m.blur_faces ? `. ${blurLabel(m)}` : ''}`}
           >
             {canPreview ? (
-              <Image source={{ uri: m.local_uri! }} style={styles.thumb} blurRadius={m.blur_faces ? 25 : 0} />
+              <Image source={source} style={styles.thumb} blurRadius={m.blur_faces ? 25 : 0} />
             ) : (
               <View style={[styles.thumb, styles.placeholder]}>
                 <Icon name={ICON[m.kind]} size={30} />
@@ -91,6 +97,7 @@ const styles = StyleSheet.create({
   badge: { position: 'absolute', top: 4, left: 4, backgroundColor: color.overlay, color: color.textOnPrimary, fontFamily: font.medium, fontSize: fs(10), paddingHorizontal: 4, borderRadius: 4 },
   viewer: { flex: 1, backgroundColor: color.text, alignItems: 'center', justifyContent: 'center', padding: space.lg },
   full: { width: '100%', maxHeight: '75%', justifyContent: 'center', marginBottom: space.md },
+  remoteFull: { width: '100%', height: '75%', marginBottom: space.md },
   close: { color: color.textOnPrimary, fontFamily: font.medium, fontSize: fs(14), marginTop: space.md },
   caption: { fontFamily: font.medium, fontSize: fs(12), color: color.text, marginTop: 4 },
   status: { fontFamily: font.regular, fontSize: fs(11), color: color.textMuted },

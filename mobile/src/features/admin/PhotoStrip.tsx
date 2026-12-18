@@ -4,6 +4,7 @@ import { Button, Helper, useToast } from '@/components';
 import { photosFor } from '@/db/adminRepo';
 import { softDelete } from '@/db/repo';
 import { CaptureError, openCamera, pickPhoto, saveMedia, type CapturedFile } from '@/features/media/capture';
+import { pictureSource } from '@/lib/mediaSource';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, fs, radius, space } from '@/theme/tokens';
 
@@ -37,11 +38,11 @@ export function PhotoStrip({ eventId, donationId }: { eventId?: string; donation
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
           {photos.map((p) => (
             <Pressable key={p.id} onLongPress={() => void softDelete('media', p.id).then(() => toast('Photo removed'))} accessibilityLabel="Photo. Long-press to remove">
-              {p.local_uri ? (
-                <Image source={{ uri: p.local_uri }} style={styles.thumb} />
+              {pictureSource(p) ? (
+                <Image source={pictureSource(p)!} style={styles.thumb} />
               ) : (
                 <View style={[styles.thumb, styles.remote]}>
-                  <Text style={styles.remoteText}>On the server</Text>
+                  <Text style={styles.remoteText}>{p.file_path ? 'On the server' : 'On another phone'}</Text>
                 </View>
               )}
             </Pressable>

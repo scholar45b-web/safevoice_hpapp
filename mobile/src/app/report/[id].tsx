@@ -8,6 +8,7 @@ import { HistoryBanner } from '@/features/admin/HistoryBanner';
 import { RejectSheet } from '@/features/admin/RejectSheet';
 import { approveReport, rejectReport, saveAdminEdits } from '@/features/admin/reviewActions';
 import { ReviewHistory } from '@/features/admin/ReviewHistory';
+import { VisitFiles } from '@/features/admin/VisitFiles';
 import { EMPTY_FIELDS, ReportForm, type ReportFields } from '@/features/report/ReportForm';
 import { dmy } from '@/features/report/reportDraft';
 import { ReportView } from '@/features/report/ReportView';
@@ -95,6 +96,7 @@ export default function ReportDetail() {
       )}
       {report && admin && open && !editing && <Button label="✎ Edit report" variant="soft" onPress={startEdit} />}
       {report && (editing ? <ReportForm value={fields} onChange={setFields} editable /> : <ReportView report={report} />)}
+      {report && admin && <VisitFiles visitId={report.visit_id} />}
       {report && <ReviewHistory reportId={report.id} />}
       <RejectSheet visible={rejecting} workerName={worker} onClose={() => setRejecting(false)} onSend={reject} />
       <ConfirmDialog

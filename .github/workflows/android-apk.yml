@@ -53,9 +53,13 @@ jobs:
       # llama.rn skips 32-bit, so the phone AI is 64-bit only; the rest of the app runs on both.
       # Legacy packaging compresses the native libraries and unpacks them at install, which some phone
       # installers handle better than libraries stored uncompressed, and it makes the download smaller.
+      # The server address the app signs in and syncs with. It is kept as a repository variable
+      # (Settings > Secrets and variables > Actions > Variables), not in the code, because this repo is public.
+      # Left empty, the APK offers the offline demo only.
       - name: Build the APK (64-bit and 32-bit ARM phones)
         env:
           APP_VARIANT: preview
+          EXPO_PUBLIC_API_URL: ${{ vars.SAFEVOICE_API_URL }}
         working-directory: mobile/android
         run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a -Pexpo.useLegacyPackaging=true --no-daemon 2>&1 | tee -a /tmp/build.log; exit ${PIPESTATUS[0]}
         shell: bash

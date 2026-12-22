@@ -56,6 +56,29 @@ function Transcript({ id }: { id: string }) {
   return <Text style={styles.transcript}>{useTranscript(id)}</Text>;
 }
 
+function Thumb({ item, n, blur, onRemove }: { item: InboxItem; n: number; blur: boolean; onRemove: () => void }) {
+  return (
+    <View style={styles.cell}>
+      {item.kind === 'VIDEO' ? (
+        <View style={[styles.big, styles.thumbIcon]}>
+          <Text style={styles.play}>▶</Text>
+        </View>
+      ) : (
+        <Image source={{ uri: item.uri }} style={styles.big} blurRadius={blur && item.kind === 'PHOTO' && !item.blurRegions?.length ? 18 : 0} />
+      )}
+      <View style={styles.num}>
+        <Text style={styles.numText}>{n}</Text>
+      </View>
+      <Pressable onPress={onRemove} style={styles.x} accessibilityRole="button" accessibilityLabel={`Delete ${item.kind.toLowerCase()} ${n}`}>
+        <Text style={styles.xText}>✕</Text>
+      </Pressable>
+      <Text style={styles.cap} numberOfLines={1}>
+        {item.caption || time(item.createdAt)}
+      </Text>
+    </View>
+  );
+}
+
 /** Everything captured on the Tools page and not yet in a client's file, grouped by kind and numbered. */
 export function Catalogue({ items, blur, onRemove }: { items: InboxItem[]; blur: boolean; onRemove: (item: InboxItem) => void }) {
   if (!items.length) return <Text style={styles.empty}>Nothing captured yet. Photos, videos, forms and recordings appear here.</Text>;
@@ -67,9 +90,15 @@ export function Catalogue({ items, blur, onRemove }: { items: InboxItem[]; blur:
         return (
           <View key={g.kind} style={styles.group}>
             <Text style={styles.groupTitle}>{`${g.title} (${list.length})`}</Text>
-            {list.map((item, i) => (
-              <Row key={item.id} item={item} n={i + 1} blur={blur} onRemove={() => onRemove(item)} />
-            ))}
+            {g.kind === 'AUDIO' ? (
+              list.map((item, i) => <Row key={item.id} item={item} n={i + 1} blur={blur} onRemove={() => onRemove(item)} />)
+            ) : (
+              <View style={styles.thumbs}>
+                {list.map((item, i) => (
+                  <Thumb key={item.id} item={item} n={i + 1} blur={blur} onRemove={() => onRemove(item)} />
+                ))}
+              </View>
+            )}
           </View>
         );
       })}
@@ -91,5 +120,14 @@ const styles = StyleSheet.create({
   transcript: { fontFamily: font.regular, fontSize: fs(13), color: color.text, marginTop: 2 },
   remove: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   removeText: { fontSize: fs(18), color: color.textMuted },
+  thumbs: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  cell: { width: 96 },
+  big: { width: 96, height: 96, borderRadius: radius.md, backgroundColor: color.surfaceMuted },
+  play: { fontSize: fs(28), color: color.primary },
+  num: { position: 'absolute', top: 4, left: 4, minWidth: 22, height: 22, borderRadius: 11, backgroundColor: color.overlayStrong, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  numText: { fontFamily: font.bold, fontSize: fs(12), color: color.onOverlay },
+  x: { position: 'absolute', top: 0, right: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  xText: { fontSize: fs(14), color: color.onOverlay, backgroundColor: color.overlayStrong, borderRadius: 11, width: 22, height: 22, textAlign: 'center', lineHeight: 22, overflow: 'hidden' },
+  cap: { fontFamily: font.regular, fontSize: fs(12), color: color.textMuted, marginTop: 2 },
   empty: { fontFamily: font.regular, fontSize: fs(14), color: color.textMuted },
 });

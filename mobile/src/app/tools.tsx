@@ -1,19 +1,22 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/auth/AuthContext';
-import { AppHeader, Button, Checkbox, ClientPicker, ConfirmDialog, Heading, RecordingPill, Screen, Subtitle, TextField, Title, useToast } from '@/components';
+import { AppHeader, Button, ClientPicker, ConfirmDialog, Heading, RecordingPill, Screen, Subtitle, TextField, Title, useToast } from '@/components';
+import { MediaConsentSheet } from '@/features/tools/MediaConsentSheet';
+import { ToolTiles, type TileLook } from '@/features/tools/ToolTiles';
 import { enqueueRecording } from '@/features/decode/autoTranslate';
 import { BlurMarker } from '@/features/media/BlurMarker';
 import { CaptureError, openCamera, type CapturedFile } from '@/features/media/capture';
 import { RecordConsentSheet } from '@/features/recording/RecordConsentSheet';
 import { useVisitRecorder } from '@/features/recording/useVisitRecorder';
 import { Catalogue } from '@/features/tools/Catalogue';
-import { addInboxFile, addInboxRecording, assignInbox, readInbox, removeInboxItem, updateInboxItem, type InboxItem } from '@/features/tools/inbox';
+import { addInboxFile, addInboxRecording, assignInbox, readInbox, removeInboxItem, updateInboxItem, type InboxItem, type InboxKind } from '@/features/tools/inbox';
 import { useToolsConsent } from '@/features/tools/useToolsConsent';
 import type { MediaKind } from '@/db/types';
 import { useQuery } from '@/lib/useQuery';
-import { color, font, fs, radius, space } from '@/theme/tokens';
+
+/** Tile colour style, picked from the design page. */
+const LOOK: TileLook = 'bold';
 
 /**
  * Tools (the House visit button in the menu): snap photos, videos and paper forms, and record voice with
@@ -26,7 +29,8 @@ export default function Tools() {
   const { data: items = [], reload } = useQuery(readInbox, []);
   const { consent, set, reset } = useToolsConsent();
   const [caption, setCaption] = useState('');
-  const [busy, setBusy] = useState<string | null>(null);
+  const [busy, setBusy] = useState<InboxKind | null>(null);
+  const [askMedia, setAskMedia] = useState<'photos' | 'videos' | null>(null);
   const [asking, setAsking] = useState(false);
   const [picking, setPicking] = useState(false);
   const [removing, setRemoving] = useState<InboxItem | null>(null);
@@ -36,21 +40,29 @@ export default function Tools() {
     toast(enqueueRecording(id, uri) ? 'Recording saved. Turning it into text now.' : 'Recording saved');
   }, { notice: true, persist: async (tmp, s) => addInboxRecording(tmp, s) });
 
-  const snap = async (kind: MediaKind, label: string, mode: 'photo' | 'video') => {
-    setBusy(label);
+  const snap = async (kind: MediaKind, label: string, mode: 'photo' | 'video', blurNow = consent.blurFaces) => {
+    setBusy(kind);
     try {
       const file: CapturedFile | null = await openCamera(mode);
       if (!file) return;
       const item = await addInboxFile(kind, file, caption.trim() || null);
       setCaption('');
       reload();
-      if (kind === 'PHOTO' && consent.blurFaces) setMarking(item);
+      if (kind === 'PHOTO' && blurNow) setMarking(item);
       else toast(`${label} added to the catalogue`);
     } catch (e) {
       toast(e instanceof CaptureError ? e.message : 'Could not save the file. Try again.');
     } finally {
       setBusy(null);
     }
+  };
+
+  const tap = (k: InboxKind) => {
+    if (k === 'AUDIO') return setAsking(true);
+    if (k === 'DOCUMENT') return void snap('DOCUMENT', 'Paper form', 'photo');
+    if (k === 'PHOTO' && !consent.photos) return setAskMedia('photos');
+    if (k === 'VIDEO' && !consent.videos) return setAskMedia('videos');
+    void snap(k, k === 'PHOTO' ? 'Photo' : 'Video', k === 'PHOTO' ? 'photo' : 'video');
   };
 
   const assign = async (client: { id: string; full_name: string; address: string | null }) => {
@@ -77,7 +89,7 @@ export default function Tools() {
           label={items.length ? `Assign ${items.length} ${items.length === 1 ? 'item' : 'items'} to a client` : 'Assign to a client'}
           submit
           disabled={!items.length || rec.recording}
-          onPress={() => (needsPhoto || needsVideo ? toast('Tick the client’s consent for photos and videos first.') : setPicking(true))}
+          onPress={() => (needsPhoto ? setAskMedia('photos') : needsVideo ? setAskMedia('videos') : setPicking(true))}
         />
       }
     >
@@ -95,25 +107,24 @@ export default function Tools() {
       <Title>Tools</Title>
       <Subtitle>Capture now, choose the client at the end.</Subtitle>
 
-      <View style={styles.card}>
-        <Text style={styles.script}>“May I take photos or a short video of your home for your file? Only Hope Place staff will see them.”</Text>
-        <Checkbox checked={consent.photos} onChange={(v) => set({ photos: v })} label="The client agrees to photos." />
-        <Checkbox checked={consent.videos} onChange={(v) => set({ videos: v })} label="The client agrees to a video." />
-        <Checkbox checked={consent.blurFaces} onChange={(v) => set({ blurFaces: v })} label="Blur faces (client asked, or a child is in the picture)." />
-      </View>
-
-      <Heading>Capture</Heading>
-      <TextField label="Caption (optional)" value={caption} onChangeText={setCaption} placeholder="e.g. Kitchen roof leaking" />
-      <View style={styles.actions}>
-        <Button label="📷 Take photo" onPress={() => snap('PHOTO', 'Photo', 'photo')} disabled={!consent.photos} loading={busy === 'Photo'} />
-        <Button label="🎬 Record video" onPress={() => snap('VIDEO', 'Video', 'video')} disabled={!consent.videos} loading={busy === 'Video'} />
-        <Button label="📄 Photograph a paper form" variant="secondary" onPress={() => snap('DOCUMENT', 'Form', 'photo')} loading={busy === 'Form'} />
-        <Button label="🎙 Record voice" variant="secondary" onPress={() => setAsking(true)} disabled={rec.recording} />
-      </View>
+      <ToolTiles look={LOOK} busy={busy} recording={rec.recording} onPress={tap} />
+      <TextField label="Caption for the next photo (optional)" value={caption} onChangeText={setCaption} placeholder="e.g. Kitchen roof leaking" />
 
       <Heading>{`Catalogue (${items.length})`}</Heading>
       <Catalogue items={items} blur={consent.blurFaces} onRemove={setRemoving} />
 
+      <MediaConsentSheet
+        visible={!!askMedia}
+        want={askMedia ?? 'photos'}
+        consent={consent}
+        onClose={() => setAskMedia(null)}
+        onAgree={(c) => {
+          const want = askMedia;
+          set(c);
+          setAskMedia(null);
+          if (want) void snap(want === 'photos' ? 'PHOTO' : 'VIDEO', want === 'photos' ? 'Photo' : 'Video', want === 'photos' ? 'photo' : 'video', c.blurFaces);
+        }}
+      />
       <ClientPicker visible={picking} onClose={() => setPicking(false)} onPick={assign} title="Whose file is this for?" />
       <ConfirmDialog
         visible={!!removing}
@@ -131,9 +142,3 @@ export default function Tools() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  card: { backgroundColor: color.surface, borderRadius: radius.md, borderWidth: 1, borderColor: color.border, padding: space.lg, gap: space.sm, marginBottom: space.md },
-  script: { fontFamily: font.story, fontSize: fs(16), lineHeight: fs(23), color: color.text, marginBottom: space.xs },
-  actions: { gap: space.sm, marginBottom: space.md },
-});

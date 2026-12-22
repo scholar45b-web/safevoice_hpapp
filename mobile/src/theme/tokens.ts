@@ -204,3 +204,13 @@ export const defaultTag = { bg: color.primaryTint, fg: color.primary };
 export const communityTag = { bg: '#FFF1C9', fg: '#6B4E00' };
 
 export const CLIENT_TAGS = Object.keys(tagStyle);
+
+/** Tools page tiles: one colour per kind of capture, so each is found at a glance (phone test round 3).
+ * Every fill keeps white text at 4.4:1 or better, in day and night mode. */
+export const toolTile = {
+  on: '#FFFFFF',
+  PHOTO: { fill: '#D2492A', tint: scheme === 'dark' ? '#3A211B' : '#FCE5DD' },
+  VIDEO: { fill: '#7A4FD6', tint: scheme === 'dark' ? '#2A2140' : '#ECE4FB' },
+  DOCUMENT: { fill: '#A86A00', tint: scheme === 'dark' ? '#3A2C10' : '#FBEFD6' },
+  AUDIO: { fill: '#1F65C7', tint: scheme === 'dark' ? '#18283F' : '#DFEAFB' },
+} as const;

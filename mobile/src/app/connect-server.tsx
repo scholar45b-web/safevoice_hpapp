@@ -3,7 +3,10 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { AppHeader, Button, Helper, RadioList, Screen, Subtitle, TextField, Title } from '@/components';
 import { currentServer, normalizeServer, saveServerAddress, testServer, USB_URL } from '@/api/serverAddress';
+import { syncNow } from '@/sync/engine';
 import { color, font, fs, space } from '@/theme/tokens';
+
+const BUILT_IN = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/$/, '');
 
 const MODES = [
   { value: 'usb', title: 'USB cable', sub: 'Phone plugged into the laptop' },
@@ -25,6 +28,7 @@ export default function ConnectServer() {
   };
   const save = async () => {
     await saveServerAddress(url);
+    void syncNow().catch(() => {});
     router.back();
   };
 
@@ -57,7 +61,7 @@ export default function ConnectServer() {
           </Text>
         )}
       </View>
-      {!!saved && <Helper>{`Saved now: ${saved}`}</Helper>}
+      {!!saved && <Helper>{`In use until you tap Save: ${saved === USB_URL ? 'USB cable' : saved}${saved === BUILT_IN ? ' (built into this copy of the app)' : ''}`}</Helper>}
     </Screen>
   );
 }

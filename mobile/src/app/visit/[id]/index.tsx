@@ -1,7 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, View, type ScrollViewInstance } from 'react-native';
-import { AppHeader, Button, FloatingNav, Helper, Screen, SectionJump, Subtitle, Title, useToast, type JumpSection } from '@/components';
+import { AppHeader, Button, FloatingNav, Helper, RecordingPill, Screen, SectionJump, Subtitle, Title, useToast, type JumpSection } from '@/components';
+import { savedMessage } from '@/features/decode/autoTranslate';
+import { RecordConsentSheet } from '@/features/recording/RecordConsentSheet';
+import { useVisitRecorder } from '@/features/recording/useVisitRecorder';
+import { nowIso } from '@/lib/ids';
 import { getClient, getConsent, getVisit, getVisitNote, listFamily, listMediaForClient, saveRow } from '@/db/repo';
 import { ClientInfoSection } from '@/features/visit-form/ClientInfoSection';
 import { ConsentSection } from '@/features/visit-form/ConsentSection';
@@ -20,8 +24,11 @@ import { space } from '@/theme/tokens';
  * The ‹ › handle replaces the scroll bar: it shows while scrolling, with the sections in red, yellow or green beside it.
  */
 export default function VisitForm() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // interview=1: opened from Standard Interview, so it first asks whether to record.
+  const { id, interview } = useLocalSearchParams<{ id: string; interview?: string }>();
   const toast = useToast();
+  const [asking, setAsking] = useState(interview === '1');
+  const rec = useVisitRecorder(id, (rid, uri) => toast(savedMessage(rid, uri)), { notice: true });
   const { data: visit } = useQuery(() => getVisit(id), [id]);
   const clientId = visit?.client_id;
   const { data: client } = useQuery(async () => (clientId ? getClient(clientId) : null), [clientId]);
@@ -49,6 +56,16 @@ export default function VisitForm() {
     });
   }, [id]);
 
+  useEffect(() => {
+    if (rec.error) toast(rec.error);
+  }, [rec.error]);
+
+  const consentAndRecord = async () => {
+    setAsking(false);
+    await saveRow('consents', { visit_id: id, type: 'RECORDING', agreed: 1, agreed_at: nowIso() });
+    await rec.start();
+  };
+
   const set: SetField = (key, value) => setForm((f) => ({ ...f, [key]: value }));
 
   const save = async () => {
@@ -66,14 +83,14 @@ export default function VisitForm() {
   if (!visit) return <Screen><AppHeader action="Back" /></Screen>;
 
   const p = sectionProgress(form, family.length);
-  const [rec, photo, video, formConsent] = consents;
+  const [recConsent, photo, video, formConsent] = consents;
   const sections: JumpSection[] = [
     { key: 'info', title: 'Client Info', status: client ? 'done' : 'todo' },
     { key: 'family', title: 'Family Background', status: p.family },
     { key: 'income', title: 'Household Income', status: p.income },
     { key: 'observations', title: 'Observations', status: p.observations },
     { key: 'sop', title: 'SOP Criteria', status: p.sop },
-    { key: 'consent', title: 'Consent', status: progressOf([formConsent, rec, photo ?? video].filter(Boolean).length, 3) },
+    { key: 'consent', title: 'Consent', status: progressOf([formConsent, recConsent, photo ?? video].filter(Boolean).length, 3) },
   ];
   const part = (key: string, children: ReactNode) => (
     <View onLayout={(e) => (offsets.current[key] = e.nativeEvent.layout.y)}>{children}</View>
@@ -88,7 +105,13 @@ export default function VisitForm() {
       scrollOverlay={
         <SectionJump sections={sections} onJump={jump} scrollY={scrollY} {...size} offsets={offsets.current} onDrag={drag} />
       }
-      overlay={<FloatingNav />}
+      header={rec.recording ? <RecordingPill seconds={rec.seconds} levels={rec.levels} onStop={rec.stop} /> : undefined}
+      overlay={
+        <>
+          <FloatingNav />
+          <RecordConsentSheet visible={asking} onConsent={consentAndRecord} onSkip={() => setAsking(false)} />
+        </>
+      }
       footer={<Button label="Save Locally" onPress={save} loading={saving} />}>
       <AppHeader action="Back" />
       <Title>Home Visit Form</Title>

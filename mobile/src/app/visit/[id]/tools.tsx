@@ -14,7 +14,6 @@ export default function VisitTools() {
   const { data: note } = useQuery(() => getVisitNote(id), [id]);
   const { data: consent } = useQuery(() => getConsent(id), [id]);
   const { data: report } = useQuery(() => getReportForVisit(id), [id]);
-  const { data: mediaConsent } = useQuery(async () => (await getConsent(id, 'PHOTO')) ?? (await getConsent(id, 'VIDEO')), [id]);
   const [finishing, setFinishing] = useState(false);
   const answered = parseJson<Record<string, Record<string, string>>>(note?.answers, {});
 
@@ -40,9 +39,9 @@ export default function VisitTools() {
           prompt={t.prompt}
           note={answered[t.key] && Object.values(answered[t.key]).some(Boolean) ? 'Notes saved' : undefined}
           onPress={() =>
-            // A Standard Interview starts with photo and video consent, then goes on to the interview itself.
-            t.key === 'STANDARD' && !mediaConsent?.agreed && visit
-              ? router.push({ pathname: '/capture', params: { clientId: visit.client_id, visitId: id, then: t.key } })
+            // Standard Interview opens the interview form itself, which asks first whether to record.
+            t.key === 'STANDARD'
+              ? router.push({ pathname: '/visit/[id]', params: { id, interview: '1' } })
               : router.push({ pathname: '/visit/[id]/tool/[tool]', params: { id, tool: t.key } })
           }
         />

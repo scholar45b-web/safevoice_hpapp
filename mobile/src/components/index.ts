@@ -22,6 +22,7 @@ export { DayToneLegend, MonthCalendar } from './MonthCalendar';
 export { ClientPicker } from './ClientPicker';
 export { ChipSelect } from './ChipSelect';
 export { RecorderPanel } from './RecorderPanel';
+export { RecordingPill } from './RecordingPill';
 export { SectionHeader } from './SectionHeader';
 export { MoodCheck, MOODS } from './MoodCheck';
 export { LocationField } from './LocationField';

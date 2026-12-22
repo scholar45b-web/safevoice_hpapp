@@ -1,4 +1,5 @@
-# Local MySQL for development: docker compose up -d
+# SafeVoice on your laptop: the database and the server together.
+# Easiest: double-click start-safevoice-server.bat (Windows). By hand: docker compose up -d --build
 services:
   mysql:
     image: mysql:8.4
@@ -13,5 +14,29 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
       - ./server/docker-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-usafevoice", "-psafevoice"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  server:
+    build: ./server
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql://safevoice:safevoice@mysql:3306/safevoice
+      # The start file writes a random secret to .env next to this file on first run.
+      JWT_SECRET: ${SAFEVOICE_JWT_SECRET:-local-test-only-change-me}
+      PORT: "4000"
+      UPLOAD_DIR: /data/uploads
+    ports:
+      - "4000:4000"
+    volumes:
+      - uploads:/data/uploads
+
 volumes:
   mysql-data:
+  uploads:

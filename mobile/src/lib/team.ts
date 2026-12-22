@@ -20,6 +20,17 @@ export const TEAM: TeamMember[] = [
   { id: 'najwa', name: 'Nurnajla Irtiyah Binti Mohd. Alif Hafiz', short: 'Najwa', email: '105856@siswa.unimas.my' },
 ];
 
+/** The course lecturer, shown under Supervised by. Links are public profile pages the team gave. */
+export const LECTURER = {
+  id: 'kamal',
+  name: 'Dr Mohd Kamal Othman',
+  role: 'Course lecturer, KMK3323',
+  links: [
+    { label: 'UNIMAS Expert profile', url: 'https://expert.unimas.my/profile/854' },
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/mohd-kamal-othman-6bb30a106/' },
+  ],
+};
+
 export const memberById = (id: string | undefined) => TEAM.find((m) => m.id === id);
 
 export const initials = (name: string) =>

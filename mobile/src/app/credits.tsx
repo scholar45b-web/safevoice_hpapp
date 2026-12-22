@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { router } from 'expo-router';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppHeader, Screen } from '@/components';
-import { initials, TEAM } from '@/lib/team';
+import { initials, LECTURER, TEAM } from '@/lib/team';
 import { color, font, fs, radius, space } from '@/theme/tokens';
 
 const THANKS = [
@@ -69,7 +69,21 @@ export default function Credits() {
       </Section>
 
       <Section label="SUPERVISED BY">
-        <Entry name="Dr Mohd Kamal Othman" note="Course lecturer, KMK3323" />
+        <Pressable
+          style={({ pressed }) => [styles.member, pressed && { opacity: 0.6 }]}
+          onPress={() => router.push({ pathname: '/team/[id]', params: { id: LECTURER.id } })}
+          accessibilityRole="button"
+          accessibilityLabel={`${LECTURER.name}, open profile`}
+        >
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>{initials(LECTURER.name.replace(/^Dr /, ''))}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.entryName}>{LECTURER.name}</Text>
+            <Text style={styles.small}>{LECTURER.role}</Text>
+          </View>
+          <Text style={styles.chevron}>›</Text>
+        </Pressable>
       </Section>
 
       <Section label="WITH THANKS TO">

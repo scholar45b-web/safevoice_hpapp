@@ -1,0 +1,80 @@
+name: Over-the-air update
+
+# Publishes the app's screens and code to the "preview" channel on Expo, so the installed test APK loads them
+# the next time it opens. Runs on every push to feat/field-choices that touches mobile/, or by hand from Actions.
+# Needs the repository secret EXPO_TOKEN (an Expo access token). Without it, the run only says so and stops.
+# Only screen and code changes travel this way: a new native package needs a new APK and a new runtimeVersion.
+on:
+  push:
+    branches: [feat/field-choices]
+    paths: ['mobile/**']
+  workflow_dispatch:
+
+concurrency:
+  group: ota-update
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      APP_VARIANT: preview
+      EXPO_PUBLIC_API_URL: ${{ vars.SAFEVOICE_API_URL }}
+    steps:
+      - name: Check the Expo token
+        id: token
+        working-directory: .
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::notice::No EXPO_TOKEN secret yet, so nothing was published. Add it in Settings > Secrets and variables > Actions."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.ok == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.token.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install dependencies
+        if: steps.token.outputs.ok == 'true'
+        run: npm ci --no-audit --no-fund
+
+      - name: Signed in as
+        if: steps.token.outputs.ok == 'true'
+        run: npx --yes eas-cli@latest whoami
+
+      # First run only: make the Expo project and print its id. Its id then goes into app.json (extra.eas.projectId),
+      # and the test APK is built once with it, so the app knows where to look for updates.
+      - name: Link the Expo project
+        id: link
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          ID=$(node -e "const a=require('./app.json');process.stdout.write((a.expo.extra&&a.expo.extra.eas&&a.expo.extra.eas.projectId)||'')")
+          if [ -z "$ID" ]; then
+            npx --yes eas-cli@latest init --non-interactive --force 2>&1 | tee /tmp/init.log || true
+            ID=$(node -e "const a=require('./app.json');process.stdout.write((a.expo.extra&&a.expo.extra.eas&&a.expo.extra.eas.projectId)||'')")
+            # app.config.ts can stop eas init from writing app.json; the id is in its output then.
+            [ -z "$ID" ] && ID=$(grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' /tmp/init.log | head -1)
+            [ -z "$ID" ] && { echo "::error::Could not create or find the Expo project. See the log above."; exit 1; }
+            echo "::notice::Expo project created. EAS_PROJECT_ID=$ID"
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "EAS project id: $ID"
+
+      - name: Publish the update
+        if: steps.token.outputs.ok == 'true' && steps.link.outputs.new != 'true'
+        run: |
+          npx --yes eas-cli@latest update --channel preview --platform android --non-interactive \
+            --message "$(git log -1 --pretty=%s | cut -c1-100)"

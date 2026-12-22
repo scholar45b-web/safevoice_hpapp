@@ -11,7 +11,7 @@ import { useEarIntro, useNewReports } from '@/features/reports-alert/reportsAler
 type Tab = 'today' | 'schedule';
 const HELPERS = [
   { key: 'clients', label: 'Clients', icon: '👥', go: () => router.push('/clients'), hint: 'Client database' },
-  { key: 'visit', label: 'Tools', icon: '🏠', go: () => router.push('/tools'), hint: 'Snap photos and videos, record voice, then assign them to a client' },
+  { key: 'visit', label: 'Tools', icon: '📝', go: () => router.push('/tools'), hint: 'Snap photos and videos, record voice, then assign them to a client' },
   { key: 'reports', label: 'Reports', icon: '📊', go: () => router.push('/voice-notes'), hint: 'Visit notes and voice transcripts' },
 ] as const;
 

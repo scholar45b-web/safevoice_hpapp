@@ -114,16 +114,16 @@ const PROGRESS_NIGHT: typeof PROGRESS_DAY = {
 export const progress = scheme === 'dark' ? PROGRESS_NIGHT : PROGRESS_DAY;
 export type Progress = keyof typeof PROGRESS_DAY;
 
-/** Schedule calendar: how booked a day is (mockup 2: blue free, green has bookings, orange full). */
+/** Schedule calendar: how booked a day is (blue free, green 1 or 2 visits, red 3 or more). */
 const DAY_TONE_DAY = {
   free: { bg: '#DCE9F8', border: '#3A74C4', fg: '#1F3E66', label: 'Free' },
   some: { bg: '#DFF1E6', border: '#2E7D57', fg: '#1E5A3D', label: 'Has bookings' },
-  full: { bg: '#FBE3C8', border: '#D9822B', fg: '#7A4210', label: 'Full (6 of 6)' },
+  full: { bg: '#FBE1E3', border: '#C8384A', fg: '#8A1F2C', label: '3 or more visits' },
 };
 const DAY_TONE_NIGHT: typeof DAY_TONE_DAY = {
   free: { bg: '#1C2D44', border: '#6D9EE0', fg: '#D3E3F8', label: 'Free' },
   some: { bg: '#1C3A2B', border: '#5CC08C', fg: '#CDEEDA', label: 'Has bookings' },
-  full: { bg: '#40290F', border: '#E89A4C', fg: '#F7D6B2', label: 'Full (6 of 6)' },
+  full: { bg: '#43202A', border: '#EA7180', fg: '#F9D3D8', label: '3 or more visits' },
 };
 export const dayTone = scheme === 'dark' ? DAY_TONE_NIGHT : DAY_TONE_DAY;
 export type DayTone = keyof typeof DAY_TONE_DAY;

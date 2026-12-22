@@ -4,7 +4,8 @@ import { dayRows, dayToneFor, slotStart } from '../slots';
 describe('slots', () => {
   it('colours a day by how many visits it has', () => {
     expect(dayToneFor(0)).toBe('free');
-    expect(dayToneFor(4)).toBe('some');
+    expect(dayToneFor(2)).toBe('some');
+    expect(dayToneFor(3)).toBe('full');
     expect(dayToneFor(6)).toBe('full');
   });
   it('reads the start of a slot', () => {

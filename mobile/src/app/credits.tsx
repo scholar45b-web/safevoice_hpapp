@@ -5,11 +5,6 @@ import { AppHeader, Screen } from '@/components';
 import { initials, LECTURER, TEAM } from '@/lib/team';
 import { color, font, fs, radius, space } from '@/theme/tokens';
 
-const THANKS = [
-  { name: 'Hope Place Kuching', note: 'Caseworkers and staff who shared their field work in interviews and testing' },
-  { name: 'Social work lecturer interviewee', note: 'For the child interview and "Three Houses" guidance' },
-];
-
 function Section({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View style={styles.section}>
@@ -17,15 +12,6 @@ function Section({ label, children }: { label: string; children: ReactNode }) {
         {label}
       </Text>
       <View style={styles.card}>{children}</View>
-    </View>
-  );
-}
-
-function Entry({ name, note }: { name: string; note: string }) {
-  return (
-    <View style={styles.entry}>
-      <Text style={styles.entryName}>{name}</Text>
-      <Text style={styles.muted}>{note}</Text>
     </View>
   );
 }
@@ -86,16 +72,6 @@ export default function Credits() {
         </Pressable>
       </Section>
 
-      <Section label="WITH THANKS TO">
-        {THANKS.map((t) => (
-          <Entry key={t.name} name={t.name} note={t.note} />
-        ))}
-      </Section>
-
-      <Section label="MADE WITH">
-        <Text style={styles.body}>Expo & React Native · SQLite · Node.js & MySQL</Text>
-        <Text style={styles.body}>Inter and Fjord One typefaces (SIL Open Font License)</Text>
-      </Section>
 
       <Pressable
         onPress={() => void Linking.openURL('https://hopeplace.org.my/')}
@@ -107,6 +83,12 @@ export default function Credits() {
         <Image source={require('../../assets/brand/hope-place-logo.png')} style={styles.logo} resizeMode="contain" accessibilityIgnoresInvertColors />
         <Text style={styles.partnerLink}>hopeplace.org.my</Text>
       </Pressable>
+
+
+      <Section label="MADE WITH">
+        <Text style={styles.body}>Expo & React Native · SQLite · Node.js & MySQL</Text>
+        <Text style={styles.body}>Inter and Fjord One typefaces (SIL Open Font License)</Text>
+      </Section>
 
       <Text style={[styles.small, styles.footnote]}>{'SafeVoice v1.0 · © 2026 UNIMAS Group G01\nAll clients shown in this prototype are fictional.'}</Text>
     </Screen>

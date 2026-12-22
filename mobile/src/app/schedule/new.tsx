@@ -190,7 +190,11 @@ export default function ScheduleVisit() {
       <Heading>Confirmation</Heading>
       <Checkbox checked={confirmed} onChange={setConfirmed} label="Client confirmed the address, date and time by phone." />
 
-      <ClientPicker visible={pickerFor !== null} onClose={() => setPickerFor(null)} onPick={(c) => pickerFor !== null && update(pickerFor, { client: c })} />
+      <ClientPicker visible={pickerFor !== null} onClose={() => setPickerFor(null)} onPick={(c) => {
+          if (pickerFor === null) return;
+          if (slots.some((x, j) => j !== pickerFor && x.client?.id === c.id)) return toast(`${c.full_name} is already in this booking`);
+          update(pickerFor, { client: c });
+        }} />
     </Screen>
   );
 }

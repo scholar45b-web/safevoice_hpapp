@@ -4,8 +4,11 @@ import type { DayTone } from '@/theme/tokens';
 export const SLOTS = ['09:00 - 10:00', '10:00 - 11:00', '11:00 - 12:00', '14:00 - 15:00', '15:00 - 16:00', '16:00 - 17:00'] as const;
 export const SLOTS_PER_DAY = SLOTS.length;
 
+/** A day with this many visits shows red on the calendar, as a warning that it's a heavy day. */
+export const BUSY_AT = 3;
+
 export function dayToneFor(count: number): DayTone {
-  if (count >= SLOTS_PER_DAY) return 'full';
+  if (count >= BUSY_AT) return 'full';
   return count > 0 ? 'some' : 'free';
 }
 

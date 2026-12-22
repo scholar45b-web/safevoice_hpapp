@@ -91,7 +91,7 @@ if defined USBOK (
 )
 echo.
 echo   Phone on the same Wi-Fi: type this address in SafeVoice:
-for /f "delims=" %%i in ('powershell -NoProfile -Command "Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254*' -and $_.PrefixOrigin -ne 'WellKnown' } | ForEach-Object { 'http://' + $_.IPAddress + ':4000' }"') do echo     %%i
+for /f "delims=" %%i in ('powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\show-wifi-address.ps1"') do echo     %%i
 echo.
 echo   Test sign-ins: nia@hopeplace.test or mary@hopeplace.test
 echo   Password: demo1234

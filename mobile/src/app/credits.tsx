@@ -1,24 +1,9 @@
 import type { ReactNode } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppHeader, Screen } from '@/components';
+import { initials, TEAM } from '@/lib/team';
 import { color, font, fs, radius, space } from '@/theme/tokens';
-
-/** KMK3323 Group G01. Add an email to a member to show it under their name. */
-const TEAM: { name: string; email?: string }[] = [
-  { name: 'Cheong You Qi' },
-  { name: 'Elvik Janien' },
-  { name: 'Iffah Hazwani Binti Hossen' },
-  { name: 'Nebline Nelly Binti Zulhelmi' },
-  { name: 'Nurzulia Nabila Binti Zulhelmi' },
-  { name: 'Nurnajla Irtiyah Binti Mohd. Alif Hafiz' },
-];
-const initials = (name: string) =>
-  name
-    .split(' ')
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase();
 
 const THANKS = [
   { name: 'Hope Place Kuching', note: 'Caseworkers and staff who shared their field work in interviews and testing' },
@@ -63,15 +48,22 @@ export default function Credits() {
         <Text style={styles.muted}>Universiti Malaysia Sarawak (UNIMAS)</Text>
         <View style={styles.grid}>
           {TEAM.map((m) => (
-            <View key={m.name} style={styles.member}>
+            <Pressable
+              key={m.id}
+              style={({ pressed }) => [styles.member, pressed && { opacity: 0.6 }]}
+              onPress={() => router.push({ pathname: '/team/[id]', params: { id: m.id } })}
+              accessibilityRole="button"
+              accessibilityLabel={`${m.name}, open profile`}
+            >
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>{initials(m.name)}</Text>
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.entryName}>{m.name}</Text>
-                {!!m.email && <Text style={styles.small}>{m.email}</Text>}
+                <Text style={styles.small}>{m.email}</Text>
               </View>
-            </View>
+              <Text style={styles.chevron}>›</Text>
+            </Pressable>
           ))}
         </View>
       </Section>
@@ -104,7 +96,8 @@ const styles = StyleSheet.create({
   label: { fontFamily: font.semibold, fontSize: fs(12), letterSpacing: 2.5, color: color.primary, marginBottom: space.sm, marginLeft: space.xs },
   card: { backgroundColor: color.surface, borderWidth: 1, borderColor: color.border, borderRadius: radius.lg, padding: space.lg, gap: space.xs },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: space.md, rowGap: space.md },
-  member: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: space.md },
+  member: { width: '100%', minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: space.md },
+  chevron: { fontFamily: font.medium, fontSize: fs(22), color: color.textMuted },
   badge: { width: 40, height: 40, borderRadius: 20, backgroundColor: color.primaryTint, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontFamily: font.semibold, fontSize: fs(15), color: color.primary },
   entry: { marginBottom: space.sm },

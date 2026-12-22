@@ -2,6 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, type AudioSource } from 'expo-audio';
 import { File } from 'expo-file-system';
 import { useEffect, useMemo, useState } from 'react';
+import { markReportsSeen } from '@/features/reports-alert/reportsAlert';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { apiConfigured, apiUrl, getApiToken } from '@/api/client';
 import { AppHeader, Button, EmptyState, FloatingNav, Screen, Subtitle, TextField, Title } from '@/components';
@@ -41,6 +42,9 @@ function fileMissing(r: RecordingWithVisit): boolean {
 
 /** Wireframes p25-p26: every recording with a clear saved / waiting / synced / failed state (Task 3 fix). */
 export default function VoiceNotes() {
+  useEffect(() => {
+    void markReportsSeen();
+  }, []);
   const { recordingId } = useLocalSearchParams<{ recordingId?: string }>();
   const { data = [] } = useQuery(listAllRecordings, []);
   const sync = useSyncStatus();

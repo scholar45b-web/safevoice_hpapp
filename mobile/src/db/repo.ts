@@ -363,3 +363,12 @@ export async function latestRecordingForVisit(visitId: string): Promise<Recordin
     visitId,
   );
 }
+
+/** Recordings saved after `sinceIso`: the badge on the ear button and on Reports. */
+export async function countRecordingsSince(sinceIso: string): Promise<number> {
+  const row = await (await getDb()).getFirstAsync<{ n: number }>(
+    `SELECT COUNT(*) AS n FROM recordings WHERE created_at > ? AND deleted_at IS NULL`,
+    sinceIso,
+  );
+  return row?.n ?? 0;
+}

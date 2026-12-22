@@ -1,4 +1,5 @@
 import { Directory, File, Paths } from 'expo-file-system';
+import { notifyRecordingReady } from '@/features/reports-alert/reportsAlert';
 import { useSyncExternalStore } from 'react';
 import { blocksFromSegments, markedText, type TimedSegment } from './blocks';
 import { getEngine, getModelId, type DecodeOutcome } from './decode';
@@ -78,6 +79,7 @@ async function run() {
     try {
       await processOne(id, uri);
       setStatus(id, null);
+      void notifyRecordingReady();
     } catch (e) {
       setStatus(id, { step: 'failed', error: e instanceof Error ? e.message : 'Could not turn this recording into text.' });
     }

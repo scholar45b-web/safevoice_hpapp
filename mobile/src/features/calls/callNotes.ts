@@ -11,6 +11,7 @@ export const CALL_NOTES_TEXT = 'Tap me to take notes while calling';
 export function routeForCallNote(data: unknown): string | null {
   if (!data || typeof data !== 'object') return null;
   const { kind, clientId } = data as { kind?: unknown; clientId?: unknown };
+  if (kind === 'recording-ready') return '/voice-notes';
   if (kind !== 'call-notes' || typeof clientId !== 'string' || !clientId) return null;
   return `/clients/${encodeURIComponent(clientId)}`;
 }

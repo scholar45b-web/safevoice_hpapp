@@ -13,6 +13,9 @@ describe('routeForCallNote', () => {
     expect(routeForCallNote({ kind: 'call-notes', clientId: 5 })).toBeNull();
     expect(routeForCallNote(null)).toBeNull();
   });
+  it('opens Reports for a finished recording', () => {
+    expect(routeForCallNote({ kind: 'recording-ready' })).toBe('/voice-notes');
+  });
   it('escapes the id', () => {
     expect(routeForCallNote({ kind: 'call-notes', clientId: 'a/b' })).toBe('/clients/a%2Fb');
   });

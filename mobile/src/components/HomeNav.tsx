@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, BackHandler, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/auth/AuthContext';
 import { color, font, fs, radius, space, touch } from '@/theme/tokens';
+import { CountBadge, EarButton } from './EarButton';
 import { Icon, type IconName } from './Icon';
+import { useEarIntro, useNewReports } from '@/features/reports-alert/reportsAlert';
 
 type Tab = 'today' | 'schedule';
 const HELPERS = [
@@ -42,6 +44,8 @@ export function HomeNav({ active }: { active: Tab }) {
   const helpers = admin ? ADMIN_HELPERS : HELPERS;
   const schedulePath = admin ? '/admin/schedule' : '/schedule';
   const [open, setOpen] = useState(false);
+  const newReports = useNewReports();
+  const intro = useEarIntro();
   const anim = useRef(new Animated.Value(0)).current;
 
   const toggle = (next: boolean) => {
@@ -84,6 +88,7 @@ export function HomeNav({ active }: { active: Tab }) {
                 >
                   <View style={styles.helperCircle}>
                     <Icon name={h.icon as IconName} size={30} />
+                    {h.key === 'reports' && <CountBadge count={newReports} />}
                   </View>
                   <Text style={styles.helperLabel}>{h.label}</Text>
                 </Pressable>
@@ -97,15 +102,16 @@ export function HomeNav({ active }: { active: Tab }) {
           <TabButton label="Schedule" icon="📅" active={active === 'schedule'} onPress={() => goTab('schedule')} />
         </View>
         <View style={[styles.handRing, { bottom: space.lg + 30 + bottom }]} pointerEvents="box-none">
-          <Pressable
-            onPress={() => toggle(!open)}
-            style={[styles.hand, open && styles.handOpen]}
-            accessibilityRole="button"
-            accessibilityState={{ expanded: open }}
-            accessibilityLabel={open ? 'Close the helper menu' : admin ? 'Helper: clients, social workers, volunteers and donations' : 'Helper: clients, house visit and reports'}
-          >
-            {open ? <Text style={styles.close}>✕</Text> : <Image source={EAR} style={styles.ear} tintColor={color.textOnPrimary} accessibilityIgnoresInvertColors />}
-          </Pressable>
+          <EarButton
+            open={open}
+            onPress={() => {
+              intro.done();
+              toggle(!open);
+            }}
+            pulse={intro.intro || (!admin && newReports > 0)}
+            count={admin ? 0 : newReports}
+            label={open ? 'Close the helper menu' : admin ? 'Helper: clients, social workers, volunteers and donations' : 'Helper: clients, house visit and reports'}
+          />
         </View>
       </View>
     </>
@@ -121,8 +127,6 @@ function TabButton({ label, icon, active, onPress }: { label: string; icon: stri
   );
 }
 
-/** The ear-heart from the app icon, white on the button (phone test round 3). */
-const EAR = require('../../assets/brand/ear-glyph.png');
 const HAND = 80;
 const styles = StyleSheet.create({
   dim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: color.overlayStrong },
@@ -154,9 +158,4 @@ const styles = StyleSheet.create({
   tabLabel: { fontFamily: font.semibold, fontSize: fs(13), letterSpacing: 1.5, color: color.primary },
   onActive: { color: color.textOnPrimary },
   handRing: { position: 'absolute', left: 0, right: 0, bottom: space.lg + 30, alignItems: 'center' },
-  hand: { width: HAND, height: HAND, borderRadius: HAND / 2, backgroundColor: color.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 6, borderColor: color.surface, elevation: 10 },
-  handOpen: { backgroundColor: color.text },
-  handIcon: { fontSize: fs(34) },
-  ear: { width: 44, height: 44 },
-  close: { fontSize: fs(30), color: color.textOnPrimary, fontFamily: font.bold },
 });

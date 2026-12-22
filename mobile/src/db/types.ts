@@ -223,6 +223,8 @@ export interface Volunteer extends Synced {
   available_days: string | null;
   active: number;
   notes: string | null;
+  /** JSON list of labels, such as ["Barber","Stakeholder"]. */
+  labels: string | null;
 }
 
 export type EventType = 'MEETING' | 'EVENT' | 'DELIVERY';

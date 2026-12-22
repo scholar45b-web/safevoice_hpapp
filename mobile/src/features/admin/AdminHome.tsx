@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { EmptyState, HOME_NAV_SPACE, HomeHeader, HomeNav, Screen } from '@/components';
+import { EmptyState, HOME_NAV_SPACE, HomeHeader, HomeNav, Screen, SearchBar } from '@/components';
 import { reviewQueue } from '@/db/adminRepo';
 import { dayCaps, todayKey } from '@/lib/dates';
+import { matches, toggle } from '@/lib/search';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, fs, space, touch } from '@/theme/tokens';
 import { FundsCard } from './FundsCard';
@@ -13,6 +15,9 @@ export function AdminHome() {
   const today = todayKey();
   const { data: reports = [] } = useQuery(reviewQueue, []);
   const n = reports.length;
+  const [q, setQ] = useState('');
+  const [picked, setPicked] = useState<string[]>([]);
+  const shown = reports.filter((r) => (!picked.length || picked.includes(r.status)) && matches(q, [r.client_name, r.client_no, r.staff_name]));
   return (
     <Screen header={<HomeHeader line={`TODAY · ${dayCaps(today)}`} />} overlay={<HomeNav active="today" />} contentStyle={styles.content}>
       <FundsCard />
@@ -27,8 +32,21 @@ export function AdminHome() {
           <Text style={styles.linkText}>History check ›</Text>
         </Pressable>
       </View>
+      {n > 1 && (
+        <SearchBar
+          value={q}
+          onChange={setQ}
+          placeholder="Search client or social worker"
+          chips={[{ value: 'SENT', label: 'Not opened' }, { value: 'READ', label: 'Opened' }]}
+          selected={picked}
+          onToggle={(st) => setPicked((c) => toggle(c, st))}
+          shown={shown.length}
+          total={n}
+        />
+      )}
       {n === 0 && <EmptyState title="Nothing to review" hint="Reports caseworkers send from a visit show up here after they sync." />}
-      {reports.map((r) => (
+      {n > 0 && shown.length === 0 && <EmptyState title="No report matches" hint="Try fewer words or take a filter off." />}
+      {shown.map((r) => (
         <ReportStackCard key={r.id} report={r} onPress={() => router.push({ pathname: '/report/[id]', params: { id: r.id } })} />
       ))}
     </Screen>

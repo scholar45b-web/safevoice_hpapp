@@ -211,6 +211,16 @@ export async function getVolunteer(id: string): Promise<Volunteer | null> {
   return (await getDb()).getFirstAsync<Volunteer>(`SELECT * FROM volunteers WHERE id = ?`, id);
 }
 
+/** Deliveries and events this volunteer said yes to, newest first. */
+export async function helpedWith(volunteerId: string): Promise<{ id: string; title: string; event_date: string; type: string }[]> {
+  return (await getDb()).getAllAsync(
+    `SELECT e.id, e.title, e.event_date, e.type FROM event_volunteers ev JOIN events e ON e.id = ev.event_id
+     WHERE ev.volunteer_id = ? AND ev.status = 'CONFIRMED' AND ev.deleted_at IS NULL AND e.deleted_at IS NULL
+     ORDER BY e.event_date DESC LIMIT 20`,
+    volunteerId,
+  );
+}
+
 // ---------- Staff ----------
 export async function listCaseworkers(): Promise<(Staff & { week_visits: number })[]> {
   const today = new Date();

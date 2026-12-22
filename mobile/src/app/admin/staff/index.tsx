@@ -1,20 +1,37 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { AppHeader, Avatar, Button, Screen, Subtitle, Title } from '@/components';
+import { AppHeader, Avatar, Button, EmptyState, Screen, SearchBar, Subtitle, Title } from '@/components';
 import { listCaseworkers } from '@/db/adminRepo';
+import { BRANCHES } from '@/lib/branches';
+import { matches, toggle } from '@/lib/search';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, fs, radius, space } from '@/theme/tokens';
 
 /** Admin: Hope Place staff. Tapping one opens their details, sign-in email and password. */
 export default function StaffList() {
   const { data: staff = [] } = useQuery(listCaseworkers, []);
+  const [q, setQ] = useState('');
+  const [picked, setPicked] = useState<string[]>([]);
   const workers = staff.filter((s) => s.role !== 'ADMIN').length;
+  const shown = staff.filter((s) => (!picked.length || picked.includes(s.branch ?? '')) && matches(q, [s.name, s.staff_no, s.area, s.branch, s.phone, s.email]));
   return (
     <Screen footer={<Button label="+ Add a social worker" variant="secondary" onPress={() => router.push('/admin/staff/new')} />}>
       <AppHeader action="Back" />
       <Title>Social workers</Title>
       <Subtitle>{`${workers} caseworkers · ${staff.length - workers} admin`}</Subtitle>
-      {staff.map((s) => {
+      <SearchBar
+        value={q}
+        onChange={setQ}
+        placeholder="Search name, staff number or area"
+        chips={BRANCHES.map((b) => ({ value: b.name, label: b.name }))}
+        selected={picked}
+        onToggle={(b) => setPicked((c) => toggle(c, b))}
+        shown={shown.length}
+        total={staff.length}
+      />
+      {staff.length > 0 && shown.length === 0 && <EmptyState title="No one matches" hint="Try fewer words or another branch." />}
+      {shown.map((s) => {
         const off = s.active === 0;
         return (
           <Pressable
@@ -26,7 +43,7 @@ export default function StaffList() {
             <Avatar name={s.name} size={44} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.name, off && styles.off]}>{s.name}</Text>
-              <Text style={styles.meta}>{[s.staff_no, s.role === 'ADMIN' ? 'Admin' : s.area].filter(Boolean).join(' · ')}</Text>
+              <Text style={styles.meta}>{[s.staff_no, s.role === 'ADMIN' ? 'Admin' : s.area, s.branch].filter(Boolean).join(' · ')}</Text>
               <Text style={[styles.meta, off ? styles.offNote : styles.week]}>
                 {off ? 'Account switched off' : s.role === 'ADMIN' ? 'Office' : `${s.week_visits} visits this week`}
               </Text>

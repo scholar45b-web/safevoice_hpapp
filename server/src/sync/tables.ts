@@ -127,7 +127,7 @@ export const SYNC_TABLES: Record<string, SyncTable> = {
   },
   volunteers: {
     name: 'volunteers',
-    writable: [...common, 'name', 'phone', 'area', 'has_vehicle', 'available_days', 'active', 'notes'],
+    writable: [...common, 'name', 'phone', 'area', 'has_vehicle', 'available_days', 'active', 'notes', 'labels'],
     serverOnly: [],
     dateOnly: [],
     dateTimes: commonDateTimes,

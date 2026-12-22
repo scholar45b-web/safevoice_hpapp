@@ -37,6 +37,9 @@ const LIGHT = {
   /** Behind the helper menu: the feed fades right back. */
   overlayStrong: 'rgba(32, 50, 56, 0.72)',
   onOverlay: '#FFFFFF',
+  /** Behind partner logos, which come on white, in day and night mode. */
+  logoCard: '#FFFFFF',
+  logoCardText: '#55666B',
   footer: '#F1F5F5',
   shadow: '#000000',
 };
@@ -73,6 +76,9 @@ const DARK: Palette = {
   overlay: 'rgba(0, 0, 0, 0.55)',
   overlayStrong: 'rgba(0, 0, 0, 0.8)',
   onOverlay: '#FFFFFF',
+  /** Behind partner logos, which come on white, in day and night mode. */
+  logoCard: '#FFFFFF',
+  logoCardText: '#55666B',
   footer: '#132225',
   shadow: '#000000',
 };

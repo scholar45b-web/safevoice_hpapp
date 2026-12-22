@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { router } from 'expo-router';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppHeader, Screen } from '@/components';
 import { initials, LECTURER, TEAM } from '@/lib/team';
 import { color, font, fs, radius, space } from '@/theme/tokens';
@@ -97,7 +97,18 @@ export default function Credits() {
         <Text style={styles.body}>Inter and Fjord One typefaces (SIL Open Font License)</Text>
       </Section>
 
-      <Text style={[styles.small, styles.footnote]}>All clients shown in this prototype are fictional.</Text>
+      <Pressable
+        onPress={() => void Linking.openURL('https://hopeplace.org.my/')}
+        style={({ pressed }) => [styles.partner, pressed && { opacity: 0.85 }]}
+        accessibilityRole="link"
+        accessibilityLabel="In partnership with Hope Place Kuching. Opens hopeplace.org.my"
+      >
+        <Text style={styles.partnerCap}>IN PARTNERSHIP WITH</Text>
+        <Image source={require('../../assets/brand/hope-place-logo.png')} style={styles.logo} resizeMode="contain" accessibilityIgnoresInvertColors />
+        <Text style={styles.partnerLink}>hopeplace.org.my</Text>
+      </Pressable>
+
+      <Text style={[styles.small, styles.footnote]}>{'SafeVoice v1.0 · © 2026 UNIMAS Group G01\nAll clients shown in this prototype are fictional.'}</Text>
     </Screen>
   );
 }
@@ -119,5 +130,9 @@ const styles = StyleSheet.create({
   body: { fontFamily: font.regular, fontSize: fs(14), color: color.text, lineHeight: fs(21) },
   muted: { fontFamily: font.regular, fontSize: fs(14), color: color.textMuted, lineHeight: fs(20), textAlign: 'left' },
   small: { fontFamily: font.regular, fontSize: fs(12), color: color.textMuted },
-  footnote: { textAlign: 'center', marginTop: space.sm, marginBottom: space.xxl },
+  footnote: { textAlign: 'center', marginTop: space.sm, marginBottom: space.xxl, lineHeight: fs(18) },
+  partner: { backgroundColor: color.logoCard, borderRadius: radius.lg, borderWidth: 1, borderColor: color.border, paddingVertical: space.lg, paddingHorizontal: space.xl, alignItems: 'center', marginTop: space.md },
+  partnerCap: { fontFamily: font.semibold, fontSize: fs(11), letterSpacing: 2.5, color: color.logoCardText },
+  logo: { width: '86%', aspectRatio: 349 / 125, marginVertical: space.md },
+  partnerLink: { fontFamily: font.medium, fontSize: fs(13), color: color.logoCardText },
 });

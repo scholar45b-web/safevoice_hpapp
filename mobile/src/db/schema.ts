@@ -164,6 +164,8 @@ export const MIGRATIONS: string[] = [
   CREATE INDEX IF NOT EXISTS ix_media_event ON media(event_id);
   CREATE INDEX IF NOT EXISTS ix_media_donation ON media(donation_id);
   `,
+  // Volunteer labels (JSON list), so the admin can find who can help with what.
+  `ALTER TABLE volunteers ADD COLUMN labels TEXT;`,
 ];
 
 /** Columns the phone may send for each synced table (mirrors server/src/sync/tables.ts). */
@@ -194,7 +196,7 @@ export const SYNC_COLUMNS = {
   report_reviews: [...base, 'report_id', 'admin_id', 'action', 'reason', 'changed_fields'],
   donors: [...base, 'name', 'kind', 'phone', 'email', 'notes'],
   donations: [...base, 'donor_id', 'donor_name', 'received_on', 'type', 'amount', 'method', 'reference_no', 'goods_description', 'purpose', 'notes'],
-  volunteers: [...base, 'name', 'phone', 'area', 'has_vehicle', 'available_days', 'active', 'notes'],
+  volunteers: [...base, 'name', 'phone', 'area', 'has_vehicle', 'available_days', 'active', 'notes', 'labels'],
   events: [
     ...base,
     'type', 'title', 'event_date', 'start_time', 'end_time', 'location', 'latitude', 'longitude', 'client_id',

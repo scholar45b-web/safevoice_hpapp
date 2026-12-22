@@ -1,0 +1,47 @@
+HOW TO START THE SAFEVOICE SERVER (Windows laptop)
+==================================================
+
+You do PART A only once. After that, you only do PART B.
+
+
+PART A - Install Docker Desktop (one time, about 15 minutes)
+------------------------------------------------------------
+1. Open your web browser and go to:  docker.com
+2. Click the big blue button "Download Docker Desktop".
+   Choose "Download for Windows - AMD64".
+3. When the download finishes, open your Downloads folder.
+   Double-click "Docker Desktop Installer".
+4. If Windows asks "Do you want to allow this app to make changes?", click Yes.
+5. Leave every box as it is and click OK. Wait for the green bar to finish.
+6. Click "Close and restart". The laptop restarts.
+7. After the restart, Docker Desktop opens by itself.
+   - Click Accept.
+   - If it asks you to sign in, click "Skip" (you do NOT need an account).
+   - If it asks survey questions, click "Skip".
+8. Wait until the bottom-left corner of Docker Desktop says "Engine running"
+   with a green dot. Done!
+
+If Docker says "Virtualization support not detected" or "WSL needs updating",
+send a photo of the message to Claude.
+
+
+PART B - Start SafeVoice (every time)
+-------------------------------------
+1. Plug your phone into the laptop with the USB cable.
+2. Open the SafeVoice folder on your laptop.
+3. Double-click "start-safevoice-server".
+   (If Windows shows "Windows protected your PC", click "More info",
+    then "Run anyway".)
+4. A black window opens. Do not close it. The first time takes 5 to 10 minutes.
+5. Wait until it says READY.
+
+Then on your phone:
+6. Close SafeVoice fully, then open it again.
+7. Tap the red box that says "Not connected to a server".
+8. Tap "USB cable", then tap "Test connection".
+9. When you see the green tick, tap "Save and go back".
+10. Log in:  nia@hopeplace.test   password: demo1234
+            (or mary@hopeplace.test for the admin)
+
+To stop it: double-click "stop-safevoice-server". Your data is kept.
+If anything goes wrong: send Claude a photo of the black window.

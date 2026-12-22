@@ -1,6 +1,6 @@
 # Prints the address a phone on the same Wi-Fi should type in SafeVoice.
 # Skips virtual network cards (Docker, WSL, Hyper-V, VirtualBox, VMware) that a phone can't reach.
-$skip = 'vEthernet|WSL|Docker|VirtualBox|VMware|Hyper-V|Loopback|Bluetooth'
+$skip = 'vEthernet|WSL|Docker|VirtualBox|VMware|Hyper-V|Loopback|Bluetooth|Tailscale|ZeroTier|VPN|Local Area Connection\*'
 $real = Get-NetIPConfiguration | Where-Object {
   $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up' -and $_.InterfaceAlias -notmatch $skip
 }

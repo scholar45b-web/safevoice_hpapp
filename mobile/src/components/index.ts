@@ -34,6 +34,7 @@ export { ChoiceCard } from './ChoiceCard';
 export { CallButton } from './CallButton';
 export { HomeHeader } from './HomeHeader';
 export { HomeNav, HOME_NAV_SPACE } from './HomeNav';
+export { HomeNavHost } from './HomeNavHost';
 export { VisitCard, visitTypeLabel } from './VisitCard';
 export { SlotRow } from './SlotRow';
 export { Expandable } from './Expandable';

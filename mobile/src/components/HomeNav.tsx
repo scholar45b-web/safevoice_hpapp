@@ -8,7 +8,6 @@ import { Icon, type IconName } from './Icon';
 
 type Tab = 'today' | 'schedule';
 const HELPERS = [
-  { key: 'schedule', label: 'Schedule', icon: '📅', go: () => router.push('/schedule'), hint: 'Home visit schedule' },
   { key: 'clients', label: 'Clients', icon: '👥', go: () => router.push('/clients'), hint: 'Client database' },
   {
     key: 'visit',
@@ -33,7 +32,7 @@ export const HOME_NAV_SPACE = 150;
 
 /**
  * Mockups 1 to 3: Today and Schedule at the bottom, with the helper hand in the middle.
- * The hand dims the screen and fans out Schedule, Clients, House visit and Reports; it turns into ✕ to close.
+ * The hand dims the screen and fans out Clients, House visit and Reports (Schedule is already on the bar); it turns into ✕ to close.
  */
 export function HomeNav({ active }: { active: Tab }) {
   const { staff } = useAuth();
@@ -71,7 +70,7 @@ export function HomeNav({ active }: { active: Tab }) {
             {helpers.map((h, i) => (
               <Animated.View
                 key={h.key}
-                style={{ opacity: anim, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [40 + 10 * Math.abs(i - 1.5), 0] }) }] }}
+                style={{ opacity: anim, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [40 + 10 * Math.abs(i - (helpers.length - 1) / 2), 0] }) }] }}
               >
                 <Pressable
                   onPress={() => {
@@ -103,7 +102,7 @@ export function HomeNav({ active }: { active: Tab }) {
             style={[styles.hand, open && styles.handOpen]}
             accessibilityRole="button"
             accessibilityState={{ expanded: open }}
-            accessibilityLabel={open ? 'Close the helper menu' : admin ? 'Helper: clients, social workers, volunteers and donations' : 'Helper: schedule, clients, house visit and reports'}
+            accessibilityLabel={open ? 'Close the helper menu' : admin ? 'Helper: clients, social workers, volunteers and donations' : 'Helper: clients, house visit and reports'}
           >
             {open ? <Text style={styles.close}>✕</Text> : <Icon name="🤝" size={34} tint={color.textOnPrimary} />}
           </Pressable>

@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, Text } from 'react-native';
 import { useAuth } from '@/auth/AuthContext';
 import { AdminHome } from '@/features/admin/AdminHome';
-import { EmptyState, HOME_NAV_SPACE, HomeHeader, HomeNav, Screen, VisitCard } from '@/components';
+import { EmptyState, HOME_NAV_SPACE, HomeHeader, Screen, VisitCard } from '@/components';
 import { listVisitsByDate } from '@/db/repo';
 import { dayCaps, todayKey } from '@/lib/dates';
 import { useQuery } from '@/lib/useQuery';
@@ -22,7 +22,7 @@ function CaseworkerToday() {
   const count = visits.length;
 
   return (
-    <Screen header={<HomeHeader line={`TODAY · ${dayCaps(today)}`} />} overlay={<HomeNav active="today" />} contentStyle={styles.content}>
+    <Screen header={<HomeHeader line={`TODAY · ${dayCaps(today)}`} />} contentStyle={styles.content}>
       <Text style={styles.overline} accessibilityRole="header">
         {count === 1 ? '1 VISIT TODAY' : `${count} VISITS TODAY`}
       </Text>

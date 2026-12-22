@@ -13,6 +13,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { startupDone, startupStep } from '@/startup/startupGuard';
 import { AppLockProvider } from '@/auth/AppLock';
 import { AuthProvider } from '@/auth/AuthContext';
+import { HomeNavHost } from '@/components/HomeNavHost';
 import { ToastProvider } from '@/components/Toast';
 import { useCallNoteTaps } from '@/features/calls/callNotes';
 import { useSyncOnLocalChanges } from '@/sync/useSyncStatus';
@@ -47,6 +48,7 @@ export default function RootLayout() {
             <SyncWiring />
             <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg }, animation: 'slide_from_right' }} />
+            <HomeNavHost />
           </ToastProvider>
         </AppLockProvider>
       </AuthProvider>

@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/auth/AuthContext';
-import { Button, ChipSelect, ConfirmDialog, DayToneLegend, HOME_NAV_SPACE, HomeHeader, HomeNav, MonthCalendar, Screen, Sheet, SlotRow, useToast } from '@/components';
+import { Button, ChipSelect, ConfirmDialog, DayToneLegend, HOME_NAV_SPACE, HomeHeader, MonthCalendar, Screen, Sheet, SlotRow, useToast } from '@/components';
 import { listAreas, listVisitsByDate, saveRow, visitCountsInMonth } from '@/db/repo';
 import type { VisitWithClient } from '@/db/types';
 import { dayShort, fromDateKey, todayKey } from '@/lib/dates';
@@ -37,7 +37,7 @@ export default function Schedule() {
   const open = (v: VisitWithClient) => router.push({ pathname: '/visit/[id]/tools', params: { id: v.id } });
 
   return (
-    <Screen header={<HomeHeader line={`SCHEDULE · ${MONTHS[month[1]]}`} />} overlay={<HomeNav active="schedule" />} contentStyle={styles.content}>
+    <Screen header={<HomeHeader line={`SCHEDULE · ${MONTHS[month[1]]}`} />} contentStyle={styles.content}>
       <View style={styles.titleRow}>
         <Text style={styles.title} accessibilityRole="header">
           Home visit schedule

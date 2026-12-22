@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/auth/AuthContext';
 import { Button, ConfirmDialog, Screen, Subtitle, TextField, Title } from '@/components';
-import { apiConfigured } from '@/api/client';
 import { needsFirstSetup } from '@/features/decode/modelSetup';
+import { ServerStatusBox } from '@/features/server/ServerStatusBox';
 import { color, font, fs, space, touch } from '@/theme/tokens';
 
 /** The first sign-in on a phone opens the setup steps; every later sign-in goes straight in. */
@@ -64,6 +64,7 @@ export default function Login() {
           </Pressable>
         }
       />
+      <ServerStatusBox />
       <Button label="Log in" onPress={submit} loading={busy} disabled={!email || !password} />
       <Pressable onPress={() => setHelp('forgot')} style={styles.center}>
         <Text style={styles.link}>Forgot password?</Text>
@@ -87,7 +88,7 @@ export default function Login() {
         style={styles.center}
         accessibilityHint="Opens the app with sample clients stored only on this phone"
       >
-        <Text style={styles.link}>{apiConfigured() ? 'Try the demo without a server' : 'Server not set up: open the offline demo'}</Text>
+        <Text style={styles.link}>Try the demo without a server</Text>
       </Pressable>
       <Pressable
         onPress={async () => {

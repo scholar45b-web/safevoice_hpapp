@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import { loadServerAddress } from '@/api/serverAddress';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, setApiToken } from '@/api/client';
 import { clearLocalData } from '@/db/database';
@@ -46,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         SecureStore.getItemAsync(KEYS.token),
         SecureStore.getItemAsync(KEYS.staff),
         SecureStore.getItemAsync(KEYS.mode),
+        loadServerAddress(),
       ]);
       if (staffJson && savedMode) {
         await enter(JSON.parse(staffJson) as Staff, savedMode as Mode, token);

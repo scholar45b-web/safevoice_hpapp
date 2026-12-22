@@ -1,4 +1,11 @@
-const BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/$/, '');
+/** Built-in address (if the app was built with one); the Connect to server screen can change it on the phone. */
+let BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/$/, '');
+export function setApiBase(url: string | null): void {
+  BASE_URL = (url ?? process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/$/, '');
+}
+export function getApiBase(): string {
+  return BASE_URL;
+}
 
 export class ApiError extends Error {
   constructor(
@@ -25,7 +32,7 @@ export function apiUrl(path: string): string {
 
 /** JSON request with a timeout, so a weak rural signal fails fast instead of hanging. */
 export async function api<T>(path: string, init: RequestInit = {}, timeoutMs = 15000): Promise<T> {
-  if (!BASE_URL) throw new ApiError(0, 'Server address is not set (EXPO_PUBLIC_API_URL)');
+  if (!BASE_URL) throw new ApiError(0, 'Not connected to a server yet. Tap the server box on the sign-in screen.');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {

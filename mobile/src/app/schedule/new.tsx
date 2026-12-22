@@ -23,6 +23,7 @@ import type { Client } from '@/db/types';
 import { longDate, shortDate, todayKey } from '@/lib/dates';
 import { emptyAddressDetails, type AddressDetailValues } from '@/features/clients/AddressDetails';
 import { visitPlaceText } from '@/features/schedule/visitPlace';
+import { ClientBox } from '@/features/schedule/ClientBox';
 import { VisitPlaceFields } from '@/features/schedule/VisitPlaceFields';
 import { pinOf, type Pin } from '@/lib/maps';
 import { SLOTS } from '@/lib/slots';
@@ -153,14 +154,7 @@ export default function ScheduleVisit() {
 
       {slots.map((s, i) => (
         <View key={i} style={styles.slot}>
-          <Pressable onPress={() => !rescheduling && setPickerFor(i)} accessibilityRole="button" style={styles.clientRow}>
-            <Text style={styles.clientName}>{s.client ? `${s.client.full_name} · ${s.client.client_no ?? 'Pending ID'}` : 'Choose client ›'}</Text>
-            {slots.length > 1 && (
-              <Pressable onPress={() => setSlots(slots.filter((_, j) => j !== i))} accessibilityLabel="Remove client" hitSlop={10}>
-                <Text style={styles.remove}>✕</Text>
-              </Pressable>
-            )}
-          </Pressable>
+          <ClientBox client={s.client} onPress={() => setPickerFor(i)} locked={rescheduling} onRemove={slots.length > 1 ? () => setSlots(slots.filter((_, j) => j !== i)) : undefined} />
           <Expandable label="Visit time" value={s.time || 'Not set yet'} open={timeOpen === i} onToggle={(o) => setTimeOpen(o ? i : null)}>
             <ChipSelect
               options={SLOTS}
@@ -204,7 +198,4 @@ const styles = StyleSheet.create({
   field: { minHeight: 52, borderRadius: radius.sm, borderWidth: 1, borderColor: color.border, backgroundColor: color.surface, justifyContent: 'center', paddingHorizontal: space.lg, marginBottom: space.lg },
   fieldText: { fontFamily: font.regular, fontSize: fs(16), color: color.text },
   slot: { borderTopWidth: 1, borderTopColor: color.divider, paddingTop: space.md, marginBottom: space.sm },
-  clientRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44, marginBottom: space.sm },
-  clientName: { fontFamily: font.semibold, fontSize: fs(18), color: color.text, flex: 1 },
-  remove: { fontSize: fs(18), color: color.danger, paddingHorizontal: space.sm },
 });

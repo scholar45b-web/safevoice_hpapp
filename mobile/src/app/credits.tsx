@@ -81,6 +81,7 @@ export default function Credits() {
       >
         <Text style={styles.partnerCap}>IN PARTNERSHIP WITH</Text>
         <Image source={require('../../assets/brand/hope-place-logo.png')} style={styles.logo} resizeMode="contain" accessibilityIgnoresInvertColors />
+        <Text style={styles.partnerName}>Hope Place Kuching</Text>
         <Text style={styles.partnerLink}>hopeplace.org.my</Text>
       </Pressable>
 
@@ -115,6 +116,7 @@ const styles = StyleSheet.create({
   footnote: { textAlign: 'center', marginTop: space.sm, marginBottom: space.xxl, lineHeight: fs(18) },
   partner: { backgroundColor: color.logoCard, borderRadius: radius.lg, borderWidth: 1, borderColor: color.border, paddingVertical: space.lg, paddingHorizontal: space.xl, alignItems: 'center', marginTop: space.md },
   partnerCap: { fontFamily: font.semibold, fontSize: fs(11), letterSpacing: 2.5, color: color.logoCardText },
-  logo: { width: '86%', aspectRatio: 349 / 125, marginVertical: space.md },
+  logo: { width: 160, height: 160, marginVertical: space.md },
+  partnerName: { fontFamily: font.semibold, fontSize: fs(16), color: color.logoCardText },
   partnerLink: { fontFamily: font.medium, fontSize: fs(13), color: color.logoCardText },
 });

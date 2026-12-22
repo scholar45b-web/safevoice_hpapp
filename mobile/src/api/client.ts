@@ -52,8 +52,39 @@ export async function api<T>(path: string, init: RequestInit = {}, timeoutMs = 1
   } catch (err) {
     if (err instanceof ApiError) throw err;
     if (controller.signal.aborted) throw new ApiError(0, `The SafeVoice server took too long to answer (${Math.round(timeoutMs / 1000)} s). Try again on a stronger signal.`);
-    throw new ApiError(0, `Cannot reach the SafeVoice server at ${BASE_URL.replace(/^https?:\/\//, '')}. If you changed network, set the new address under Server.`);
+    const detail = err instanceof Error && err.message ? ` (${err.message})` : '';
+    throw new ApiError(0, `Cannot reach the SafeVoice server at ${BASE_URL.replace(/^https?:\/\//, '')}${detail}. If you changed network, set the new address under Server.`);
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * Upload one file from the phone as form field "file". Uses the phone's own uploader, which reads the file
+ * straight from disk and is steadier than fetch with FormData on Android, above all for audio and video.
+ */
+export async function uploadFile<T>(path: string, fileUri: string, mimeType: string): Promise<T> {
+  if (!BASE_URL) throw new ApiError(0, 'Not connected to a server yet. Tap the server box on the sign-in screen.');
+  const { uploadAsync, FileSystemUploadType } = await import('expo-file-system/legacy');
+  let res: { status: number; body: string };
+  try {
+    res = await uploadAsync(apiUrl(path), fileUri, {
+      httpMethod: 'POST',
+      uploadType: FileSystemUploadType.MULTIPART,
+      fieldName: 'file',
+      mimeType,
+      headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+    });
+  } catch (err) {
+    const detail = err instanceof Error && err.message ? ` (${err.message})` : '';
+    throw new ApiError(0, `Cannot reach the SafeVoice server at ${BASE_URL.replace(/^https?:\/\//, '')}${detail}`);
+  }
+  let body: { error?: string } = {};
+  try {
+    body = JSON.parse(res.body) as { error?: string };
+  } catch {
+    // not JSON: keep the status alone
+  }
+  if (res.status < 200 || res.status >= 300) throw new ApiError(res.status, body.error ?? `Upload failed (${res.status})`);
+  return body as T;
 }

@@ -1,6 +1,6 @@
 import { File } from 'expo-file-system';
 import { addNetworkStateListener, getNetworkStateAsync } from 'expo-network';
-import { api, ApiError, apiConfigured } from '@/api/client';
+import { api, ApiError, apiConfigured, uploadFile } from '@/api/client';
 import { getDb } from '@/db/database';
 import { emitDataChanged } from '@/db/events';
 import { failedCount, pendingCount } from '@/db/repo';
@@ -138,11 +138,8 @@ async function uploadRecordings(): Promise<void> {
       continue;
     }
     const name = rec.local_uri.split('/').pop() ?? `${rec.id}.m4a`;
-    const form = new FormData();
-    // React Native's FormData accepts a { uri, name, type } file descriptor.
-    form.append('file', { uri: rec.local_uri, name, type: name.endsWith('.wav') ? 'audio/wav' : 'audio/mp4' } as unknown as Blob);
     try {
-      const res = await api<{ file_path: string }>(`/uploads/recording/${rec.id}`, { method: 'POST', body: form }, 120000);
+      const res = await uploadFile<{ file_path: string }>(`/uploads/recording/${rec.id}`, rec.local_uri, name.endsWith('.wav') ? 'audio/wav' : 'audio/mp4');
       await db.runAsync(`UPDATE recordings SET uploaded = 1, file_path = ? WHERE id = ?`, res.file_path, rec.id);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) throw err;
@@ -167,12 +164,8 @@ async function uploadMedia(): Promise<void> {
       uploadProblems.push(`${what} whose file is no longer on this phone`);
       continue;
     }
-    const name = m.local_uri.split('/').pop() ?? m.id;
-    const form = new FormData();
-    form.append('file', { uri: m.local_uri, name, type: m.mime_type ?? MEDIA_FALLBACK_TYPE[m.kind] } as unknown as Blob);
     try {
-      // Videos can be large on a weak rural signal: allow up to 10 minutes.
-      const res = await api<{ file_path: string }>(`/uploads/media/${m.id}`, { method: 'POST', body: form }, 600000);
+      const res = await uploadFile<{ file_path: string }>(`/uploads/media/${m.id}`, m.local_uri, m.mime_type ?? MEDIA_FALLBACK_TYPE[m.kind]);
       await db.runAsync(`UPDATE media SET uploaded = 1, file_path = ? WHERE id = ?`, res.file_path, m.id);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) throw err;

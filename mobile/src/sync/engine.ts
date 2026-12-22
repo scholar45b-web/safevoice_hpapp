@@ -1,3 +1,4 @@
+import { File } from 'expo-file-system';
 import { addNetworkStateListener, getNetworkStateAsync } from 'expo-network';
 import { api, ApiError, apiConfigured } from '@/api/client';
 import { getDb } from '@/db/database';
@@ -113,18 +114,40 @@ async function push(): Promise<void> {
   }
 }
 
+/** Files that could not upload this round. One bad file no longer stops the rest of the sync. */
+let uploadProblems: string[] = [];
+
+function fileExists(uri: string): boolean {
+  try {
+    return new File(uri).exists;
+  } catch {
+    return true; // can't tell (e.g. a content:// address): let the upload try
+  }
+}
+
 async function uploadRecordings(): Promise<void> {
   const db = await getDb();
   const pending = await db.getAllAsync<{ id: string; local_uri: string }>(
     `SELECT id, local_uri FROM recordings WHERE local_uri IS NOT NULL AND uploaded = 0 AND synced = 1 AND deleted_at IS NULL`,
   );
   for (const rec of pending) {
+    if (!fileExists(rec.local_uri)) {
+      // The file is gone from the phone (cleared or never finished saving): stop counting it as waiting.
+      await db.runAsync(`UPDATE recordings SET local_uri = NULL WHERE id = ?`, rec.id);
+      uploadProblems.push('a recording whose file is no longer on this phone');
+      continue;
+    }
     const name = rec.local_uri.split('/').pop() ?? `${rec.id}.m4a`;
     const form = new FormData();
     // React Native's FormData accepts a { uri, name, type } file descriptor.
     form.append('file', { uri: rec.local_uri, name, type: name.endsWith('.wav') ? 'audio/wav' : 'audio/mp4' } as unknown as Blob);
-    const res = await api<{ file_path: string }>(`/uploads/recording/${rec.id}`, { method: 'POST', body: form }, 120000);
-    await db.runAsync(`UPDATE recordings SET uploaded = 1, file_path = ? WHERE id = ?`, res.file_path, rec.id);
+    try {
+      const res = await api<{ file_path: string }>(`/uploads/recording/${rec.id}`, { method: 'POST', body: form }, 120000);
+      await db.runAsync(`UPDATE recordings SET uploaded = 1, file_path = ? WHERE id = ?`, res.file_path, rec.id);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) throw err;
+      uploadProblems.push(`a recording (${err instanceof Error ? err.message : 'upload failed'})`);
+    }
   }
   if (pending.length) emitDataChanged();
 }
@@ -138,12 +161,23 @@ async function uploadMedia(): Promise<void> {
     `SELECT id, local_uri, kind, mime_type FROM media WHERE local_uri IS NOT NULL AND uploaded = 0 AND synced = 1 AND deleted_at IS NULL`,
   );
   for (const m of pending) {
+    const what = m.kind === 'VIDEO' ? 'a video' : m.kind === 'DOCUMENT' ? 'a document' : 'a photo';
+    if (!fileExists(m.local_uri)) {
+      await db.runAsync(`UPDATE media SET local_uri = NULL WHERE id = ?`, m.id);
+      uploadProblems.push(`${what} whose file is no longer on this phone`);
+      continue;
+    }
     const name = m.local_uri.split('/').pop() ?? m.id;
     const form = new FormData();
     form.append('file', { uri: m.local_uri, name, type: m.mime_type ?? MEDIA_FALLBACK_TYPE[m.kind] } as unknown as Blob);
-    // Videos can be large on a weak rural signal: allow up to 10 minutes.
-    const res = await api<{ file_path: string }>(`/uploads/media/${m.id}`, { method: 'POST', body: form }, 600000);
-    await db.runAsync(`UPDATE media SET uploaded = 1, file_path = ? WHERE id = ?`, res.file_path, m.id);
+    try {
+      // Videos can be large on a weak rural signal: allow up to 10 minutes.
+      const res = await api<{ file_path: string }>(`/uploads/media/${m.id}`, { method: 'POST', body: form }, 600000);
+      await db.runAsync(`UPDATE media SET uploaded = 1, file_path = ? WHERE id = ?`, res.file_path, m.id);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) throw err;
+      uploadProblems.push(`${what} (${err instanceof Error ? err.message : 'upload failed'})`);
+    }
   }
   if (pending.length) emitDataChanged();
 }
@@ -212,12 +246,13 @@ export function syncNow(): Promise<void> {
   running = (async () => {
     setStatus({ syncing: true, error: null });
     try {
+      uploadProblems = [];
       await push();
       await uploadRecordings();
       await uploadMedia();
       await pull();
       backoffMs = 0;
-      setStatus({ lastSyncedAt: new Date().toISOString(), online: true });
+      setStatus({ lastSyncedAt: new Date().toISOString(), online: true, error: uploadProblems.length ? `Synced, but couldn't upload ${uploadProblems.join('; ')}` : null });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Sync failed';
       if (err instanceof ApiError && err.status === 401) onAuthExpired?.();

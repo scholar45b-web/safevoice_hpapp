@@ -51,7 +51,7 @@ export async function api<T>(path: string, init: RequestInit = {}, timeoutMs = 1
     return body as T;
   } catch (err) {
     if (err instanceof ApiError) throw err;
-    throw new ApiError(0, 'Cannot reach the SafeVoice server');
+    throw new ApiError(0, `Cannot reach the SafeVoice server at ${BASE_URL.replace(/^https?:\/\//, '')}. If you changed network, set the new address under Server.`);
   } finally {
     clearTimeout(timer);
   }

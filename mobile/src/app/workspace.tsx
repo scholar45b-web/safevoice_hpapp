@@ -8,7 +8,13 @@ import { todayKey } from '@/lib/dates';
 import { useQuery } from '@/lib/useQuery';
 import { listFailed, retryFailed, syncNow } from '@/sync/engine';
 import { useSyncStatus } from '@/sync/useSyncStatus';
+import { currentServer, USB_URL } from '@/api/serverAddress';
 import { color, font, fs, radius, space } from '@/theme/tokens';
+
+const serverLabel = () => {
+  const u = currentServer();
+  return !u ? 'Not set' : u === USB_URL ? 'USB cable' : u.replace(/^https?:\/\//, '');
+};
 
 function ago(iso: string | null): string {
   if (!iso) return 'Never';
@@ -66,6 +72,7 @@ export default function Workspace() {
           {mode === 'server' && (
             <View style={{ gap: space.sm, marginTop: space.md }}>
               <Button label="Sync now" onPress={() => void syncNow()} disabled={!sync.online || sync.syncing} />
+              <ListRow icon="🖥️" title="Server" subtitle={`${serverLabel()} · tap to change`} onPress={() => router.push('/connect-server')} />
               {sync.failed > 0 && (
                 <>
                   <Button label="Retry failed items" variant="secondary" onPress={() => void retryFailed()} />

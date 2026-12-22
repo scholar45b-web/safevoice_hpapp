@@ -3,15 +3,22 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import { AppHeader, Screen } from '@/components';
 import { color, font, fs, radius, space } from '@/theme/tokens';
 
-/** Team members: replace the bracketed names and roles with the group's own. */
-const TEAM = [
-  { initial: 'X', name: 'Xander', role: 'Role · e.g. Developer' },
-  { initial: '2', name: '[Member 2]', role: 'Role' },
-  { initial: '3', name: '[Member 3]', role: 'Role' },
-  { initial: '4', name: '[Member 4]', role: 'Role' },
-  { initial: '5', name: '[Member 5]', role: 'Role' },
-  { initial: '6', name: '[Member 6]', role: 'Role' },
+/** KMK3323 Group G01. Add an email to a member to show it under their name. */
+const TEAM: { name: string; email?: string }[] = [
+  { name: 'Cheong You Qi' },
+  { name: 'Elvik Janien' },
+  { name: 'Iffah Hazwani Binti Hossen' },
+  { name: 'Nebline Nelly Binti Zulhelmi' },
+  { name: 'Nurzulia Nabila Binti Zulhelmi' },
+  { name: 'Nurnajla Irtiyah Binti Mohd. Alif Hafiz' },
 ];
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase();
 
 const THANKS = [
   { name: 'Hope Place Kuching', note: 'Caseworkers and staff who shared their field work in interviews and testing' },
@@ -56,13 +63,13 @@ export default function Credits() {
         <Text style={styles.muted}>Universiti Malaysia Sarawak (UNIMAS)</Text>
         <View style={styles.grid}>
           {TEAM.map((m) => (
-            <View key={m.initial} style={styles.member}>
+            <View key={m.name} style={styles.member}>
               <View style={styles.badge}>
-                <Text style={styles.badgeText}>{m.initial}</Text>
+                <Text style={styles.badgeText}>{initials(m.name)}</Text>
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.entryName}>{m.name}</Text>
-                <Text style={styles.small}>{m.role}</Text>
+                {!!m.email && <Text style={styles.small}>{m.email}</Text>}
               </View>
             </View>
           ))}
@@ -97,8 +104,8 @@ const styles = StyleSheet.create({
   label: { fontFamily: font.semibold, fontSize: fs(12), letterSpacing: 2.5, color: color.primary, marginBottom: space.sm, marginLeft: space.xs },
   card: { backgroundColor: color.surface, borderWidth: 1, borderColor: color.border, borderRadius: radius.lg, padding: space.lg, gap: space.xs },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: space.md, rowGap: space.md },
-  member: { width: '50%', flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingRight: space.sm },
-  badge: { width: 36, height: 36, borderRadius: 18, backgroundColor: color.primaryTint, alignItems: 'center', justifyContent: 'center' },
+  member: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: space.md },
+  badge: { width: 40, height: 40, borderRadius: 20, backgroundColor: color.primaryTint, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontFamily: font.semibold, fontSize: fs(15), color: color.primary },
   entry: { marginBottom: space.sm },
   entryName: { fontFamily: font.semibold, fontSize: fs(16), color: color.text },

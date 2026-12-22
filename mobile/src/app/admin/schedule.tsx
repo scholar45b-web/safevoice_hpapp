@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Button, EmptyState, HOME_NAV_SPACE, HomeNav, MonthCalendar, Screen } from '@/components';
+import { Button, EmptyState, HOME_NAV_SPACE, MonthCalendar, Screen } from '@/components';
 import { eventCounts, eventsOn } from '@/db/adminRepo';
 import type { EventType } from '@/db/types';
 import { EventCard } from '@/features/admin/EventCard';
@@ -35,7 +35,7 @@ export default function AdminSchedule() {
   const n = events.length;
 
   return (
-    <Screen overlay={<HomeNav active="schedule" />} contentStyle={styles.content}>
+    <Screen contentStyle={styles.content}>
       <Text style={styles.title} accessibilityRole="header">
         Schedule
       </Text>

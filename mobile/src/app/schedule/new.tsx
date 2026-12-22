@@ -26,6 +26,7 @@ import { visitPlaceText } from '@/features/schedule/visitPlace';
 import { VisitPlaceFields } from '@/features/schedule/VisitPlaceFields';
 import { pinOf, type Pin } from '@/lib/maps';
 import { SLOTS } from '@/lib/slots';
+import { SlotWheels } from '@/features/schedule/SlotWheels';
 import { useQuery } from '@/lib/useQuery';
 import { color, font, fs, radius, space } from '@/theme/tokens';
 
@@ -169,7 +170,7 @@ export default function ScheduleVisit() {
                 setTimeOpen(null);
               }}
             />
-            <TextField label="Or type a time" value={s.time} onChangeText={(t) => update(i, { time: t })} containerStyle={{ marginBottom: 0 }} />
+            <SlotWheels value={s.time} onChange={(t) => update(i, { time: t })} />
           </Expandable>
         </View>
       ))}

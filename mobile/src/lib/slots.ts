@@ -9,6 +9,15 @@ export function dayToneFor(count: number): DayTone {
   return count > 0 ? 'some' : 'free';
 }
 
+/** "09:00 - 10:00" -> ["09:00", "10:00"]; a single time gives an empty end. */
+export function splitSlot(slot: string | null | undefined): [string, string] {
+  const [a = '', b = ''] = (slot ?? '').split('-').map((x) => x.trim());
+  const ok = (t: string) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(t) ? t : '');
+  return [ok(a), ok(b)];
+}
+/** ["09:00", "10:00"] -> "09:00 - 10:00" */
+export const joinSlot = (start: string, end: string) => (start && end ? `${start} - ${end}` : start);
+
 /** "09:00 - 10:00" -> "09:00" */
 export const slotStart = (slot: string | null | undefined) => (slot ?? '').split('-')[0].trim();
 

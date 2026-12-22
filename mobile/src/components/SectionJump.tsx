@@ -23,14 +23,14 @@ interface Props {
 
 const HANDLE_H = 64;
 const HIDE_AFTER = 1500;
-/** While scrolling, the section names show half see-through and only briefly. */
-const LIST_PASSING = 0.5;
-const LIST_HIDE_AFTER = 800;
+/** How long the section names stay after the finger leaves the handle (phone test round 3: they hid the form). */
+const LIST_LINGER = 1000;
 
 /**
  * The vertical ‹ › handle that stands in for the scroll bar on long forms. It shows only while the form scrolls,
- * rides along the right edge, can be dragged to scroll, and shows the sections in red, yellow or green beside it.
- * Tapping it keeps the sections open until a section is picked or it is tapped again.
+ * rides along the right edge and can be dragged to scroll. The section names, in red, yellow or green, show only
+ * while a finger is on the handle and for 1 second after it lifts; plain scrolling never shows them.
+ * Touching a name within that second keeps them up until it jumps.
  */
 export function SectionJump({ sections, onJump, scrollY, contentH, viewH, offsets, onDrag }: Props) {
   const opacity = useRef(new Animated.Value(0)).current;
@@ -39,28 +39,38 @@ export function SectionJump({ sections, onJump, scrollY, contentH, viewH, offset
   const yNow = useRef(0);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [shown, setShown] = useState(false);
-  const [pinned, setPinned] = useState(false);
+  const [listUp, setListUp] = useState(false);
   const [reader, setReader] = useState(false);
   const [current, setCurrent] = useState(sections[0]?.key);
-  const state = useRef({ pinned, dragging: false, reader });
-  state.current.pinned = pinned;
+  const state = useRef({ listUp, dragging: false, reader });
+  state.current.listUp = listUp;
   state.current.reader = reader;
 
   const fade = (to: number) => Animated.timing(opacity, { toValue: to, duration: 180, useNativeDriver: true }).start();
   const fadeList = (to: number) => Animated.timing(listOpacity, { toValue: to, duration: 150, useNativeDriver: true }).start();
   const show = () => {
     clearTimeout(hideTimer.current);
-    clearTimeout(listTimer.current);
     setShown(true);
     fade(1);
-    const held = state.current.pinned || state.current.reader;
-    fadeList(held ? 1 : LIST_PASSING);
-    if (!held) listTimer.current = setTimeout(() => !state.current.pinned && !state.current.reader && fadeList(0), LIST_HIDE_AFTER);
     hideTimer.current = setTimeout(() => {
-      if (state.current.pinned || state.current.dragging || state.current.reader) return;
+      if (state.current.listUp || state.current.dragging || state.current.reader) return;
       fade(0);
       setShown(false);
     }, HIDE_AFTER);
+  };
+  const openList = () => {
+    clearTimeout(listTimer.current);
+    setListUp(true);
+    fadeList(1);
+  };
+  const closeList = (after: number) => {
+    clearTimeout(listTimer.current);
+    listTimer.current = setTimeout(() => {
+      if (state.current.reader) return;
+      fadeList(0);
+      setListUp(false);
+      show();
+    }, after);
   };
 
   useEffect(() => {
@@ -80,12 +90,10 @@ export function SectionJump({ sections, onJump, scrollY, contentH, viewH, offset
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scrollY, viewH, sections.map((s) => s.key).join()]);
 
-  // A tap on the handle holds the names open at full strength; tapping again lets them fade.
   useEffect(() => {
-    clearTimeout(listTimer.current);
-    fadeList(pinned || reader ? 1 : 0);
+    if (reader) fadeList(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pinned, reader]);
+  }, [reader]);
 
   const maxScroll = Math.max(1, contentH - viewH);
   const track = Math.max(0, viewH - HANDLE_H - space.lg * 2);
@@ -99,12 +107,17 @@ export function SectionJump({ sections, onJump, scrollY, contentH, viewH, offset
         start = yNow.current;
         state.current.dragging = true;
         show();
+        openList();
       },
       onPanResponderMove: (_, g) => onDrag(Math.min(maxScroll, Math.max(0, start + (g.dy * maxScroll) / Math.max(1, track)))),
-      onPanResponderRelease: (_, g) => {
+      onPanResponderRelease: () => {
         state.current.dragging = false;
-        if (Math.abs(g.dy) < 6) setPinned((p) => !p);
         show();
+        closeList(LIST_LINGER);
+      },
+      onPanResponderTerminate: () => {
+        state.current.dragging = false;
+        closeList(LIST_LINGER);
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -112,18 +125,20 @@ export function SectionJump({ sections, onJump, scrollY, contentH, viewH, offset
 
   if (contentH <= viewH || sections.length === 0) return null;
   const left = sections.filter((s) => s.status !== 'done').length;
-  const open = shown || pinned || reader;
+  const open = shown || listUp || reader;
 
   return (
     <View style={styles.fill} pointerEvents="box-none">
-      <Animated.View style={[styles.list, { opacity: listOpacity }]} pointerEvents={pinned || reader ? 'box-none' : 'none'}>
+      <Animated.View style={[styles.list, { opacity: listOpacity }]} pointerEvents={listUp || reader ? 'box-none' : 'none'}>
         {sections.map((s, i) => (
           <Pressable
             key={s.key}
+            onPressIn={() => clearTimeout(listTimer.current)}
             onPress={() => {
-              setPinned(false);
               onJump(s.key);
+              closeList(0);
             }}
+            onPressOut={() => closeList(LIST_LINGER)}
             style={[styles.row, { backgroundColor: progress[s.status].bg }, s.key === current && styles.rowNow]}
             accessibilityRole="button"
             accessibilityLabel={`Jump to ${s.title}, ${progress[s.status].label}`}
@@ -141,7 +156,7 @@ export function SectionJump({ sections, onJump, scrollY, contentH, viewH, offset
         pointerEvents={open ? 'auto' : 'none'}
         accessible
         accessibilityRole="adjustable"
-        accessibilityLabel={`Form sections, ${left} of ${sections.length} not finished. Drag to scroll, tap to keep the sections open`}
+        accessibilityLabel={`Form sections, ${left} of ${sections.length} not finished. Drag to scroll. The sections show while you touch it`}
       >
         <Text style={styles.chevrons}>‹ ›</Text>
         {left > 0 && <View style={styles.count}><Text style={styles.countText}>{left}</Text></View>}

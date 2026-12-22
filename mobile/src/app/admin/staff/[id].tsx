@@ -1,7 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
-import { AppHeader, Button, CallButton, ConfirmDialog, Heading, Helper, Screen, Subtitle, TextField, Title, useToast } from '@/components';
+import { AppHeader, Button, CallButton, ConfirmDialog, Heading, Helper, Screen, Subtitle, TextField, Title, useToast, BranchPicker } from '@/components';
+import { BRANCHES, phoneOk } from '@/lib/branches';
 import { useAuth } from '@/auth/AuthContext';
 import { getStaff } from '@/db/repo';
 import { PasswordSheet } from '@/features/admin/PasswordSheet';
@@ -46,7 +47,7 @@ export default function StaffDetail() {
       () =>
         updateStaff(mode, id, {
           name: form.name.trim(),
-          phone: form.phone.trim() || null,
+          phone: form.phone.trim(),
           area: form.area.trim() || null,
           branch: form.branch.trim() || null,
           staff_no: form.staff_no.trim() || null,
@@ -58,7 +59,7 @@ export default function StaffDetail() {
 
   if (!s) return <Screen><AppHeader action="Back" /><Helper>This person isn't on this phone yet. Sync, then try again.</Helper></Screen>;
   return (
-    <Screen footer={<Button label="Save details" onPress={save} disabled={!changed || !emailOk || !form.name.trim()} loading={busy} />}>
+    <Screen footer={<Button label="Save details" onPress={save} disabled={!changed || !emailOk || !form.name.trim() || !phoneOk(form.phone) || !BRANCHES.some((b) => b.name === form.branch)} loading={busy} />}>
       <AppHeader action="Back" />
       <View style={styles.head}>
         <View style={{ flex: 1 }}>
@@ -69,9 +70,9 @@ export default function StaffDetail() {
       </View>
       <Heading>Personal details</Heading>
       <TextField label="Full name" value={form.name} onChangeText={set('name')} />
-      <TextField label="Phone" value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" />
+      <TextField label="Phone" value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" placeholder="+60 12-345 6789" error={phoneOk(form.phone) ? null : form.phone ? 'Enter a phone number with at least 9 digits' : 'A phone number is needed before you can save'} />
       <TextField label="Area" value={form.area} onChangeText={set('area')} />
-      <TextField label="Branch" value={form.branch} onChangeText={set('branch')} />
+      <BranchPicker value={form.branch} onChange={set('branch')} />
       <TextField label="Staff number" value={form.staff_no} onChangeText={set('staff_no')} />
       <Heading>Sign-in</Heading>
       <TextField

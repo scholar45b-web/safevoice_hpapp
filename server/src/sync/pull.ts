@@ -2,7 +2,7 @@ import type { RowDataPacket } from 'mysql2/promise';
 import { db } from '../lib/db.js';
 import { serializeRow, toSqlDateTime } from '../lib/time.js';
 import type { AuthUser } from '../lib/auth.js';
-import { myClientsSql, myVisitsSql } from '../lib/access.js';
+import { myClientsSql, myMediaSql, myVisitsSql } from '../lib/access.js';
 import { SYNC_TABLES, TABLE_ORDER } from './tables.js';
 
 const PAGE = 500;
@@ -19,8 +19,11 @@ function scope(table: string, user: AuthUser): { where: string; params: unknown[
     case 'clients':
       return { where: `t.id IN ${myClients}`, params: clientParams };
     case 'family_members':
-    case 'media':
       return { where: `t.client_id IN ${myClients}`, params: clientParams };
+    case 'media': {
+      const m = myMediaSql(user);
+      return { where: m.sql, params: m.params };
+    }
     case 'visits':
       return { where: `t.id IN ${myVisits}`, params: visitParams };
     case 'report_reviews':

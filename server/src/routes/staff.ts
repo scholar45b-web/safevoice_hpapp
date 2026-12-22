@@ -24,7 +24,12 @@ const PASSWORD = z.string().min(8, 'Use at least 8 characters').max(100);
 const details = {
   name: z.string().trim().min(1).max(120),
   email: z.string().trim().toLowerCase().email().max(190),
-  phone: z.string().trim().max(40).nullable(),
+  // Every social worker needs a phone number the office can reach (9 to 15 digits).
+  phone: z
+    .string()
+    .trim()
+    .max(40)
+    .refine((v) => /^\+?[\d\s-]+$/.test(v) && (v.match(/\d/g)?.length ?? 0) >= 9 && (v.match(/\d/g)?.length ?? 0) <= 15, 'Enter a phone number with at least 9 digits'),
   area: z.string().trim().max(120).nullable(),
   branch: z.string().trim().max(120).nullable(),
   staff_no: z.string().trim().max(40).nullable(),

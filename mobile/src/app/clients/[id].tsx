@@ -8,6 +8,7 @@ import {
   EmptyState,
   FamilyMemberSheet,
   Heading,
+  Helper,
   ListRow,
   LocationField,
   MediaGrid,
@@ -24,6 +25,7 @@ import {
   saveRow,
   todaysVisitForClient,
 } from '@/db/repo';
+import { useAuth } from '@/auth/AuthContext';
 import type { FamilyMember } from '@/db/types';
 import { CaseStatusPanel } from '@/features/clients/CaseStatusPanel';
 import { formatDuration, shortDate, todayKey } from '@/lib/dates';
@@ -43,11 +45,17 @@ export default function ClientProfile() {
   const { data: family = [] } = useQuery(() => listFamily(id), [id]);
   const { data: visits = [] } = useQuery(() => listVisitsForClient(id), [id]);
   const { data: recs = [] } = useQuery(() => listRecordingsForClient(id), [id]);
-  const { data: media = [] } = useQuery(() => listMediaForClient(id), [id]);
+  const { data: allMedia = [] } = useQuery(() => listMediaForClient(id), [id]);
+  const { staff } = useAuth();
   const { data: linked = [] } = useQuery(() => listLinkedClients(id), [id]);
   const { data: pastApplicant } = useQuery(async () => (client?.linked_client_id ? getClient(client.linked_client_id) : null), [client?.linked_client_id]);
   const { data: today } = useQuery(() => todaysVisitForClient(id, todayKey()), [id]);
   const [editing, setEditing] = useState<FamilyMember | null | 'new'>(null);
+
+  // Client photos and documents: the admin sees all of them; a caseworker sees what they added or what belongs to
+  // their own visits, not other caseworkers' (phone test round 3; the server applies the same rule).
+  const myVisits = new Set(visits.filter((v) => v.staff_id === staff?.id).map((v) => v.id));
+  const media = staff?.role === 'ADMIN' ? allMedia : allMedia.filter((m) => m.created_by === staff?.id || (!!m.visit_id && myVisits.has(m.visit_id)));
 
   if (!client) return <Screen><AppHeader action="Back" /><EmptyState title="Loading…" /></Screen>;
 
@@ -93,6 +101,7 @@ export default function ClientProfile() {
       <Button label="+ Add family member" variant="soft" onPress={() => setEditing('new')} style={{ marginTop: space.sm }} />
 
       <Heading>Client file ({media.length})</Heading>
+      <Helper>{staff?.role === 'ADMIN' ? 'Every photo and document added for this client.' : 'Only you and the admin can see what you add here.'}</Helper>
       <MediaGrid items={media} />
       <Button
         label="📷 Add photo, video or document"

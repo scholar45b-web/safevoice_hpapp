@@ -32,6 +32,7 @@ export { SectionJump, type JumpSection } from './SectionJump';
 export { BlurredPhoto } from './BlurredPhoto';
 export { ChoiceCard } from './ChoiceCard';
 export { CallButton } from './CallButton';
+export { BranchPicker } from './BranchPicker';
 export { HomeHeader } from './HomeHeader';
 export { HomeNav, HOME_NAV_SPACE } from './HomeNav';
 export { HomeNavHost } from './HomeNavHost';

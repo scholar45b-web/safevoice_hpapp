@@ -29,15 +29,21 @@ async function exists(sql: string, params: unknown[]): Promise<boolean> {
 }
 
 /**
- * May this person open the file of this photo, video or document? A photo with no client belongs to a donation or
- * an event: admins only. The person who added the row may always reach its file (for the upload itself).
+ * May this person open the file of this photo, video or document? Client photos are private to the caseworker who
+ * took them and the caseworker of that visit; admins see everything. A photo with no client belongs to a donation
+ * or an event: admins only.
  */
-export async function canSeeMedia(user: AuthUser, row: { client_id: string | null; created_by: string | null }): Promise<boolean> {
+export async function canSeeMedia(user: AuthUser, row: { client_id: string | null; visit_id?: string | null; created_by: string | null }): Promise<boolean> {
   if (user.role === 'ADMIN') return true;
   if (!row.client_id) return false;
   if (row.created_by === user.id) return true;
-  const mine = myClientsSql(user);
-  return exists(`SELECT 1 FROM clients WHERE id = ? AND id IN ${mine.sql} LIMIT 1`, [row.client_id, ...mine.params]);
+  if (!row.visit_id) return false;
+  return exists(`SELECT 1 FROM visits WHERE id = ? AND staff_id = ? LIMIT 1`, [row.visit_id, user.id]);
+}
+
+/** Which media rows a caseworker's phone receives: the same rule as canSeeMedia. */
+export function myMediaSql(user: AuthUser): { sql: string; params: unknown[] } {
+  return { sql: `(t.created_by = ? OR t.visit_id IN (SELECT v.id FROM visits v WHERE v.staff_id = ?))`, params: [user.id, user.id] };
 }
 
 /** May this person open the sound file of this recording? Same rule, through the recording's visit. */

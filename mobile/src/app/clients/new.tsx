@@ -7,7 +7,6 @@ import {
   Checkbox,
   ChipSelect,
   ConfirmDialog,
-  FloatingNav,
   Heading,
   Helper,
   LocationField,
@@ -156,7 +155,7 @@ export default function NewClient() {
   }
 
   return (
-    <Screen overlay={<FloatingNav />} footer={<Button label="Verify Details" onPress={validate} />}>
+    <Screen footer={<Button label="Verify Details" onPress={validate} />}>
       <AppHeader action="Back" />
       <Title>New Client</Title>
       <Subtitle>Saved on this phone first. Works without signal.</Subtitle>

@@ -7,7 +7,6 @@ import {
   ClientCard,
   EmptyState,
   FamilyMemberSheet,
-  FloatingNav,
   Heading,
   ListRow,
   LocationField,
@@ -54,7 +53,7 @@ export default function ClientProfile() {
 
   return (
     <Screen
-      overlay={<FloatingNav />}
+     
       footer={<Button label="Schedule Visit" onPress={() => router.push({ pathname: '/schedule/new', params: { clientId: id } })} />}
     >
       <AppHeader action="Back" />

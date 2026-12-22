@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useAuth } from '@/auth/AuthContext';
-import { AppHeader, Button, ClientPicker, EmptyState, FloatingNav, Heading, ListRow, Screen, Subtitle, Title } from '@/components';
+import { AppHeader, Button, ClientPicker, EmptyState, Heading, ListRow, Screen, Subtitle, Title } from '@/components';
 import { listVisitsByDate, saveRow } from '@/db/repo';
 import { longDate, todayKey } from '@/lib/dates';
 import { useQuery } from '@/lib/useQuery';
@@ -21,7 +21,7 @@ export default function PickVisit() {
   };
 
   return (
-    <Screen overlay={<FloatingNav />} footer={<Button label="Unplanned visit" variant="secondary" onPress={() => setPicking(true)} />}>
+    <Screen footer={<Button label="Unplanned visit" variant="secondary" onPress={() => setPicking(true)} />}>
       <AppHeader action="Back" />
       <Title>{next === 'form' ? 'Interview Forms' : 'House Visit'}</Title>
       <Subtitle>Which visit is this for?</Subtitle>

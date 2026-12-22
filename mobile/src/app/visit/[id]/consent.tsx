@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { AppHeader, Button, Checkbox, FloatingNav, Screen, Subtitle, Title } from '@/components';
+import { AppHeader, Button, Checkbox, Screen, Subtitle, Title } from '@/components';
 import { saveRow } from '@/db/repo';
 import { nowIso } from '@/lib/ids';
 import { color, font, fs, radius, space } from '@/theme/tokens';
@@ -24,7 +24,7 @@ export default function Consent() {
 
   return (
     <Screen
-      overlay={<FloatingNav />}
+     
       footer={
         <>
           <Button label="Client agrees, start recording" onPress={confirm} disabled={!explained || !agreed} loading={saving} />

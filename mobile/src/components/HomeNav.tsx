@@ -11,13 +11,7 @@ import { useEarIntro, useNewReports } from '@/features/reports-alert/reportsAler
 type Tab = 'today' | 'schedule';
 const HELPERS = [
   { key: 'clients', label: 'Clients', icon: '👥', go: () => router.push('/clients'), hint: 'Client database' },
-  {
-    key: 'visit',
-    label: 'House visit',
-    icon: '🏠',
-    go: () => router.push({ pathname: '/visits/pick', params: { next: 'photos' } }),
-    hint: 'Photo and video consent, photos and interview forms',
-  },
+  { key: 'visit', label: 'Tools', icon: '🏠', go: () => router.push('/tools'), hint: 'Snap photos and videos, record voice, then assign them to a client' },
   { key: 'reports', label: 'Reports', icon: '📊', go: () => router.push('/voice-notes'), hint: 'Visit notes and voice transcripts' },
 ] as const;
 
@@ -110,7 +104,7 @@ export function HomeNav({ active }: { active: Tab }) {
             }}
             pulse={intro.intro || (!admin && newReports > 0)}
             count={admin ? 0 : newReports}
-            label={open ? 'Close the helper menu' : admin ? 'Helper: clients, social workers, volunteers and donations' : 'Helper: clients, house visit and reports'}
+            label={open ? 'Close the helper menu' : admin ? 'Helper: clients, social workers, volunteers and donations' : 'Helper: clients, tools and reports'}
           />
         </View>
       </View>

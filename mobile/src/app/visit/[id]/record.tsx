@@ -1,5 +1,5 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { AppHeader, Button, FloatingNav, Helper, RecorderPanel, Screen, Subtitle, Title, useToast } from '@/components';
+import { AppHeader, Button, Helper, RecorderPanel, Screen, Subtitle, Title, useToast } from '@/components';
 import { getConsent, getVisit } from '@/db/repo';
 import { useQuery } from '@/lib/useQuery';
 import { space } from '@/theme/tokens';
@@ -15,7 +15,7 @@ export default function Record() {
   if (!loading && !consent?.agreed) return <Redirect href={{ pathname: '/visit/[id]/consent', params: { id } }} />;
 
   return (
-    <Screen overlay={<FloatingNav />} footer={<Button label="Done" variant="secondary" onPress={() => router.back()} />}>
+    <Screen footer={<Button label="Done" variant="secondary" onPress={() => router.back()} />}>
       <AppHeader action="Back" />
       <Title>Voice Note</Title>
       <Subtitle>{visit ? `${visit.client_name} · consent given` : ''}</Subtitle>

@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { AppHeader, Button, Checkbox, FloatingNav, Screen, Subtitle, Title, useToast } from '@/components';
+import { AppHeader, Button, Checkbox, Screen, Subtitle, Title, useToast } from '@/components';
 import { saveRow } from '@/db/repo';
 import { CONSENT_FORM_PAGES, CONSENT_FORM_VERSION, isPlaceholderForm } from '@/lib/consentForm';
 import { nowIso } from '@/lib/ids';
@@ -34,7 +34,7 @@ export default function ConsentForm() {
 
   return (
     <Screen
-      overlay={<FloatingNav />}
+     
       footer={
         <View style={styles.nav}>
           <Button label="‹ Back" variant="secondary" onPress={() => setPage(page - 1)} disabled={page === 0} style={styles.half} />

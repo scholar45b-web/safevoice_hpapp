@@ -13,7 +13,7 @@ interface Props {
   banner?: boolean;
   background?: string;
   contentStyle?: ViewStyle;
-  /** Floating elements (FloatingNav) rendered above everything. */
+  /** Floating elements rendered above everything (pop-ups, the recording consent sheet). */
   overlay?: ReactNode;
   /** Lets a screen scroll to a part of itself (the visit form's section jump). */
   scrollRef?: Ref<ScrollViewInstance>;

@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
-import { AppHeader, Button, FloatingNav, Helper, Screen, Subtitle, TextField, Title, useToast } from '@/components';
+import { AppHeader, Button, Helper, Screen, Subtitle, TextField, Title, useToast } from '@/components';
 import { getVisitNote, saveRow } from '@/db/repo';
 import { blocksFromSegments, blocksFromText, markedText, type TimedSegment } from '@/features/decode/blocks';
 import { readRecordingText, savedOutcome } from '@/features/decode/autoTranslate';
@@ -72,7 +72,6 @@ export default function Decode() {
   return (
     <Screen
       scrollRef={scrollRef}
-      overlay={<FloatingNav onBack={focus != null ? () => setFocus(null) : undefined} />}
       footer={
         focus != null ? (
           <Button label="‹ Back to overview" variant="secondary" onPress={() => setFocus(null)} />
@@ -84,7 +83,7 @@ export default function Decode() {
         )
       }
     >
-      <AppHeader action="Back" />
+      <AppHeader action="Back" onAction={focus != null ? () => setFocus(null) : undefined} />
       <Title>{focus != null ? 'Transcript' : 'Translate notes'}</Title>
       {focus != null ? (
         <>

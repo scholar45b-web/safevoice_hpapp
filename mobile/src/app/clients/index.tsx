@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AppHeader, Button, ChipSelect, ClientCard, EmptyState, FloatingNav, Helper, Screen, Subtitle, TextField, Title } from '@/components';
+import { AppHeader, Button, ChipSelect, ClientCard, EmptyState, Helper, Screen, Subtitle, TextField, Title } from '@/components';
 import { CLIENT_PAGE, countClients, listClients, type ClientFilter } from '@/db/repo';
 import { useQuery } from '@/lib/useQuery';
 import { CLIENT_TAGS, space } from '@/theme/tokens';
@@ -33,7 +33,7 @@ export default function Clients() {
   const { data: total = 0 } = useQuery(() => countClients(filter), [key]);
 
   return (
-    <Screen overlay={<FloatingNav />} footer={<Button label="Register New Client" onPress={() => router.push('/clients/new')} />}>
+    <Screen footer={<Button label="Register New Client" onPress={() => router.push('/clients/new')} />}>
       <AppHeader action="Back" />
       <Title>Client Database</Title>
       <Subtitle>

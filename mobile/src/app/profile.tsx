@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 import { useAppLock } from '@/auth/AppLock';
 import { useAuth } from '@/auth/AuthContext';
-import { AppHeader, Button, ConfirmDialog, FloatingNav, Heading, Helper, ListRow, NightModeSwitch, Screen, Title, useToast } from '@/components';
+import { AppHeader, Button, ConfirmDialog, Heading, Helper, ListRow, NightModeSwitch, Screen, Title, useToast } from '@/components';
 import { TranslatorSettings } from '@/features/decode/TranslatorSettings';
 import { ChangePasswordSheet } from '@/features/profile/ChangePasswordSheet';
 import { getWorkFocus, workFocusLabel } from '@/features/onboarding/WorkFocusStep';
@@ -29,7 +29,7 @@ export default function Profile() {
         : 'You will need your password to sign in again.';
 
   return (
-    <Screen overlay={<FloatingNav />}>
+    <Screen>
       <AppHeader action="Back" />
       <Title>Profile</Title>
       <ListRow icon="👤" title={staff?.name ?? ''} subtitle={staff?.email ?? (mode === 'demo' ? 'Demo account' : undefined)} />

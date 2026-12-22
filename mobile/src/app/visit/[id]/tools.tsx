@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { AppHeader, Button, ConfirmDialog, FloatingNav, Heading, ListRow, Screen, Subtitle, Title, ToolCard, useToast } from '@/components';
+import { AppHeader, Button, ConfirmDialog, Heading, ListRow, Screen, Subtitle, Title, ToolCard, useToast } from '@/components';
 import { getConsent, getReportForVisit, getVisit, getVisitNote, saveRow } from '@/db/repo';
 import { parseJson } from '@/lib/json';
 import { VISIT_TOOLS } from '@/lib/tools';
@@ -21,7 +21,7 @@ export default function VisitTools() {
     router.push(consent?.agreed ? { pathname: '/visit/[id]/record', params: { id } } : { pathname: '/visit/[id]/consent', params: { id } });
 
   return (
-    <Screen overlay={<FloatingNav />} footer={<Button label="Finish Visit" onPress={() => setFinishing(true)} disabled={visit?.status === 'DONE'} />}>
+    <Screen footer={<Button label="Finish Visit" onPress={() => setFinishing(true)} disabled={visit?.status === 'DONE'} />}>
       <AppHeader action="Back" />
       <Title>Home Visit Tools</Title>
       <Subtitle>{visit ? `${visit.client_name} · ${visit.client_no ?? 'Pending ID'}` : ''}</Subtitle>

@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, View, type ScrollViewInstance } from 'react-native';
-import { AppHeader, Button, FloatingNav, Helper, RecordingPill, Screen, SectionJump, Subtitle, Title, useToast, type JumpSection } from '@/components';
+import { AppHeader, Button, Helper, RecordingPill, Screen, SectionJump, Subtitle, Title, useToast, type JumpSection } from '@/components';
 import { savedMessage } from '@/features/decode/autoTranslate';
 import { RecordConsentSheet } from '@/features/recording/RecordConsentSheet';
 import { useVisitRecorder } from '@/features/recording/useVisitRecorder';
@@ -108,7 +108,6 @@ export default function VisitForm() {
       header={rec.recording ? <RecordingPill seconds={rec.seconds} levels={rec.levels} onStop={rec.stop} /> : undefined}
       overlay={
         <>
-          <FloatingNav />
           <RecordConsentSheet visible={asking} onConsent={consentAndRecord} onSkip={() => setAsking(false)} />
         </>
       }

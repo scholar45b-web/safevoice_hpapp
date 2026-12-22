@@ -10,7 +10,12 @@ import { clearRecordingNotice, showRecordingNotice } from './recordingNotice';
  * The file moves out of the cache into app documents so Android can't clear it before upload, and a recordings
  * row is saved in the same step so it shows as "waiting to upload". Leaving the screen stops and saves it.
  */
-export function useVisitRecorder(visitId: string, onSaved?: (id: string, uri: string) => void, opts: { notice?: boolean } = {}) {
+export function useVisitRecorder(
+  visitId: string | null,
+  onSaved?: (id: string, uri: string) => void,
+  /** persist: keep the finished file somewhere else than a visit's recordings (the Tools inbox). */
+  opts: { notice?: boolean; persist?: (tmpUri: string, durationS: number) => Promise<{ id: string; uri: string }> } = {},
+) {
   const [levels, setLevels] = useState<number[]>([]);
   const { stream } = useAudioStream({
     sampleRate: 16000,
@@ -71,6 +76,11 @@ export function useVisitRecorder(visitId: string, onSaved?: (id: string, uri: st
       const res = await stream.stopFileRecordingAsync();
       stream.stop();
       await setAudioModeAsync({ allowsRecording: false });
+      if (opts.persist || !visitId) {
+        const kept = await (opts.persist ?? (() => Promise.reject(new Error('no visit'))))(res.uri, Math.round(res.duration));
+        onSaved?.(kept.id, kept.uri);
+        return;
+      }
       const dir = new Directory(Paths.document, 'recordings');
       if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
       const id = await saveRow('recordings', { visit_id: visitId, duration_s: Math.round(res.duration) });

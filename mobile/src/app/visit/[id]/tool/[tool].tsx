@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { AppHeader, Button, FloatingNav, MoodCheck, RecorderPanel, Screen, TextField, Title, useToast } from '@/components';
+import { AppHeader, Button, MoodCheck, RecorderPanel, Screen, TextField, Title, useToast } from '@/components';
 import { getConsent, getVisitNote, saveRow } from '@/db/repo';
 import type { Mood } from '@/db/types';
 import { parseJson } from '@/lib/json';
@@ -55,7 +55,7 @@ export default function ToolSession() {
   };
 
   return (
-    <Screen background={color.bg} overlay={<FloatingNav />} footer={<Button label="Save session" onPress={save} />}>
+    <Screen background={color.bg} footer={<Button label="Save session" onPress={save} />}>
       <AppHeader action="Back" />
       <Text style={styles.title}>{cfg.title}</Text>
 

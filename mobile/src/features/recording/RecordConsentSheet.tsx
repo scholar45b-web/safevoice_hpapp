@@ -11,8 +11,19 @@ const SCRIPT =
  * Opens over the interview form: first asks whether to record, then shows the consent script, two ticks and a
  * 5-second sound test. "Client consents being recorded" closes it and starts the recording.
  */
-export function RecordConsentSheet({ visible, onConsent, onSkip }: { visible: boolean; onConsent: () => void; onSkip: () => void }) {
-  const [step, setStep] = useState<'ask' | 'consent'>('ask');
+export function RecordConsentSheet({
+  visible,
+  onConsent,
+  onSkip,
+  ask = true,
+}: {
+  visible: boolean;
+  onConsent: () => void;
+  onSkip: () => void;
+  /** false: go straight to the consent (the worker already chose to record). */
+  ask?: boolean;
+}) {
+  const [step, setStep] = useState<'ask' | 'consent'>(ask ? 'ask' : 'consent');
   const [explained, setExplained] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const test = useSoundTest();

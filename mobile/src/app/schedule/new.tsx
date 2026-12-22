@@ -9,7 +9,6 @@ import {
   Expandable,
   ChipSelect,
   ClientPicker,
-  FloatingNav,
   Heading,
   Helper,
   MonthCalendar,
@@ -120,7 +119,7 @@ export default function ScheduleVisit() {
 
   return (
     <Screen
-      overlay={<FloatingNav />}
+     
       footer={
         <>
           <Helper style={{ textAlign: 'center' }}>

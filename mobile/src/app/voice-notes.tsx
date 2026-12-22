@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { markReportsSeen } from '@/features/reports-alert/reportsAlert';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { apiConfigured, apiUrl, getApiToken } from '@/api/client';
-import { AppHeader, Button, EmptyState, FloatingNav, Screen, Subtitle, TextField, Title } from '@/components';
+import { AppHeader, Button, EmptyState, Screen, Subtitle, TextField, Title } from '@/components';
 import { listAllRecordings } from '@/db/repo';
 import { RecordingText } from '@/features/decode/RecordingText';
 import type { RecordingWithVisit } from '@/db/types';
@@ -55,7 +55,7 @@ export default function VoiceNotes() {
 
   return (
     <Screen
-      overlay={<FloatingNav />}
+     
       footer={sync.enabled ? <Button label={sync.syncing ? 'Syncing…' : `Sync now${sync.pending ? ` (${sync.pending} waiting)` : ''}`} onPress={() => void syncNow()} disabled={sync.syncing || !sync.online} /> : undefined}
     >
       <AppHeader action="Back" />

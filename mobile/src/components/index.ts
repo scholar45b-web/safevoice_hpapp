@@ -5,7 +5,6 @@ export { Checkbox } from './Checkbox';
 export { ClientCard } from './ClientCard';
 export { ConfirmDialog } from './ConfirmDialog';
 export { EmptyState } from './EmptyState';
-export { FloatingNav } from './FloatingNav';
 export { ListRow } from './ListRow';
 export { OfflineBanner } from './OfflineBanner';
 export { RecordingIndicator } from './RecordingIndicator';

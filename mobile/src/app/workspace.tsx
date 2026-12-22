@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/auth/AuthContext';
-import { AppHeader, Avatar, Button, FloatingNav, Heading, ListRow, NightModeSwitch, Screen, Stat, Title } from '@/components';
+import { AppHeader, Avatar, Button, Heading, ListRow, NightModeSwitch, Screen, Stat, Title } from '@/components';
 import { dayCounts } from '@/db/repo';
 import { todayKey } from '@/lib/dates';
 import { useQuery } from '@/lib/useQuery';
@@ -39,7 +39,7 @@ export default function Workspace() {
               : 'Everything is synced.';
 
   return (
-    <Screen overlay={<FloatingNav />}>
+    <Screen>
       <AppHeader action="Back" />
       <View style={styles.head}>
         <Avatar name={staff?.name ?? '?'} size={56} />

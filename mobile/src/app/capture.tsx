@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { AppHeader, Button, Checkbox, FloatingNav, Heading, Helper, MediaGrid, Screen, Subtitle, TextField, Title, useToast } from '@/components';
+import { AppHeader, Button, Checkbox, Heading, Helper, MediaGrid, Screen, Subtitle, TextField, Title, useToast } from '@/components';
 import { getClient, getConsent, listMediaForClient, saveRow } from '@/db/repo';
 import type { BlurRegion, Media, MediaKind } from '@/db/types';
 import { BlurMarker } from '@/features/media/BlurMarker';
@@ -85,7 +85,7 @@ export default function Capture() {
 
   return (
     <Screen
-      overlay={<FloatingNav />}
+     
       footer={
         then && visitId ? (
           <Button

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, BackHandler, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/auth/AuthContext';
 import { color, font, fs, radius, space, touch } from '@/theme/tokens';
@@ -104,7 +104,7 @@ export function HomeNav({ active }: { active: Tab }) {
             accessibilityState={{ expanded: open }}
             accessibilityLabel={open ? 'Close the helper menu' : admin ? 'Helper: clients, social workers, volunteers and donations' : 'Helper: clients, house visit and reports'}
           >
-            {open ? <Text style={styles.close}>✕</Text> : <Icon name="🤝" size={34} tint={color.textOnPrimary} />}
+            {open ? <Text style={styles.close}>✕</Text> : <Image source={EAR} style={styles.ear} tintColor={color.textOnPrimary} accessibilityIgnoresInvertColors />}
           </Pressable>
         </View>
       </View>
@@ -121,6 +121,8 @@ function TabButton({ label, icon, active, onPress }: { label: string; icon: stri
   );
 }
 
+/** The ear-heart from the app icon, white on the button (phone test round 3). */
+const EAR = require('../../assets/brand/ear-glyph.png');
 const HAND = 80;
 const styles = StyleSheet.create({
   dim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: color.overlayStrong },
@@ -155,5 +157,6 @@ const styles = StyleSheet.create({
   hand: { width: HAND, height: HAND, borderRadius: HAND / 2, backgroundColor: color.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 6, borderColor: color.surface, elevation: 10 },
   handOpen: { backgroundColor: color.text },
   handIcon: { fontSize: fs(34) },
+  ear: { width: 44, height: 44 },
   close: { fontSize: fs(30), color: color.textOnPrimary, fontFamily: font.bold },
 });

@@ -12,7 +12,13 @@ interface Props {
   loading?: boolean;
   style?: ViewStyle;
   accessibilityHint?: string;
+  /** Force the blue submit look on or off. Left out, labels that save, send or submit turn blue by themselves. */
+  submit?: boolean;
 }
+
+/** Labels of buttons that save, send or submit something. */
+const SUBMIT_LABEL = /^(save|submit|send|confirm|register|schedule visit|finish visit|stop and save|set password|reset password|change password|log in|verify)\b/i;
+export const isSubmitLabel = (text: string) => SUBMIT_LABEL.test(text.trim());
 
 const palette: Record<Variant, { bg: string; fg: string; border: string }> = {
   primary: { bg: color.primary, fg: color.textOnPrimary, border: color.primary },
@@ -21,10 +27,14 @@ const palette: Record<Variant, { bg: string; fg: string; border: string }> = {
   soft: { bg: color.primaryTint, fg: color.primary, border: color.primaryTint },
 };
 
+const SUBMIT_FILLED = { bg: color.submit, fg: color.textOnPrimary, border: color.submit };
+const SUBMIT_OUTLINE = { bg: color.surface, fg: color.submitOutline, border: color.submitOutline };
+
 /** Full-width action button. Primary actions sit at the bottom of the screen (thumb zone). */
-export function Button({ label, onPress, variant = 'primary', disabled, loading, style, accessibilityHint }: Props) {
-  const p = palette[variant];
+export function Button({ label, onPress, variant = 'primary', disabled, loading, style, accessibilityHint, submit }: Props) {
   const { icon, text } = splitIcon(label);
+  const blue = variant !== 'danger' && (submit ?? isSubmitLabel(text));
+  const p = blue ? (variant === 'primary' ? SUBMIT_FILLED : SUBMIT_OUTLINE) : palette[variant];
   const inactive = disabled || loading;
   return (
     <Pressable
@@ -36,7 +46,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
       style={({ pressed }) => [
         styles.base,
         { backgroundColor: p.bg, borderColor: p.border },
-        pressed && variant === 'primary' && { backgroundColor: color.primaryPressed },
+        pressed && variant === 'primary' && { backgroundColor: blue ? color.submitPressed : color.primaryPressed },
         pressed && variant !== 'primary' && { opacity: 0.8 },
         inactive && styles.disabled,
         style,

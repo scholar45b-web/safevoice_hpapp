@@ -7,6 +7,11 @@ import { PixelRatio } from 'react-native';
 const LIGHT = {
   primary: '#216A67',
   primaryPressed: '#1A5553',
+  /** Submit, save and send buttons: blue, so they stand apart from other actions (5.0:1 with white). */
+  submit: '#1F65C7',
+  submitPressed: '#174F9E',
+  /** Blue text and border on an outlined submit button. */
+  submitOutline: '#1F65C7',
   primaryTint: '#D6E8E6',
   primarySoft: '#7FBFBB', // secondary action fill seen on Add Booking (pressed/disabled)
   bg: '#F8FFFF',
@@ -41,6 +46,9 @@ export type Palette = typeof LIGHT;
 const DARK: Palette = {
   primary: '#4FB3AD',
   primaryPressed: '#3E9A94',
+  submit: '#2F6FCF',
+  submitPressed: '#2559A8',
+  submitOutline: '#7FAAEB',
   primaryTint: '#1E3A39',
   primarySoft: '#2F6F6B',
   bg: '#0E1A1C',
